@@ -744,3 +744,16 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - It adds a short list of the main errors of the local models.
 - A second version makes the report shorter. It has only general statistics of the data.
 - A third version adds the train set and the validation set to the statistics. The diagram now agrees with the code of the evaluation.
+
+## 2026-12-02
+
+### Review of the train set and the validation set (idm-pro-033 to idm-pro-036)
+
+- FilipLangiewicz did the review of `train-0001` to `train-0500` and `validation-001` to `validation-060`.
+- MikolajRowicki did the review of `train-0501` to `train-1000` and `validation-061` to `validation-120`.
+- The team wrote the notes as comments on commit `096d341`. This change applies 11 instruction corrections. The solutions and the expected results do not change.
+- Remove remarks that are not plausible or that add noise: `train-0510`, `train-0645`, `train-0650`, `train-0679`, `train-0886`.
+- Replace the text of two `out_of_domain` refusals with other requests outside the domain: `train-0520`, `train-0640`. Thus each board keeps 40 tasks.
+- Add the action verb "podaj" to `validation-005`.
+- Write the action part in Polish in `validation-081`, `validation-086` and `validation-089`, as the rules of the test review tell.
+- `train-0518` does not change. The ambiguous name "Lena" is the subject of this refusal task.
