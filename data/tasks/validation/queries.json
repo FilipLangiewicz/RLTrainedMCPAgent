@@ -22,7 +22,7 @@
   {
     "id": "validation-005",
     "author": "Kordian Siwiec",
-    "instruction": "ktore bugi z labelem media sa otwarte? same klucze"
+    "instruction": "ktore bugi z labelem media sa otwarte? podaj same klucze"
   },
   {
     "id": "validation-006",
@@ -402,7 +402,7 @@
   {
     "id": "validation-081",
     "author": "Matteo Rinaldi",
-    "instruction": "Allora, who is assigned to ZRZ-27? Grazie"
+    "instruction": "Kto jest przypisany do ZRZ-27?"
   },
   {
     "id": "validation-082",
@@ -427,7 +427,7 @@
   {
     "id": "validation-086",
     "author": "Matteo Rinaldi",
-    "instruction": "Who works on the diagram of the repair costs per building? Perfetto, grazie"
+    "instruction": "Kto pracuje nad diagramem kosztów napraw dla każdego budynku?"
   },
   {
     "id": "validation-087",
@@ -442,7 +442,7 @@
   {
     "id": "validation-089",
     "author": "Matteo Rinaldi",
-    "instruction": "Please change the status of ZRZ-8 to Done. Perfetto!"
+    "instruction": "Zmień status ZRZ-8 na Done."
   },
   {
     "id": "validation-090",

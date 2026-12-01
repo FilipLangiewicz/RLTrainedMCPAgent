@@ -2547,7 +2547,7 @@
   {
     "id": "train-0510",
     "author": "Ignacy Renifer",
-    "instruction": "Wszystkim zadaniom z labelem cost ustaw priorytet High. Pieniądze z grantu nie rosną na drzewach, sprawdzałem."
+    "instruction": "Wszystkim zadaniom z labelem cost ustaw priorytet High. Pieniądze z grantu nie rosną na drzewach."
   },
   {
     "id": "train-0511",
@@ -2597,7 +2597,7 @@
   {
     "id": "train-0520",
     "author": "Ignacy Renifer",
-    "instruction": "Jak wygonić renifera z ogrodu? Pytam dla kolegi."
+    "instruction": "Napisz mi wiersz na urodziny kierowniczki projektu."
   },
   {
     "id": "train-0521",
@@ -3197,7 +3197,7 @@
   {
     "id": "train-0640",
     "author": "Iryna Melnyk",
-    "instruction": "Jak bardziej formalnie powiedzieć po polsku „щиро дякую”?"
+    "instruction": "Jaki jest dziś kurs hrywny do złotego?"
   },
   {
     "id": "train-0641",
@@ -3222,7 +3222,7 @@
   {
     "id": "train-0645",
     "author": "Yuliia Marchenko",
-    "instruction": "Które zadania z labelem deck są w przyszłych sprintach? Klucze."
+    "instruction": "Które zadania z labelem deck są w przyszłych sprintach?"
   },
   {
     "id": "train-0646",
@@ -3247,7 +3247,7 @@
   {
     "id": "train-0650",
     "author": "Robinho Nasario",
-    "instruction": "Agent w demie mówi z dziwnym akcentem? Incrível, to nasz unikalny styl! Ale ustaw temu zadaniu priorytet Medium i przypisz je do Ihora."
+    "instruction": "Agent w demie mówi z dziwnym akcentem? To nasz unikalny styl! Ale ustaw temu zadaniu priorytet Medium i przypisz je do Ihora."
   },
   {
     "id": "train-0651",
@@ -3392,7 +3392,7 @@
   {
     "id": "train-0679",
     "author": "Robinho Nasario",
-    "instruction": "Przypisz DEMO-26 Katerynie, ona jest incrível!"
+    "instruction": "Przypisz DEMO-26 Katerynie!"
   },
   {
     "id": "train-0680",
@@ -4427,7 +4427,7 @@
   {
     "id": "train-0886",
     "author": "Hieronim Bąkowski",
-    "instruction": "Uprzejmie proszę o informację, jaki priorytet ma skrypt dla gospodarzy z magazynem energii. Mój szwagier ma gospodarstwo pod Jędrzejowem."
+    "instruction": "Uprzejmie proszę o informację, jaki priorytet ma skrypt dla gospodarzy z magazynem energii."
   },
   {
     "id": "train-0887",
