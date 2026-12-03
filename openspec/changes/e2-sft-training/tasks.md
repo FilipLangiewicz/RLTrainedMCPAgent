@@ -23,11 +23,11 @@
 
 Each job gets the next even job number. `run.py` clones the branch, installs `requirements-kaggle.txt` and removes torchao.
 
-- [ ] 4.1 Add the job folder with `run.py` and the YAML configs. Verify that the configs pass the config check and the length check locally.
-- [ ] 4.2 Gemma 4 E2B on two GPUs: `sft.limit: 32`, `sft.eval_limit: 8`, 2 epochs, `sft.eval_loss_every: 1`. Then a second job continues from the checkpoint of epoch 1. Verify `metrics.jsonl`, the same LoRA weights on both copies, `best/`, `final/` and the start epoch of job 2.
-- [ ] 4.3 Qwen3.5-2B, Bielik 1.5B and Bielik 4.5B: the same test as 4.2 without the second job, with their `sft.max_sample_tokens` (12288, 8192, 7168). Verify the records and the peak GPU memory of each model.
-- [ ] 4.4 Gemma 4 E4B and Qwen3.5-4B with `sft.max_sample_tokens: 8192`: the same test as 4.3. For Gemma 4 E4B, record the peak RAM with two copies. If the RAM is not sufficient, use `sft.copies: 1` and record it. Verify the records of each model.
-- [ ] 4.5 Evaluate the `best/` adapter of 4.2 with `model.adapters` on 4 validation tasks with `src.evaluate`. Verify that `metrics.json` records the adapter folder.
+- [x] 4.1 Add the job folder with `run.py` and the YAML configs. Verify that the configs pass the config check and the length check locally.
+- [x] 4.2 Gemma 4 E2B on two GPUs: `sft.limit: 32`, `sft.eval_limit: 8`, 2 epochs, `sft.eval_loss_every: 1`. Then a second job continues from the checkpoint of epoch 1. Verify `metrics.jsonl`, the same LoRA weights on both copies, `best/`, `final/` and the start epoch of job 2.
+- [x] 4.3 Qwen3.5-2B, Bielik 1.5B and Bielik 4.5B: the same test as 4.2 without the second job, with their `sft.max_sample_tokens` (12288, 8192, 7168). Verify the records and the peak GPU memory of each model.
+- [x] 4.4 Gemma 4 E4B and Qwen3.5-4B with `sft.max_sample_tokens: 8192`: the same test as 4.3. For Gemma 4 E4B, record the peak RAM with two copies. If the RAM is not sufficient, use `sft.copies: 1` and record it. Verify the records of each model.
+- [x] 4.5 Evaluate the `best/` adapter of 4.2 with `model.adapters` on 4 validation tasks with `src.evaluate`. Verify that `metrics.json` records the adapter folder.
 - [ ] 4.6 Acceptance: run 4.2 to 4.5 again on the final commit. The code is accepted only if all six models pass. Record each job in `jobs/JOBS.md`.
 
 ## 5. Documentation

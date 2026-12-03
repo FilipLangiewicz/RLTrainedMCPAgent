@@ -457,7 +457,10 @@ class SftLoop:
             self.records.append("metrics.jsonl", [row])
             print("eval_score", json.dumps(row), flush=True)
         if score is not None:
-            better = self.best_score is None or score > self.best_score
+            # On a small validation set, two epochs often have the same score. Then the lower loss decides.
+            better = (self.best_score is None or score > self.best_score
+                      or (score == self.best_score and loss is not None and self.best_loss is not None
+                          and loss < self.best_loss))
         else:
             better = loss is not None and (self.best_loss is None or loss < self.best_loss)
         info = {"epoch": epoch + 1, "step": self.step, "eval_loss": loss, "score": score}

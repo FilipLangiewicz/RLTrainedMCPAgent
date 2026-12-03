@@ -831,6 +831,10 @@ def test_sft_best_epoch(tmp_path):
     loop = FakeSftLoop(sft_cfg(), Records(tmp_path / "a"), numbered(4), Clock(), scores=[0.5, 0.6, 0.55])
     loop.run()
     assert loop.best == [1, 2] and loop.best_epoch == 2 and loop.final == [3]
+    loop = FakeSftLoop(sft_cfg(), Records(tmp_path / "c"), numbered(4), Clock(), scores=[0.5, 0.5, 0.5],
+                       losses=[3, 2, 2.5])
+    loop.run()
+    assert loop.best == [1, 2]
     loop = FakeSftLoop(sft_cfg(eval_score=False), Records(tmp_path / "b"), numbered(4), Clock(), losses=[3, 2, 2.5])
     loop.run()
     assert loop.best == [1, 2] and loop.best_loss == 2

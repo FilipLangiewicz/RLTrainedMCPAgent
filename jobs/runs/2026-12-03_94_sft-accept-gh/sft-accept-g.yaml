@@ -1,0 +1,10 @@
+model:
+  family: gemma4
+  path: /kaggle/input/idm-pro-gemma-4-e4b/transformers/base/1
+sft:
+  limit: 32
+  eval_limit: 8
+  epochs: 2
+  eval_loss_every: 1
+  max_sample_tokens: 8192
+  deadline_hours: 2.0

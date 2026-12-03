@@ -84,7 +84,7 @@ The run SHALL compute the loss on the validation samples every `sft.eval_loss_ev
 - **THEN** the run computes only the validation loss
 
 ### Requirement: Best adapter
-At the end of each epoch, the run SHALL keep the adapter of the best epoch in the folder `best/`. The best epoch SHALL have the highest validation score. Without a score, it SHALL have the lowest validation loss. The folder `final/` SHALL have the adapter of the last epoch. Each adapter folder SHALL name its epoch and its validation results.
+At the end of each epoch, the run SHALL keep the adapter of the best epoch in the folder `best/`. The best epoch SHALL have the highest validation score. If two epochs have the same score, the lower validation loss SHALL decide. Without a score, it SHALL have the lowest validation loss. The folder `final/` SHALL have the adapter of the last epoch. Each adapter folder SHALL name its epoch and its validation results.
 
 #### Scenario: Earlier epoch is better
 - **WHEN** epoch 2 has the score 0.60 and epoch 3 has the score 0.55
