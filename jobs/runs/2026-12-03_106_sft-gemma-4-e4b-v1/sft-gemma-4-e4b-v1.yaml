@@ -1,0 +1,5 @@
+model:
+  family: gemma4
+  path: /kaggle/input/idm-pro-gemma-4-e4b/transformers/base/1
+sft:
+  max_sample_tokens: 8192
