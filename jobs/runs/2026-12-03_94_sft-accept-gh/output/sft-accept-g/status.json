@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "step": 4,
+  "time": "2026-12-03T03:04:17+00:00",
+  "epoch": 2,
+  "best_epoch": 2,
+  "best_score": 0.625,
+  "best_loss": 0.357675,
+  "elapsed_h": 0.268
+}

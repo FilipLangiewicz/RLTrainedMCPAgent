@@ -1,0 +1,10 @@
+model:
+  family: bielik
+  path: /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/base/1
+sft:
+  limit: 32
+  eval_limit: 8
+  epochs: 2
+  eval_loss_every: 1
+  max_sample_tokens: 7168
+  deadline_hours: 2.0

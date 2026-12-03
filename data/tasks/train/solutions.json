@@ -110,7 +110,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-16",
-          "fields": "{\"assignee\": \"Weronika Sadowska\"}"
+          "fields": "{\"assignee\": \"Weronika Sadowska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -123,7 +124,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-22",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -179,7 +181,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-3",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -210,7 +213,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-35",
-          "fields": "{\"assignee\": \"Rafał Domański\"}"
+          "fields": "{\"assignee\": \"Rafał Domański\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -248,7 +252,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-9",
-          "fields": "{\"labels\": [\"screen-share\", \"macos\"]}"
+          "fields": "{\"labels\": [\"screen-share\", \"macos\"]}",
+          "return_fields": "labels"
         }
       }
     ],
@@ -616,14 +621,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-33",
-          "fields": "{\"assignee\": \"Weronika Sadowska\"}"
+          "fields": "{\"assignee\": \"Weronika Sadowska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-22",
-          "fields": "{\"assignee\": \"Weronika Sadowska\"}"
+          "fields": "{\"assignee\": \"Weronika Sadowska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -647,21 +654,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-35",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-32",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -730,28 +740,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-38",
-          "fields": "{\"assignee\": \"Adrian Wójcik\"}"
+          "fields": "{\"assignee\": \"Adrian Wójcik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-29",
-          "fields": "{\"assignee\": \"Adrian Wójcik\"}"
+          "fields": "{\"assignee\": \"Adrian Wójcik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-17",
-          "fields": "{\"assignee\": \"Adrian Wójcik\"}"
+          "fields": "{\"assignee\": \"Adrian Wójcik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-7",
-          "fields": "{\"assignee\": \"Adrian Wójcik\"}"
+          "fields": "{\"assignee\": \"Adrian Wójcik\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -817,7 +831,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-27",
-          "fields": "{\"assignee\": \"Katarzyna Zielińska\"}"
+          "fields": "{\"assignee\": \"Katarzyna Zielińska\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -855,7 +870,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-19",
-          "fields": "{\"assignee\": \"Adrian Wójcik\"}"
+          "fields": "{\"assignee\": \"Adrian Wójcik\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -912,7 +928,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "VID-18",
-          "fields": "{\"priority\": {\"name\": \"Lowest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Lowest\"}}",
+          "return_fields": "priority"
         }
       },
       {
@@ -1084,7 +1101,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-25",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -1104,7 +1122,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-13",
-          "fields": "{\"assignee\": \"Dorota Kaczor\"}"
+          "fields": "{\"assignee\": \"Dorota Kaczor\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -1154,7 +1173,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-31",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Hannah Becker\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Hannah Becker\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -1192,7 +1212,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-27",
-          "fields": "{\"assignee\": \"Ilona Szymańska\"}"
+          "fields": "{\"assignee\": \"Ilona Szymańska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -1599,35 +1620,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-36",
-          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}"
+          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-34",
-          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}"
+          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-28",
-          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}"
+          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-17",
-          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}"
+          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-15",
-          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}"
+          "fields": "{\"assignee\": \"Bogdan Kalinowski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -1689,14 +1715,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-35",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-21",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -1727,28 +1755,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-41",
-          "fields": "{\"assignee\": \"Marcin Pietrzak\"}"
+          "fields": "{\"assignee\": \"Marcin Pietrzak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-29",
-          "fields": "{\"assignee\": \"Marcin Pietrzak\"}"
+          "fields": "{\"assignee\": \"Marcin Pietrzak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-23",
-          "fields": "{\"assignee\": \"Marcin Pietrzak\"}"
+          "fields": "{\"assignee\": \"Marcin Pietrzak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-21",
-          "fields": "{\"assignee\": \"Marcin Pietrzak\"}"
+          "fields": "{\"assignee\": \"Marcin Pietrzak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -1845,7 +1877,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-10",
-          "fields": "{\"assignee\": \"Hannah Becker\"}"
+          "fields": "{\"assignee\": \"Hannah Becker\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -1910,7 +1943,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RX-40",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -2061,7 +2095,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-25",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -2081,7 +2116,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-34",
-          "fields": "{\"assignee\": \"Oskar Majewski\"}"
+          "fields": "{\"assignee\": \"Oskar Majewski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -2131,7 +2167,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-27",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Julia Ptak\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Julia Ptak\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -2162,7 +2199,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-24",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -2193,7 +2231,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Szymon Krupa\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Szymon Krupa\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -2568,21 +2607,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-27",
-          "fields": "{\"assignee\": \"Julia Kowalczyk\"}"
+          "fields": "{\"assignee\": \"Julia Kowalczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-17",
-          "fields": "{\"assignee\": \"Julia Kowalczyk\"}"
+          "fields": "{\"assignee\": \"Julia Kowalczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-14",
-          "fields": "{\"assignee\": \"Julia Kowalczyk\"}"
+          "fields": "{\"assignee\": \"Julia Kowalczyk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -2606,14 +2648,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-7",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -2675,14 +2719,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-36",
-          "fields": "{\"assignee\": \"Oskar Majewski\"}"
+          "fields": "{\"assignee\": \"Oskar Majewski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-24",
-          "fields": "{\"assignee\": \"Oskar Majewski\"}"
+          "fields": "{\"assignee\": \"Oskar Majewski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -2759,7 +2805,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-5",
-          "fields": "{\"assignee\": \"Julia Kowalczyk\"}"
+          "fields": "{\"assignee\": \"Julia Kowalczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -2799,7 +2846,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-26",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Mateusz Urban\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Mateusz Urban\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -2850,7 +2898,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAT-10",
-          "fields": "{\"assignee\": \"Szymon Krupa\"}"
+          "fields": "{\"assignee\": \"Szymon Krupa\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -3020,7 +3069,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-26",
-          "fields": "{\"assignee\": \"Ewelina Michalska\"}"
+          "fields": "{\"assignee\": \"Ewelina Michalska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -3033,7 +3083,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-31",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -3083,7 +3134,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Piotr Adamczyk\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Piotr Adamczyk\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -3114,7 +3166,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-24",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -3152,7 +3205,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-28",
-          "fields": "{\"assignee\": \"Konrad Sikorski\"}"
+          "fields": "{\"assignee\": \"Konrad Sikorski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -3526,14 +3580,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-36",
-          "fields": "{\"assignee\": \"Ewelina Michalska\"}"
+          "fields": "{\"assignee\": \"Ewelina Michalska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-20",
-          "fields": "{\"assignee\": \"Ewelina Michalska\"}"
+          "fields": "{\"assignee\": \"Ewelina Michalska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -3558,28 +3614,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-39",
-          "fields": "{\"labels\": [\"frontend\", \"q4\"]}"
+          "fields": "{\"labels\": [\"frontend\", \"q4\"]}",
+          "return_fields": "labels"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-38",
-          "fields": "{\"labels\": [\"performance\", \"q4\"]}"
+          "fields": "{\"labels\": [\"performance\", \"q4\"]}",
+          "return_fields": "labels"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-8",
-          "fields": "{\"labels\": [\"search\", \"q4\"]}"
+          "fields": "{\"labels\": [\"search\", \"q4\"]}",
+          "return_fields": "labels"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-7",
-          "fields": "{\"labels\": [\"notes\", \"frontend\", \"q4\"]}"
+          "fields": "{\"labels\": [\"notes\", \"frontend\", \"q4\"]}",
+          "return_fields": "labels"
         }
       }
     ],
@@ -3641,14 +3701,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-38",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-12",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -3714,7 +3776,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-14",
-          "fields": "{\"assignee\": \"Piotr Jabłoński\"}"
+          "fields": "{\"assignee\": \"Piotr Jabłoński\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -3802,7 +3865,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DOC-22",
-          "fields": "{\"assignee\": \"Ryan Walsh\", \"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"assignee\": \"Ryan Walsh\", \"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "assignee,priority"
         }
       },
       {
@@ -3974,7 +4038,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-22",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -3994,7 +4059,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-29",
-          "fields": "{\"assignee\": \"Agata Wilczek\"}"
+          "fields": "{\"assignee\": \"Agata Wilczek\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -4044,7 +4110,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-27",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Kacper Laskowski\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Kacper Laskowski\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -4075,7 +4142,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-36",
-          "fields": "{\"assignee\": \"Dawid Kozłowski\"}"
+          "fields": "{\"assignee\": \"Dawid Kozłowski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -4106,7 +4174,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-31",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -4474,28 +4543,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-35",
-          "fields": "{\"assignee\": \"Agata Rogalska\"}"
+          "fields": "{\"assignee\": \"Agata Rogalska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-25",
-          "fields": "{\"assignee\": \"Agata Rogalska\"}"
+          "fields": "{\"assignee\": \"Agata Rogalska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-20",
-          "fields": "{\"assignee\": \"Agata Rogalska\"}"
+          "fields": "{\"assignee\": \"Agata Rogalska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-11",
-          "fields": "{\"assignee\": \"Agata Rogalska\"}"
+          "fields": "{\"assignee\": \"Agata Rogalska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -4571,14 +4644,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-29",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-10",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -4609,28 +4684,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-38",
-          "fields": "{\"assignee\": \"Kacper Laskowski\"}"
+          "fields": "{\"assignee\": \"Kacper Laskowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-31",
-          "fields": "{\"assignee\": \"Kacper Laskowski\"}"
+          "fields": "{\"assignee\": \"Kacper Laskowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-27",
-          "fields": "{\"assignee\": \"Kacper Laskowski\"}"
+          "fields": "{\"assignee\": \"Kacper Laskowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-24",
-          "fields": "{\"assignee\": \"Kacper Laskowski\"}"
+          "fields": "{\"assignee\": \"Kacper Laskowski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -4728,7 +4807,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-22",
-          "fields": "{\"assignee\": \"Agata Wilczek\"}"
+          "fields": "{\"assignee\": \"Agata Wilczek\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -4792,7 +4872,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PAY-40",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Agata Rogalska\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Agata Rogalska\"}",
+          "return_fields": "priority,assignee"
         }
       },
       {
@@ -4957,7 +5038,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-14",
-          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}"
+          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -4970,7 +5052,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -5020,7 +5103,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-38",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Damian Kaczmarczyk\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Damian Kaczmarczyk\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -5051,7 +5135,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-9",
-          "fields": "{\"assignee\": \"Wiktoria Maciejewska\"}"
+          "fields": "{\"assignee\": \"Wiktoria Maciejewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -5082,7 +5167,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-33",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -5458,21 +5544,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-38",
-          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}"
+          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-26",
-          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}"
+          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-21",
-          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}"
+          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -5496,21 +5585,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-40",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-8",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -5586,21 +5678,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-40",
-          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}"
+          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-29",
-          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}"
+          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-23",
-          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}"
+          "fields": "{\"assignee\": \"Wiktoria Sobolewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -5666,7 +5761,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-13",
-          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}"
+          "fields": "{\"assignee\": \"Damian Kaczmarczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -5704,7 +5800,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-22",
-          "fields": "{\"assignee\": \"Olena Kovalenko\"}"
+          "fields": "{\"assignee\": \"Olena Kovalenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -5768,7 +5865,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "REJ-10",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Sebastian Pająk\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Sebastian Pająk\"}",
+          "return_fields": "priority,assignee"
         }
       },
       {
@@ -5934,7 +6032,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-20",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -5954,7 +6053,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-39",
-          "fields": "{\"assignee\": \"Henryk Sołtys\"}"
+          "fields": "{\"assignee\": \"Henryk Sołtys\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -6004,7 +6104,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-15",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Alicja Kubacka\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Alicja Kubacka\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -6042,7 +6143,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-39",
-          "fields": "{\"assignee\": \"Norbert Szulc\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Norbert Szulc\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -6073,7 +6175,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-12",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Ksenia Borowska\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Ksenia Borowska\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -6442,21 +6545,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-19",
-          "fields": "{\"assignee\": \"Alicja Mazurek\"}"
+          "fields": "{\"assignee\": \"Alicja Mazurek\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-18",
-          "fields": "{\"assignee\": \"Alicja Mazurek\"}"
+          "fields": "{\"assignee\": \"Alicja Mazurek\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-17",
-          "fields": "{\"assignee\": \"Alicja Mazurek\"}"
+          "fields": "{\"assignee\": \"Alicja Mazurek\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -6480,21 +6586,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-5",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -6556,14 +6665,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-38",
-          "fields": "{\"assignee\": \"Alicja Kubacka\"}"
+          "fields": "{\"assignee\": \"Alicja Kubacka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-24",
-          "fields": "{\"assignee\": \"Alicja Kubacka\"}"
+          "fields": "{\"assignee\": \"Alicja Kubacka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -6673,7 +6784,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-10",
-          "fields": "{\"assignee\": \"Norbert Szulc\"}"
+          "fields": "{\"assignee\": \"Norbert Szulc\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -6717,7 +6829,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LAB-16",
-          "fields": "{\"priority\": {\"name\": \"Lowest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Lowest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -6868,7 +6981,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-12",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -6888,7 +7002,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-24",
-          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -6938,7 +7053,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-23",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -6976,7 +7092,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-27",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Sylwia Krajewska\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Sylwia Krajewska\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -7007,7 +7124,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-32",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -7383,14 +7501,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-19",
-          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-12",
-          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Cieślak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -7414,14 +7534,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-30",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-20",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -7497,28 +7619,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-37",
-          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-25",
-          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-22",
-          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-21",
-          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -7584,7 +7710,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-33",
-          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}"
+          "fields": "{\"assignee\": \"Bartłomiej Zalewski\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -7642,7 +7769,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-8",
-          "fields": "{\"assignee\": \"Erik Johansson\"}"
+          "fields": "{\"assignee\": \"Erik Johansson\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -7681,7 +7809,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RTG-34",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
@@ -7857,7 +7986,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-20",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -7877,7 +8007,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-37",
-          "fields": "{\"assignee\": \"Tadeusz Wrona\"}"
+          "fields": "{\"assignee\": \"Tadeusz Wrona\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -7927,7 +8058,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-25",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Paulina Zawisza\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Paulina Zawisza\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -7965,7 +8097,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-35",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Konstanty Bielawski\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Konstanty Bielawski\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -7996,7 +8129,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-21",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -8372,42 +8506,48 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-35",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-31",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-27",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-24",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-22",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-12",
-          "fields": "{\"assignee\": \"Paulina Gajewska\"}"
+          "fields": "{\"assignee\": \"Paulina Gajewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -8431,21 +8571,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-41",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-23",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-6",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -8521,14 +8664,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-32",
-          "fields": "{\"assignee\": \"Konstanty Bielawski\"}"
+          "fields": "{\"assignee\": \"Konstanty Bielawski\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-26",
-          "fields": "{\"assignee\": \"Konstanty Bielawski\"}"
+          "fields": "{\"assignee\": \"Konstanty Bielawski\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -8625,7 +8770,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-31",
-          "fields": "{\"assignee\": \"Tadeusz Wrona\"}"
+          "fields": "{\"assignee\": \"Tadeusz Wrona\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -8695,7 +8841,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "IT-18",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -8859,7 +9006,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-25",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -8879,7 +9027,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-30",
-          "fields": "{\"assignee\": \"Jakub Lipiński\"}"
+          "fields": "{\"assignee\": \"Jakub Lipiński\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -8929,7 +9078,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-27",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Grażyna Pietruszka\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Grażyna Pietruszka\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -8967,7 +9117,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-33",
-          "fields": "{\"assignee\": \"Jakub Sowiński\", \"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"assignee\": \"Jakub Sowiński\", \"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -8991,7 +9142,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -9368,14 +9520,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-27",
-          "fields": "{\"assignee\": \"Grażyna Pietruszka\"}"
+          "fields": "{\"assignee\": \"Grażyna Pietruszka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-25",
-          "fields": "{\"assignee\": \"Grażyna Pietruszka\"}"
+          "fields": "{\"assignee\": \"Grażyna Pietruszka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -9437,14 +9591,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-33",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-23",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -9475,21 +9631,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-37",
-          "fields": "{\"assignee\": \"Jakub Lipiński\"}"
+          "fields": "{\"assignee\": \"Jakub Lipiński\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-23",
-          "fields": "{\"assignee\": \"Jakub Lipiński\"}"
+          "fields": "{\"assignee\": \"Jakub Lipiński\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-22",
-          "fields": "{\"assignee\": \"Jakub Lipiński\"}"
+          "fields": "{\"assignee\": \"Jakub Lipiński\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -9586,7 +9745,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-19",
-          "fields": "{\"assignee\": \"Bożena Kmiecik\"}"
+          "fields": "{\"assignee\": \"Bożena Kmiecik\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -9650,7 +9810,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NFZ-37",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -9808,7 +9969,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-11",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -9821,7 +9983,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-36",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -9871,7 +10034,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-24",
-          "fields": "{\"assignee\": \"Aleksander Brzeziński\", \"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"assignee\": \"Aleksander Brzeziński\", \"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -9909,7 +10073,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-27",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Klara Piątek\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Klara Piątek\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -9940,7 +10105,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-19",
-          "fields": "{\"assignee\": \"Daniela Costa\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Daniela Costa\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -10316,28 +10482,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-38",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-32",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-27",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-19",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -10361,21 +10531,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-31",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-28",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -10437,28 +10610,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-39",
-          "fields": "{\"assignee\": \"Klara Wysocka\"}"
+          "fields": "{\"assignee\": \"Klara Wysocka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-31",
-          "fields": "{\"assignee\": \"Klara Wysocka\"}"
+          "fields": "{\"assignee\": \"Klara Wysocka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-23",
-          "fields": "{\"assignee\": \"Klara Wysocka\"}"
+          "fields": "{\"assignee\": \"Klara Wysocka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-20",
-          "fields": "{\"assignee\": \"Klara Wysocka\"}"
+          "fields": "{\"assignee\": \"Klara Wysocka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -10524,7 +10701,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-6",
-          "fields": "{\"assignee\": \"Aleksander Brzeziński\"}"
+          "fields": "{\"assignee\": \"Aleksander Brzeziński\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -10569,7 +10747,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-12",
-          "fields": "{\"assignee\": \"Tymon Rybak\"}"
+          "fields": "{\"assignee\": \"Tymon Rybak\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -10634,7 +10813,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "FIZ-36",
-          "fields": "{\"assignee\": \"Klara Wysocka\"}"
+          "fields": "{\"assignee\": \"Klara Wysocka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -10805,7 +10985,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-33",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -10818,7 +10999,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-19",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -10875,7 +11057,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-24",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Witold Szymczak\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Witold Szymczak\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -10906,7 +11089,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-37",
-          "fields": "{\"assignee\": \"Bogumiła Sarnecka\", \"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"assignee\": \"Bogumiła Sarnecka\", \"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -10937,7 +11121,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-39",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Oliwia Jaworska\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Oliwia Jaworska\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -11311,49 +11496,56 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-40",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-39",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-33",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-30",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-24",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-22",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-19",
-          "fields": "{\"assignee\": \"Fryderyk Malec\"}"
+          "fields": "{\"assignee\": \"Fryderyk Malec\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -11416,21 +11608,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-10",
-          "fields": "{\"labels\": [\"homework\", \"teachers\"]}"
+          "fields": "{\"labels\": [\"homework\", \"teachers\"]}",
+          "return_fields": "labels"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-9",
-          "fields": "{\"labels\": [\"homework\", \"teachers\"]}"
+          "fields": "{\"labels\": [\"homework\", \"teachers\"]}",
+          "return_fields": "labels"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-7",
-          "fields": "{\"labels\": [\"homework\", \"teachers\"]}"
+          "fields": "{\"labels\": [\"homework\", \"teachers\"]}",
+          "return_fields": "labels"
         }
       }
     ],
@@ -11461,14 +11656,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-28",
-          "fields": "{\"assignee\": \"Oliwia Jaworska\"}"
+          "fields": "{\"assignee\": \"Oliwia Jaworska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-25",
-          "fields": "{\"assignee\": \"Oliwia Jaworska\"}"
+          "fields": "{\"assignee\": \"Oliwia Jaworska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -11628,7 +11825,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "NAU-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -11786,7 +11984,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-34",
-          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}"
+          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -11799,7 +11998,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-27",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -11849,7 +12049,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-20",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Marianna Kołodziej\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Marianna Kołodziej\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -11887,7 +12088,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-27",
-          "fields": "{\"assignee\": \"Ignacy Renifer\"}"
+          "fields": "{\"assignee\": \"Ignacy Renifer\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -11918,7 +12120,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-21",
-          "fields": "{\"assignee\": \"Arash Karimi\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Arash Karimi\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -12295,42 +12498,48 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-31",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-29",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-24",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-20",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-18",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-11",
-          "fields": "{\"assignee\": \"Lena Olszewska\"}"
+          "fields": "{\"assignee\": \"Lena Olszewska\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -12385,21 +12594,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-25",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-8",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -12430,21 +12642,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-37",
-          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}"
+          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-30",
-          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}"
+          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-28",
-          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}"
+          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -12510,7 +12725,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-14",
-          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}"
+          "fields": "{\"assignee\": \"Tobiasz Mrozek\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -12606,7 +12822,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "ML-25",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -12776,7 +12993,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-19",
-          "fields": "{\"assignee\": \"Marzena Cichocka\"}"
+          "fields": "{\"assignee\": \"Marzena Cichocka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -12789,7 +13007,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-31",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -12839,7 +13058,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-21",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Jacek Kacprzyk\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Jacek Kacprzyk\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -12870,7 +13090,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-40",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Zdzisław Pośpiech\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Zdzisław Pośpiech\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -12908,7 +13129,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-33",
-          "fields": "{\"assignee\": \"Robert Gawroński\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Robert Gawroński\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -13276,21 +13498,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-26",
-          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}"
+          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-21",
-          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}"
+          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-20",
-          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}"
+          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -13345,14 +13570,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-40",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-27",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -13383,14 +13610,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-34",
-          "fields": "{\"assignee\": \"Tamara Jurek\"}"
+          "fields": "{\"assignee\": \"Tamara Jurek\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-24",
-          "fields": "{\"assignee\": \"Tamara Jurek\"}"
+          "fields": "{\"assignee\": \"Tamara Jurek\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -13456,7 +13685,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-13",
-          "fields": "{\"assignee\": \"Zdzisław Pośpiech\"}"
+          "fields": "{\"assignee\": \"Zdzisław Pośpiech\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -13494,7 +13724,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-19",
-          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}"
+          "fields": "{\"assignee\": \"Jacek Kacprzyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -13565,7 +13796,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SZK-32",
-          "fields": "{\"assignee\": \"Robert Gawroński\"}"
+          "fields": "{\"assignee\": \"Robert Gawroński\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -13724,7 +13956,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-25",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -13744,7 +13977,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-21",
-          "fields": "{\"assignee\": \"Iga Sobczyk\"}"
+          "fields": "{\"assignee\": \"Iga Sobczyk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -13794,7 +14028,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-35",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Nina Tomczak\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Nina Tomczak\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -13832,7 +14067,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-30",
-          "fields": "{\"assignee\": \"Nina Woźnicka\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Nina Woźnicka\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -13863,7 +14099,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-31",
-          "fields": "{\"assignee\": \"Nina Woźnicka\", \"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"assignee\": \"Nina Woźnicka\", \"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -14232,14 +14469,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-36",
-          "fields": "{\"assignee\": \"Iga Sobczyk\"}"
+          "fields": "{\"assignee\": \"Iga Sobczyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-21",
-          "fields": "{\"assignee\": \"Iga Sobczyk\"}"
+          "fields": "{\"assignee\": \"Iga Sobczyk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -14308,28 +14547,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-22",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-19",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-5",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -14360,35 +14603,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-37",
-          "fields": "{\"assignee\": \"Kazimierz Bator\"}"
+          "fields": "{\"assignee\": \"Kazimierz Bator\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-34",
-          "fields": "{\"assignee\": \"Kazimierz Bator\"}"
+          "fields": "{\"assignee\": \"Kazimierz Bator\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-26",
-          "fields": "{\"assignee\": \"Kazimierz Bator\"}"
+          "fields": "{\"assignee\": \"Kazimierz Bator\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-23",
-          "fields": "{\"assignee\": \"Kazimierz Bator\"}"
+          "fields": "{\"assignee\": \"Kazimierz Bator\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-20",
-          "fields": "{\"assignee\": \"Kazimierz Bator\"}"
+          "fields": "{\"assignee\": \"Kazimierz Bator\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -14485,7 +14733,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-10",
-          "fields": "{\"assignee\": \"Barbara Ziółkowska\"}"
+          "fields": "{\"assignee\": \"Barbara Ziółkowska\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -14549,7 +14798,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BAD-21",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -14707,7 +14957,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-20",
-          "fields": "{\"assignee\": \"Artem Sydorenko\"}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -14720,7 +14971,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-28",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -14770,7 +15022,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-18",
-          "fields": "{\"assignee\": \"Oleksandr Bondarenko\"}"
+          "fields": "{\"assignee\": \"Oleksandr Bondarenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -14808,7 +15061,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -14839,7 +15093,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-11",
-          "fields": "{\"assignee\": \"Artem Sydorenko\", \"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\", \"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -15215,28 +15470,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-38",
-          "fields": "{\"assignee\": \"Artem Sydorenko\"}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-33",
-          "fields": "{\"assignee\": \"Artem Sydorenko\"}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-20",
-          "fields": "{\"assignee\": \"Artem Sydorenko\"}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-18",
-          "fields": "{\"assignee\": \"Artem Sydorenko\"}"
+          "fields": "{\"assignee\": \"Artem Sydorenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -15305,21 +15564,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-33",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-20",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-8",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -15350,35 +15612,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-35",
-          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-34",
-          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-31",
-          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-25",
-          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-22",
-          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}"
+          "fields": "{\"assignee\": \"Mariia Kovalchuk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -15444,7 +15711,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-24",
-          "fields": "{\"assignee\": \"Kornelia Sęk\"}"
+          "fields": "{\"assignee\": \"Kornelia Sęk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -15482,7 +15750,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-10",
-          "fields": "{\"assignee\": \"Iryna Melnyk\"}"
+          "fields": "{\"assignee\": \"Iryna Melnyk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -15546,7 +15815,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "BOT-32",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -15698,7 +15968,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-20",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -15718,7 +15989,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-25",
-          "fields": "{\"assignee\": \"Yuliia Marchenko\"}"
+          "fields": "{\"assignee\": \"Yuliia Marchenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -15768,7 +16040,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-27",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Ihor Shapoval\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Ihor Shapoval\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -15806,7 +16079,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-32",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Yuliia Marchenko\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Yuliia Marchenko\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -15837,7 +16111,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-31",
-          "fields": "{\"assignee\": \"Hubert Kałuża\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Hubert Kałuża\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -16213,14 +16488,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-26",
-          "fields": "{\"assignee\": \"Hubert Kałuża\"}"
+          "fields": "{\"assignee\": \"Hubert Kałuża\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-15",
-          "fields": "{\"assignee\": \"Hubert Kałuża\"}"
+          "fields": "{\"assignee\": \"Hubert Kałuża\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -16296,21 +16573,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-33",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-19",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -16341,21 +16621,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-37",
-          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}"
+          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-34",
-          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}"
+          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-28",
-          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}"
+          "fields": "{\"assignee\": \"Kateryna Zinchenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -16421,7 +16704,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-30",
-          "fields": "{\"assignee\": \"Ihor Shapoval\"}"
+          "fields": "{\"assignee\": \"Ihor Shapoval\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -16472,7 +16756,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-14",
-          "fields": "{\"assignee\": \"Robinho Nasario\"}"
+          "fields": "{\"assignee\": \"Robinho Nasario\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -16516,7 +16801,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DEMO-35",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
@@ -16681,7 +16967,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-11",
-          "fields": "{\"assignee\": \"Maksym Pavlenko\"}"
+          "fields": "{\"assignee\": \"Maksym Pavlenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -16694,7 +16981,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-24",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -16744,7 +17032,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-11",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Danuta Wrzos\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Danuta Wrzos\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -16782,7 +17071,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-19",
-          "fields": "{\"assignee\": \"Taras Hnatiuk\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Taras Hnatiuk\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -16820,7 +17110,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-27",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Nataliia Lysenko\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Nataliia Lysenko\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -17196,21 +17487,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-38",
-          "fields": "{\"assignee\": \"Maksym Pavlenko\"}"
+          "fields": "{\"assignee\": \"Maksym Pavlenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-36",
-          "fields": "{\"assignee\": \"Maksym Pavlenko\"}"
+          "fields": "{\"assignee\": \"Maksym Pavlenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-28",
-          "fields": "{\"assignee\": \"Maksym Pavlenko\"}"
+          "fields": "{\"assignee\": \"Maksym Pavlenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -17272,21 +17566,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-30",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-22",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-6",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -17317,14 +17614,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-33",
-          "fields": "{\"assignee\": \"Taras Hnatiuk\"}"
+          "fields": "{\"assignee\": \"Taras Hnatiuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-22",
-          "fields": "{\"assignee\": \"Taras Hnatiuk\"}"
+          "fields": "{\"assignee\": \"Taras Hnatiuk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -17421,7 +17720,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-13",
-          "fields": "{\"assignee\": \"Danuta Wrzos\"}"
+          "fields": "{\"assignee\": \"Danuta Wrzos\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -17492,7 +17792,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "GRT-32",
-          "fields": "{\"assignee\": \"Maksym Wierzbicki\"}"
+          "fields": "{\"assignee\": \"Maksym Wierzbicki\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -17662,7 +17963,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-18",
-          "fields": "{\"assignee\": \"Oksana Rudenko\"}"
+          "fields": "{\"assignee\": \"Oksana Rudenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -17675,7 +17977,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-30",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -17725,7 +18028,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-18",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Oksana Savchuk\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Oksana Savchuk\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -17763,7 +18067,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-27",
-          "fields": "{\"assignee\": \"Olha Yaremchuk\", \"priority\": {\"name\": \"Highest\"}}"
+          "fields": "{\"assignee\": \"Olha Yaremchuk\", \"priority\": {\"name\": \"Highest\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -17794,7 +18099,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-31",
-          "fields": "{\"assignee\": \"Wiesława Gąsior\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Wiesława Gąsior\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -18169,28 +18475,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-32",
-          "fields": "{\"assignee\": \"Roman Ostapchuk\"}"
+          "fields": "{\"assignee\": \"Roman Ostapchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-27",
-          "fields": "{\"assignee\": \"Roman Ostapchuk\"}"
+          "fields": "{\"assignee\": \"Roman Ostapchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-18",
-          "fields": "{\"assignee\": \"Roman Ostapchuk\"}"
+          "fields": "{\"assignee\": \"Roman Ostapchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-13",
-          "fields": "{\"assignee\": \"Roman Ostapchuk\"}"
+          "fields": "{\"assignee\": \"Roman Ostapchuk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -18245,14 +18555,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-19",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -18283,14 +18595,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-33",
-          "fields": "{\"assignee\": \"Oksana Rudenko\"}"
+          "fields": "{\"assignee\": \"Oksana Rudenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-28",
-          "fields": "{\"assignee\": \"Oksana Rudenko\"}"
+          "fields": "{\"assignee\": \"Oksana Rudenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -18394,7 +18708,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-16",
-          "fields": "{\"assignee\": \"Wiesława Gąsior\"}"
+          "fields": "{\"assignee\": \"Wiesława Gąsior\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -18458,7 +18773,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RAP-22",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
@@ -18637,7 +18953,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-11",
-          "fields": "{\"assignee\": \"Dmytro Kravets\"}"
+          "fields": "{\"assignee\": \"Dmytro Kravets\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -18650,7 +18967,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -18700,7 +19018,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-20",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -18738,7 +19057,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-21",
-          "fields": "{\"assignee\": \"Anastasiia Klymenko\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Anastasiia Klymenko\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -18769,7 +19089,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -19138,35 +19459,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-39",
-          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-32",
-          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-20",
-          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-18",
-          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-11",
-          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}"
+          "fields": "{\"assignee\": \"Vladyslav Hrytsenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -19249,21 +19575,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-27",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -19294,35 +19623,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-31",
-          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-26",
-          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-22",
-          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-21",
-          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-19",
-          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}"
+          "fields": "{\"assignee\": \"Mariia Ponomarenko\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -19419,7 +19753,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-10",
-          "fields": "{\"assignee\": \"Serhii Polishchuk\"}"
+          "fields": "{\"assignee\": \"Serhii Polishchuk\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -19483,7 +19818,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "PLT-37",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -19641,7 +19977,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-37",
-          "fields": "{\"assignee\": \"Wiktor Rosiak\"}"
+          "fields": "{\"assignee\": \"Wiktor Rosiak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -19654,7 +19991,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-30",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -19704,7 +20042,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-26",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Lidia Banaś\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Lidia Banaś\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -19742,7 +20081,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-31",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Lidia Banaś\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Lidia Banaś\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -19773,7 +20113,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-33",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Krystian Wilczyński\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Krystian Wilczyński\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -20149,21 +20490,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-30",
-          "fields": "{\"assignee\": \"Lidia Banaś\"}"
+          "fields": "{\"assignee\": \"Lidia Banaś\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-26",
-          "fields": "{\"assignee\": \"Lidia Banaś\"}"
+          "fields": "{\"assignee\": \"Lidia Banaś\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-23",
-          "fields": "{\"assignee\": \"Lidia Banaś\"}"
+          "fields": "{\"assignee\": \"Lidia Banaś\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -20225,21 +20569,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-14",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-9",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -20270,28 +20617,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-32",
-          "fields": "{\"assignee\": \"Wiktor Rosiak\"}"
+          "fields": "{\"assignee\": \"Wiktor Rosiak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-25",
-          "fields": "{\"assignee\": \"Wiktor Rosiak\"}"
+          "fields": "{\"assignee\": \"Wiktor Rosiak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-24",
-          "fields": "{\"assignee\": \"Wiktor Rosiak\"}"
+          "fields": "{\"assignee\": \"Wiktor Rosiak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-18",
-          "fields": "{\"assignee\": \"Wiktor Rosiak\"}"
+          "fields": "{\"assignee\": \"Wiktor Rosiak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -20357,7 +20708,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-8",
-          "fields": "{\"assignee\": \"Krystian Wilczyński\"}"
+          "fields": "{\"assignee\": \"Krystian Wilczyński\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -20395,7 +20747,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-36",
-          "fields": "{\"assignee\": \"Krystian Wilczyński\"}"
+          "fields": "{\"assignee\": \"Krystian Wilczyński\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -20465,7 +20818,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "DIAL-23",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -20631,7 +20985,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-18",
-          "fields": "{\"assignee\": \"Sandra Kozieł\"}"
+          "fields": "{\"assignee\": \"Sandra Kozieł\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -20644,7 +20999,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-30",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -20694,7 +21050,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-19",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Remigiusz Fabiański\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Remigiusz Fabiański\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -20732,7 +21089,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-35",
-          "fields": "{\"assignee\": \"Sandra Kozieł\", \"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"assignee\": \"Sandra Kozieł\", \"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -20770,7 +21128,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-37",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Kajetan Wolny\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Kajetan Wolny\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -21147,28 +21506,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-32",
-          "fields": "{\"assignee\": \"Sandra Lach\"}"
+          "fields": "{\"assignee\": \"Sandra Lach\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-18",
-          "fields": "{\"assignee\": \"Sandra Lach\"}"
+          "fields": "{\"assignee\": \"Sandra Lach\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-16",
-          "fields": "{\"assignee\": \"Sandra Lach\"}"
+          "fields": "{\"assignee\": \"Sandra Lach\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-12",
-          "fields": "{\"assignee\": \"Sandra Lach\"}"
+          "fields": "{\"assignee\": \"Sandra Lach\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -21230,21 +21593,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-28",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -21275,28 +21641,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-34",
-          "fields": "{\"assignee\": \"Kajetan Wolny\"}"
+          "fields": "{\"assignee\": \"Kajetan Wolny\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-31",
-          "fields": "{\"assignee\": \"Kajetan Wolny\"}"
+          "fields": "{\"assignee\": \"Kajetan Wolny\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-28",
-          "fields": "{\"assignee\": \"Kajetan Wolny\"}"
+          "fields": "{\"assignee\": \"Kajetan Wolny\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-21",
-          "fields": "{\"assignee\": \"Kajetan Wolny\"}"
+          "fields": "{\"assignee\": \"Kajetan Wolny\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -21393,7 +21763,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-25",
-          "fields": "{\"assignee\": \"Remigiusz Fabiański\"}"
+          "fields": "{\"assignee\": \"Remigiusz Fabiański\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -21463,7 +21834,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "LEAD-31",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -21621,7 +21993,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-21",
-          "fields": "{\"assignee\": \"Adam Pietras\"}"
+          "fields": "{\"assignee\": \"Adam Pietras\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -21634,7 +22007,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-33",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -21684,7 +22058,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-36",
-          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Laura Jankowska\"}"
+          "fields": "{\"priority\": {\"name\": \"Highest\"}, \"assignee\": \"Laura Jankowska\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -21722,7 +22097,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-24",
-          "fields": "{\"assignee\": \"Kinga Rataj\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Kinga Rataj\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -21753,7 +22129,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-25",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Hieronim Bąkowski\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Hieronim Bąkowski\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -22128,14 +22505,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-30",
-          "fields": "{\"assignee\": \"Kinga Szewc\"}"
+          "fields": "{\"assignee\": \"Kinga Szewc\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-18",
-          "fields": "{\"assignee\": \"Kinga Szewc\"}"
+          "fields": "{\"assignee\": \"Kinga Szewc\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -22190,28 +22569,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-37",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-33",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-25",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-9",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -22242,14 +22625,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-28",
-          "fields": "{\"assignee\": \"Adam Pietras\"}"
+          "fields": "{\"assignee\": \"Adam Pietras\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-27",
-          "fields": "{\"assignee\": \"Adam Pietras\"}"
+          "fields": "{\"assignee\": \"Adam Pietras\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -22346,7 +22731,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-29",
-          "fields": "{\"assignee\": \"Hieronim Bąkowski\"}"
+          "fields": "{\"assignee\": \"Hieronim Bąkowski\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -22417,7 +22803,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "SKR-30",
-          "fields": "{\"assignee\": \"Kinga Szewc\"}"
+          "fields": "{\"assignee\": \"Kinga Szewc\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -22587,7 +22974,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-20",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -22600,7 +22988,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-31",
-          "fields": "{\"priority\": {\"name\": \"Low\"}}"
+          "fields": "{\"priority\": {\"name\": \"Low\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -22650,7 +23039,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-33",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Daria Bielak\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -22688,7 +23078,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-21",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Teodora Wasiak\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Teodora Wasiak\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -22719,7 +23110,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-39",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Aneta Zych\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Aneta Zych\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -23094,35 +23486,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-36",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-34",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-30",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-20",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-12",
-          "fields": "{\"assignee\": \"Lech Kowalik\"}"
+          "fields": "{\"assignee\": \"Lech Kowalik\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -23191,35 +23588,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-39",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-34",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-15",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-8",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -23250,35 +23652,40 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-26",
-          "fields": "{\"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"assignee\": \"Daria Bielak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-25",
-          "fields": "{\"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"assignee\": \"Daria Bielak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-24",
-          "fields": "{\"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"assignee\": \"Daria Bielak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-22",
-          "fields": "{\"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"assignee\": \"Daria Bielak\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-18",
-          "fields": "{\"assignee\": \"Daria Bielak\"}"
+          "fields": "{\"assignee\": \"Daria Bielak\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -23375,7 +23782,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-37",
-          "fields": "{\"assignee\": \"Aneta Zych\"}"
+          "fields": "{\"assignee\": \"Aneta Zych\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -23432,7 +23840,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "UMW-36",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
@@ -23610,7 +24019,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-22",
-          "fields": "{\"assignee\": \"Borys Lewczuk\"}"
+          "fields": "{\"assignee\": \"Borys Lewczuk\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -23623,7 +24033,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-25",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -23673,7 +24084,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-20",
-          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Urszula Strzelecka\"}"
+          "fields": "{\"priority\": {\"name\": \"High\"}, \"assignee\": \"Urszula Strzelecka\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -23711,7 +24123,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-38",
-          "fields": "{\"assignee\": \"Kamila Dziedzic\", \"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"assignee\": \"Kamila Dziedzic\", \"priority\": {\"name\": \"High\"}}",
+          "return_fields": "assignee,priority"
         }
       }
     ],
@@ -23742,7 +24155,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-27",
-          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Gabriela Sroka\"}"
+          "fields": "{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Gabriela Sroka\"}",
+          "return_fields": "priority,assignee"
         }
       }
     ],
@@ -24124,21 +24538,24 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-35",
-          "fields": "{\"assignee\": \"Kamila Pyka\"}"
+          "fields": "{\"assignee\": \"Kamila Pyka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-18",
-          "fields": "{\"assignee\": \"Kamila Pyka\"}"
+          "fields": "{\"assignee\": \"Kamila Pyka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-12",
-          "fields": "{\"assignee\": \"Kamila Pyka\"}"
+          "fields": "{\"assignee\": \"Kamila Pyka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -24200,28 +24617,32 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-31",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-23",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-7",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-6",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
@@ -24252,14 +24673,16 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-33",
-          "fields": "{\"assignee\": \"Urszula Strzelecka\"}"
+          "fields": "{\"assignee\": \"Urszula Strzelecka\"}",
+          "return_fields": "assignee"
         }
       },
       {
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-30",
-          "fields": "{\"assignee\": \"Urszula Strzelecka\"}"
+          "fields": "{\"assignee\": \"Urszula Strzelecka\"}",
+          "return_fields": "assignee"
         }
       }
     ],
@@ -24356,7 +24779,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-13",
-          "fields": "{\"assignee\": \"Kamila Pyka\"}"
+          "fields": "{\"assignee\": \"Kamila Pyka\"}",
+          "return_fields": "assignee"
         }
       },
       {
@@ -24420,7 +24844,8 @@
         "name": "jira_update_issue",
         "arguments": {
           "issue_key": "RODO-33",
-          "fields": "{\"priority\": {\"name\": \"High\"}}"
+          "fields": "{\"priority\": {\"name\": \"High\"}}",
+          "return_fields": "priority"
         }
       }
     ],
