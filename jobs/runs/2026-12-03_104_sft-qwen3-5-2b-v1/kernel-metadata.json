@@ -1,5 +1,5 @@
 {
-  "id": "combainsidm/rltrainedmcpagent-sft-qwen3-5-2b-v1",
+  "id": "mikoajrowicki/rltrainedmcpagent-sft-qwen3-5-2b-v1",
   "title": "rltrainedmcpagent-sft-qwen3-5-2b-v1",
   "code_file": "run.py",
   "language": "python",
