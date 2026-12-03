@@ -780,3 +780,14 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 
 - Most samples that are still too long are `bulk` tasks with many updates.
 - 653 tests pass. 5 tests of `claude_cli` fail also on `main`.
+
+### Plan of the SFT code (idm-pro-037)
+
+- Add the OpenSpec change `e2-sft-training` on the branch `66-e2-sft-code`. The implementation follows in a separate session.
+- The SFT run is our own loop in `src/rl/sft.py`. It uses the parts of `src/rl`: `Policy`, `conversation_tokens`, the two model copies, the checkpoints and the records.
+- The samples come from a replay of the reference solutions with the agent loop and the simulator. Each reference call is one model turn.
+- A check with the tokenizers of the three families showed that the masks of `conversation_tokens` are correct. The prompt of each turn is a prefix of the full conversation, and the mask includes the stop token of each turn.
+- All models ignore the same 38 train tasks and 4 validation tasks. Their samples are too long for at least one model.
+- The run checks the length of all samples before the first step. After the first step, no length rule can stop the run.
+- The validation loss runs during each epoch. The score on the 120 validation tasks runs after each epoch. The best epoch gives the adapter.
+- A comment in idm-pro-049 tells the RL work about `return_fields` and the ignored tasks.
