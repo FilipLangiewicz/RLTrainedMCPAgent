@@ -28,8 +28,8 @@ Each job gets the next even job number. `run.py` clones the branch, installs `re
 - [x] 4.3 Qwen3.5-2B, Bielik 1.5B and Bielik 4.5B: the same test as 4.2 without the second job, with their `sft.max_sample_tokens` (12288, 8192, 7168). Verify the records and the peak GPU memory of each model.
 - [x] 4.4 Gemma 4 E4B and Qwen3.5-4B with `sft.max_sample_tokens: 8192`: the same test as 4.3. For Gemma 4 E4B, record the peak RAM with two copies. If the RAM is not sufficient, use `sft.copies: 1` and record it. Verify the records of each model.
 - [x] 4.5 Evaluate the `best/` adapter of 4.2 with `model.adapters` on 4 validation tasks with `src.evaluate`. Verify that `metrics.json` records the adapter folder.
-- [ ] 4.6 Acceptance: run 4.2 to 4.5 again on the final commit. The code is accepted only if all six models pass. Record each job in `jobs/JOBS.md`.
+- [x] 4.6 Acceptance: run 4.2 to 4.5 again on the final commit. The code is accepted only if all six models pass. Record each job in `jobs/JOBS.md`.
 
 ## 5. Documentation
 
-- [ ] 5.1 Add the entries to `docs/WORKLOG.md` and the job rows to `jobs/JOBS.md`. Write a comment in idm-pro-037 with the result of the acceptance and the measured time of one step for each model. Verify the text against the STE rules.
+- [x] 5.1 Add the entries to `docs/WORKLOG.md` and the job rows to `jobs/JOBS.md`. Write a comment in idm-pro-037 with the result of the acceptance and the measured time of one step for each model. Verify the text against the STE rules.

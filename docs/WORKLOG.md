@@ -791,3 +791,32 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The run checks the length of all samples before the first step. After the first step, no length rule can stop the run.
 - The validation loss runs during each epoch. The score on the 120 validation tasks runs after each epoch. The best epoch gives the adapter.
 - A comment in idm-pro-049 tells the RL work about `return_fields` and the ignored tasks.
+
+### SFT code (idm-pro-037)
+
+- Add `src/rl/sft.py` from the OpenSpec change `e2-sft-training`:
+  - the config with the sections `model`, `agent` and `sft`, and the fixed list of 38 train tasks and 4 validation tasks that all models ignore;
+  - the samples from a replay of the reference solutions with the agent loop and the simulator, one call in each model turn;
+  - the length check before the weights load;
+  - the update on two model copies, with the loss scale and the sync of the RL code;
+  - the validation loss during an epoch and the score on the validation tasks after each epoch;
+  - the checkpoints, `--resume`, the deadline and the adapters `best/` and `final/`.
+- The replay of all 1120 train and validation tasks gives the grade `correct` for the three families. The parsed calls are the same as the reference calls.
+- A validation that does not fit before the deadline goes to the next job. The time of the last validation gives the estimate.
+- On equal validation scores, the lower validation loss gives the best epoch. Job 84 showed this case.
+- `memory_check` in `src/rl/train.py` names the length key of the run.
+- 19 new test functions (28 test cases) in `tests/test_rl.py`. A test with the real tokenizers checks the masks of the three families.
+- 683 tests pass. 5 tests of `claude_cli` fail also on `main`.
+- Smoke jobs 84, 86 and 88 and acceptance jobs 90, 92 and 94: all six models pass. The time of one step with 16 conversations:
+
+  | Model | One step | Peak GPU memory | Peak RSS |
+  |---|---|---|---|
+  | Bielik 1.5B | 35 to 42 s | 5.2 GB | 7.2 GB |
+  | Gemma 4 E2B | 91 to 107 s | 10.5 GB | 26.6 GB |
+  | Bielik 4.5B | 95 to 111 s | 12.6 GB | 18.8 GB |
+  | Qwen3.5-2B | 100 to 117 s | 8.5 GB | 8.6 GB |
+  | Gemma 4 E4B | 133 to 154 s | 14.2 GB | 29.0 GB |
+  | Qwen3.5-4B | 252 to 292 s | 13.5 GB | 17.7 GB |
+
+- The score on the validation tasks is slow for models that repeat calls. Qwen3.5-2B needed up to 633 s for 8 tasks. The selection of the settings (idm-pro-038) must take this time into account.
+
