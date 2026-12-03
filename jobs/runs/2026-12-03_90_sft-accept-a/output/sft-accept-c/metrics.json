@@ -1,0 +1,103 @@
+{
+  "n": 4,
+  "score": 0.75,
+  "correct": 0.75,
+  "correct_refusal": 0.0,
+  "by_difficulty": {
+    "easy": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 1,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    }
+  },
+  "by_category": {
+    "query": {
+      "n": 4,
+      "score": 0.75,
+      "correct": 0.75,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 2.0,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.0,
+  "mean_input_tokens": 9221.5,
+  "mean_output_tokens": 51.0,
+  "mean_time_s": 8.148,
+  "total_time_s": 32.591,
+  "total_input_tokens": 36886,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 204,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 0,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 0,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "sft-accept-c",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/working/sft-accept-a/best"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "gemma4",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/base/1/gemma-4-e2b"
+      },
+      "tasks": {
+        "ids": [
+          "validation-001",
+          "validation-002",
+          "validation-003",
+          "validation-004"
+        ],
+        "limit": null,
+        "split": "validation"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "gemma4",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/base/1/gemma-4-e2b",
+      "revision": null,
+      "thinking": false,
+      "adapters": [
+        "/kaggle/working/sft-accept-a/best"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "9ae21e213abeaf1493284919eb3e667357e92f51",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-03T02:40:20+00:00",
+    "wall_time_s": 32.618,
+    "shards": [
+      "0/1"
+    ]
+  }
+}
