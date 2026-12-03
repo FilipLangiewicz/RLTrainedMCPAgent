@@ -166,6 +166,7 @@ The train and validation splits have two more checks, because their solutions mu
 
 - Each key, sprint id, transition id, project and person in a call occurs in the instruction or in an earlier tool result.
 - The expected answer of a `query` task agrees with the last tool result. The answer of an `ambiguous` refusal names the issues of the last search.
+- Each `jira_update_issue` call has `return_fields` with the changed fields. Thus the result has only these fields, and the samples for SFT are shorter. The test split does not have this rule, because it is frozen.
 
 ### Expected result
 

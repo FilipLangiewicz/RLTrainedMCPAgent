@@ -757,3 +757,26 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Add the action verb "podaj" to `validation-005`.
 - Write the action part in Polish in `validation-081`, `validation-086` and `validation-089`, as the rules of the test review tell.
 - `train-0518` does not change. The ambiguous name "Lena" is the subject of this refusal task.
+
+## 2026-12-03
+
+### Short update results in the train set and the validation set (idm-pro-037)
+
+- Branch `66-e2-sft-code` starts the work on the SFT code.
+- Each `jira_update_issue` call of the train and validation solutions now has `return_fields` with the changed fields. Before, each update returned the full issue (about 1250 characters). Now it returns about 350 characters.
+- The change affects 425 train calls and 49 validation calls. The instructions, the expected results and the grades do not change. The test split does not change, because it is frozen.
+- `return_fields` is a parameter of `mcp-atlassian`. Thus the model can use it also on real Jira.
+- A new test checks that each update call of the train and validation splits has `return_fields`.
+- The token lengths of the full SFT samples (system prompt, tools, instruction and all turns) on the train split:
+
+  | Model | Limit of a sample | Too long before | Too long after |
+  |---|---|---|---|
+  | Qwen3.5-2B | 12288 | 0 | 0 |
+  | Qwen3.5-4B | 8192 | 41 | 19 |
+  | Gemma 4 E2B | 12288 | 0 | 0 |
+  | Gemma 4 E4B | 8192 | 25 | 2 |
+  | Bielik 1.5B | 8192 | 39 | 12 |
+  | Bielik 4.5B | 7168 | 75 | 38 |
+
+- Most samples that are still too long are `bulk` tasks with many updates.
+- 653 tests pass. 5 tests of `claude_cli` fail also on `main`.

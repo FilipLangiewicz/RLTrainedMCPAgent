@@ -252,6 +252,19 @@ def test_no_guessed_values(split):
     assert problems == {}
 
 
+@pytest.mark.parametrize("split", TAUGHT_SPLITS)
+def test_short_update_results(split):
+    """An update returns only the changed fields. The full issue makes long samples that do not fit in SFT."""
+    problems = []
+    for t in load_tasks(split):
+        for call in t.calls:
+            if call.name == "jira_update_issue":
+                changed = ",".join(json.loads(call.arguments["fields"]))
+                if call.arguments.get("return_fields") != changed:
+                    problems.append(t.id)
+    assert problems == []
+
+
 def answer_problem(t):
     """Check the expected answer of a query task and the keys of an ambiguous refusal with the last tool result."""
     results = replay(t)[2]
