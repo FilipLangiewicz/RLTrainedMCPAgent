@@ -832,5 +832,5 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The error also affects the baselines of Qwen in E1: Qwen3.5-2B wrote 553 output tokens in each model turn, Gemma 4 E2B 38.
 - Fix: `Family.stop_ids` gives the end tokens of the model config, the tokenizer and the end markers of the family. `LocalModel` and `Policy.sample` stop at these tokens. For Gemma 4 and Bielik, the set of end tokens does not change in practice.
 - The SFT training of Qwen does not change: it does not generate. The validation scores of the Qwen runs and the test results of Qwen are not valid. The baselines of Qwen and the evaluations of the Qwen adapters run again.
-- New tests: `test_stop_ids_add_the_end_of_a_turn` and a test with the real tokenizer of Qwen3.5.
+- New tests: `test_stop_ids_add_the_end_of_a_turn` and a test with the real tokenizer of Qwen3.5.- Results with the fix: the baseline of Qwen3.5-2B is 0.135 (0.120 before). After SFT, the validation score of Qwen3.5-2B is 0.917, 0.892 and 0.908 for epochs 1 to 3 (0.31 to 0.34 before). The test score with the adapter of epoch 1 is 0.580 (0.280 before).
 
