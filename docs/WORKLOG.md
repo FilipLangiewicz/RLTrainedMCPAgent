@@ -901,3 +901,7 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The 5 tests of `claude_cli` failed on Windows with `WinError 193`. The tests start a fake `claude` command, which is a Python script with a `#!` line. Windows cannot start a script by this line.
 - A fixture in `tests/test_models.py` starts such a script with `sys.executable` on Windows. On Linux and macOS, nothing changes. The code in `src/models.py` does not change.
 - PR #89 (SFT results) is in `main`. After the merge of `main` into this branch, all 690 tests pass on Windows.
+
+## 2026-12-06: Report of the milestone E2
+
+- Add `docs/E2_REPORT.md`: the SFT method and settings, the correction of the Qwen baseline, the score before and after SFT, the comparison with the external models, the gap between validation and test, and the main errors after SFT.
