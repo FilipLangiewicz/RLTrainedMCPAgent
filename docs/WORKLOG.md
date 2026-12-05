@@ -884,3 +884,7 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Branch `68-e2-sft-settings` got `main` with a merge commit, not with a rebase. Thus the commit hashes in `jobs/JOBS.md` stay correct.
 - Decision: the materials of E1 keep the old baselines of Qwen. The documents of E2 tell the corrected values and the reason.
 - Decision: Mikolaj writes the reports of the six SFT test runs, with the `Why` cells.
+
+## 2026-12-05: Reports of the SFT test runs
+
+- Add `data/results/sft/report-sft-bielik-1-5b-v1-test.md` (idm-pro-042): the report of job 100 with the hand-written `Why` cells and the section "What SFT and RL must teach". The cells come from the digest of job 112.
