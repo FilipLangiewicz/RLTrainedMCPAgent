@@ -184,7 +184,9 @@ class VllmEngine(Engine):
         return self.proc is not None and self.proc.poll() is None
 
     def _complete(self, prompt, max_new, temperature):
-        extra = {"top_k": self.top_k, "skip_special_tokens": False, "return_tokens_as_token_ids": True}
+        # The end of a turn of the family, also if the model config does not give it (Qwen3.5).
+        extra = {"top_k": self.top_k, "skip_special_tokens": False, "return_tokens_as_token_ids": True,
+                 "stop_token_ids": self.family.stop_ids(self.tokenizer)}
         return self.client.completions.create(model=self.served, prompt=prompt, max_tokens=max_new,
                                               temperature=temperature, top_p=1.0, logprobs=1, extra_body=extra)
 

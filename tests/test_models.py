@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import ClassVar
 
 import pytest
 
@@ -459,3 +460,36 @@ def test_claude_cli_timeout_gets_a_new_attempt_then_stops(tmp_path):
     marker.unlink()
     with pytest.raises(ModelStopped, match="no answer"):
         ClaudeCliModel("m", command=str(path), timeout_s=2, attempts=1).generate(CLI_MESSAGES, TOOLS)
+
+
+class StopTokenizer:
+    """The ids of a few special tokens. An unknown token gives the id of <unk>."""
+
+    unk_token_id = 0
+    VOCAB: ClassVar[dict] = {"<unk>": 0, "<|im_end|>": 7, "<|endoftext|>": 9, "<turn|>": 11, "<|tool_response>": 12, "<eos>": 1}
+
+    def __init__(self, eos):
+        self.eos_token_id = self.VOCAB[eos]
+
+    def convert_tokens_to_ids(self, token):
+        return self.VOCAB.get(token, 0)
+
+
+def test_stop_ids_add_the_end_of_a_turn():
+    # Qwen3.5 has no generation config: its config ends only at <|endoftext|>.
+    model = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=9))
+    assert FAMILIES["qwen3.5"].stop_ids(StopTokenizer("<|im_end|>"), model) == [7, 9]
+    gemma = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=[1, 11]))
+    assert FAMILIES["gemma4"].stop_ids(StopTokenizer("<eos>"), gemma) == [1, 11, 12]
+    assert FAMILIES["bielik"].stop_ids(StopTokenizer("<|im_end|>")) == [7]
+
+
+
+def test_stop_ids_of_qwen_with_the_real_tokenizer():
+    transformers = pytest.importorskip("transformers")
+    try:
+        tok = transformers.AutoTokenizer.from_pretrained("Qwen/Qwen3.5-2B", local_files_only=True)
+    except OSError:
+        pytest.skip("the tokenizer of Qwen3.5 is not in the local Hugging Face cache")
+    model = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=tok.convert_tokens_to_ids("<|endoftext|>")))
+    assert tok.convert_tokens_to_ids("<|im_end|>") in FAMILIES["qwen3.5"].stop_ids(tok, model)

@@ -826,3 +826,77 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The 5 tests of `claude_cli` failed on Windows with `WinError 193`. The tests start a fake `claude` command, which is a Python script with a `#!` line. Windows cannot start a script by this line.
 - A fixture in `tests/test_models.py` starts such a script with `sys.executable` on Windows. On Linux and macOS, nothing changes. The code in `src/models.py` does not change.
 - All 688 tests pass on Windows.
+## 2026-12-05
+
+### Stop of the generation of Qwen3.5 at the end of a turn
+
+- The validation score of Qwen after SFT was low (0.23 to 0.34), although the validation loss was low. Jobs 126, 130 and 132 found the cause.
+- Job 126: with the reference prefix, the model predicts 99 to 100% of the model tokens, and the greedy generation gives the reference turn. The KV cache gives the same logits as a full pass.
+- Job 130: in the agent loop, the conversation of the model leaves the reference at the first token of the first turn, from the same prompt.
+- Job 132: the generation does not stop at `<|im_end|>`. After its tool call, the model writes a turn of the user and an answer. The parser of Qwen takes all text before `</think>` as thinking text. Thus the tool call is lost, and the false answer stays.
+- Cause: the weights of Qwen3.5 have no `generation_config.json`, and `config.json` gives only `<|endoftext|>` as the end token. The other families have a generation config with the end of a turn.
+- The error also affects the baselines of Qwen in E1: Qwen3.5-2B wrote 553 output tokens in each model turn, Gemma 4 E2B 38.
+- Fix: `Family.stop_ids` gives the end tokens of the model config, the tokenizer and the end markers of the family. `LocalModel` and `Policy.sample` stop at these tokens. For Gemma 4 and Bielik, the set of end tokens does not change in practice.
+- The SFT training of Qwen does not change: it does not generate. The validation scores of the Qwen runs and the test results of Qwen are not valid. The baselines of Qwen and the evaluations of the Qwen adapters run again.
+- New tests: `test_stop_ids_add_the_end_of_a_turn` and a test with the real tokenizer of Qwen3.5.- Results with the fix: the baseline of Qwen3.5-2B is 0.135 (0.120 before). After SFT, the validation score of Qwen3.5-2B is 0.917, 0.892 and 0.908 for epochs 1 to 3 (0.31 to 0.34 before). The test score with the adapter of epoch 1 is 0.580 (0.280 before).
+- The fix changes a result of E1: the baseline of Qwen3.5-4B is 0.440, not 0.265. Thus Qwen3.5-4B is the best local model before SFT, not Gemma 4 E4B (0.325). The E1 report and the comparison of the baselines must show the new values.
+- The vLLM engine of RL also gets the end tokens of the family (`stop_token_ids`).
+
+### Analysis of the errors after SFT (idm-pro-038)
+
+- A control job (110) gave the same validation score for Bielik 1.5B with `src.evaluate` (0.825) as the SFT run (0.817). Thus the validation of the SFT run is correct.
+- The test score is lower than the validation score for all models (for example 0.540 against 0.817). No test task, board, person or instruction occurs in the train data. The cause is the difference of the task sets:
+  - The train and validation solutions find the project with `jira_get_agile_boards` first (585 of 1000 train tasks). The models learn this habit and use it also when the instruction gives the issue key.
+  - In 91% of the train text searches, the search word is in the instruction in the same form. In the test, this is true for 74%. The models copy a word of the instruction, and in Polish this word often has another form than the summary.
+  - After a search without a result, the models seldom search with another word. They stop with a refusal, or they repeat the same call.
+- The errors on the test (200 tasks):
+
+  | Model | Score | Tasks with an issue key (77) | Tasks without a key (123) | All searches empty | Issue found, wrong change | Stop by a loop rule |
+  |---|---|---|---|---|---|---|
+  | Bielik 1.5B | 0.540 | 62 | 46 | 24 | 40 | 27 |
+  | Gemma 4 E2B | 0.560 | 68 | 44 | 27 | 34 | 11 |
+  | Qwen3.5-2B | 0.580 | 64 | 52 | 25 | 30 | 30 |
+  | Bielik 4.5B | 0.670 | 69 | 65 | 25 | 20 | 23 |
+  | Gemma 4 E4B | 0.690 | 74 | 64 | 20 | 25 | 6 |
+
+- The category `bulk` stays weak for all models (0.10 to 0.25). The search for a group of issues is too wide or too narrow.
+- The test of the answers of `query` tasks found no answer with a list of candidates. Thus the soft check of the verifier does not raise the scores.
+- Gemma 4 E4B needs `model.device: auto` in the evaluation, as in its baseline. Without it, the load runs out of GPU memory (job 116, version 1).- Qwen3.5-4B after epoch 1 of SFT, with the fix (job 146): validation score 0.917, test score 0.705. The corrected baseline has 0.440. Job 124 trains epochs 2 and 3.- Job 148 compared the end tokens before and after the fix on the real weights. Gemma 4 and Bielik have the same end tokens, so their results before the fix stay valid. Only the two Qwen models get `<|im_end|>`.- A paired test (McNemar, exact, two-sided) on the same 200 test tasks compares each baseline with its SFT adapter:
+
+  | Model | Before | After | Correct only after | Correct only before | p |
+  |---|---|---|---|---|---|
+  | Bielik 1.5B | 0.050 | 0.540 | 98 | 0 | 6.3e-30 |
+  | Gemma 4 E2B | 0.305 | 0.560 | 55 | 4 | 1.7e-12 |
+  | Qwen3.5-2B | 0.135 | 0.580 | 90 | 1 | 7.4e-26 |
+  | Bielik 4.5B | 0.120 | 0.670 | 110 | 0 | 1.5e-33 |
+  | Gemma 4 E4B | 0.325 | 0.690 | 76 | 3 | 2.7e-19 |
+  | Qwen3.5-4B (epoch 1) | 0.440 | 0.705 | 61 | 8 | 3.2e-11 |
+
+- Each improvement is far above the noise. SFT breaks few tasks that the baseline solved (0 to 8 of 200).- Job 150 measured epochs 2 and 3 of Qwen3.5-4B with the fix: validation score 0.892 and 0.900. Epoch 1 (0.917) stays the best epoch. Thus the test result of Qwen3.5-4B after SFT is 0.705.
+- The best epoch by the validation score: epoch 1 for Gemma 4 E2B, Gemma 4 E4B, Qwen3.5-2B and Qwen3.5-4B; epoch 3 for Bielik 1.5B and Bielik 4.5B. After epoch 1, the scores of the first four models change by at most 3 tasks of 120.
+
+### Comparison before and after SFT (idm-pro-046)
+
+- Add `src/sft_comparison.py`. It reads the `results.jsonl` files of the baseline and of the SFT test run of each model, checks that both have the same 200 tasks, and computes a paired test (McNemar).
+- The script writes `data/results/sft/results_sft.csv` and four figures in `data/results/sft/figures/`.
+- Add `data/results/sft/report-all-sft-comparison.md`: the scores before and after SFT, the task types, the categories, the validation against the test, and the errors after SFT.
+- The baselines of Qwen in this comparison are the runs with the fix of the end tokens (jobs 134 and 136).
+- Job 152 adds the digest of the test run of Qwen3.5-4B.
+
+
+## 2026-12-05: Merge of the SFT code and decisions for E2
+
+- PR #88 (SFT code, idm-pro-037) is in `main` (squash merge `1604255`). The tests gave 683 passes. The 5 tests of `claude_cli` fail also on `main`.
+- Branch `68-e2-sft-settings` got `main` with a merge commit, not with a rebase. Thus the commit hashes in `jobs/JOBS.md` stay correct.
+- Decision: the materials of E1 keep the old baselines of Qwen. The documents of E2 tell the corrected values and the reason.
+- Decision: Mikolaj writes the reports of the six SFT test runs, with the `Why` cells.
+
+## 2026-12-05: Reports of the SFT test runs
+
+- Add `data/results/sft/report-sft-bielik-1-5b-v1-test.md` (idm-pro-042): the report of job 100 with the hand-written `Why` cells and the section "What SFT and RL must teach". The cells come from the digest of job 112.
+- Add `data/results/sft/report-sft-bielik-4-5b-v1-test.md` (idm-pro-043): the report of job 114. The cells come from the digest of job 140.
+- Add `data/results/sft/report-sft-qwen3-5-2b-v1-fix-test.md` (idm-pro-044): the report of the test run of job 138, with the fix of the end tokens. The cells come from the digest of job 144.
+- Add `data/results/sft/report-sft-qwen3-5-4b-v1-e1-test.md` (idm-pro-045): the report of the test run of job 146 (epoch 1, with the fix of the end tokens). The cells come from the digest of job 152.
+- Add `data/results/sft/report-sft-gemma-4-e2b-v1-test.md` (idm-pro-040): the report of the test run of job 110. The cells come from the digest of job 140.
+- Add `data/results/sft/report-sft-gemma-4-e4b-v1-test.md` (idm-pro-041): the report of job 116. The cells come from the digest of job 142. All six SFT test runs now have a report.
+- PR #89 opens the merge of branch `68-e2-sft-settings` into `main` (idm-pro-038 to idm-pro-046). The tests gave 685 passes, and the 5 tests of `claude_cli` fail also on `main`.

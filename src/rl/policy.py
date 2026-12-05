@@ -118,6 +118,7 @@ class Policy:
         text = model.config.get_text_config() if hasattr(model.config, "get_text_config") else model.config
         self.softcap = getattr(text, "final_logit_softcapping", None) or 0.0
         self.model = model
+        self.stop = self.family.stop_ids(self.tokenizer, model)
         self.lora = train
         if train:
             from peft import get_peft_model
@@ -209,7 +210,7 @@ class Policy:
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=torch.cuda.is_available()):
             out = self.model.generate(input_ids=input_ids, attention_mask=torch.ones_like(input_ids),
                                       max_new_tokens=max_new, logits_processor=LogitsProcessorList([recorder]),
-                                      pad_token_id=self.tokenizer.pad_token_id or self.tokenizer.eos_token_id,
+                                      eos_token_id=self.stop, pad_token_id=self.tokenizer.pad_token_id or self.stop[0],
                                       **sampling)
         new = out[0, len(prompt):].tolist()
         return new, recorder.finish(new[-1]) if new else []
