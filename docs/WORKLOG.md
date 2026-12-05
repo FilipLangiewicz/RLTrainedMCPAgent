@@ -855,5 +855,5 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 
 - The category `bulk` stays weak for all models (0.10 to 0.25). The search for a group of issues is too wide or too narrow.
 - The test of the answers of `query` tasks found no answer with a list of candidates. Thus the soft check of the verifier does not raise the scores.
-- Gemma 4 E4B needs `model.device: auto` in the evaluation, as in its baseline. Without it, the load runs out of GPU memory (job 116, version 1).- Qwen3.5-4B after epoch 1 of SFT, with the fix (job 146): validation score 0.917, test score 0.705. The corrected baseline has 0.440. Job 124 trains epochs 2 and 3.
+- Gemma 4 E4B needs `model.device: auto` in the evaluation, as in its baseline. Without it, the load runs out of GPU memory (job 116, version 1).- Qwen3.5-4B after epoch 1 of SFT, with the fix (job 146): validation score 0.917, test score 0.705. The corrected baseline has 0.440. Job 124 trains epochs 2 and 3.- Job 148 compared the end tokens before and after the fix on the real weights. Gemma 4 and Bielik have the same end tokens, so their results before the fix stay valid. Only the two Qwen models get `<|im_end|>`.
 
