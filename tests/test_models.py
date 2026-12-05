@@ -1,5 +1,8 @@
 import hashlib
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
@@ -318,6 +321,22 @@ def test_gqa_patch_only_for_old_gpus(monkeypatch):
 
 
 # The `claude` command. A fake command in these tests: they use no limits of a plan.
+
+@pytest.fixture(autouse=True)
+def scripts_start_with_python(monkeypatch):
+    """Start a fake command (a script with a #! line) with Python. Windows cannot use the #! line."""
+    if os.name != "nt":
+        return
+    run = subprocess.run
+
+    def run_script(args, *rest, **options):
+        first = Path(args[0])
+        if first.is_file() and first.read_bytes().startswith(b"#!"):
+            args = [sys.executable, *args]
+        return run(args, *rest, **options)
+
+    monkeypatch.setattr(subprocess, "run", run_script)
+
 
 def fake_claude(tmp_path, reply: dict, code: int = 0) -> str:
     log = tmp_path / "log.json"
