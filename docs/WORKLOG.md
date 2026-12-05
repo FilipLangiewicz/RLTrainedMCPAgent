@@ -908,3 +908,7 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-06: Report of E2 goes back to review
 
 - Revert the merge of PR #91. `docs/E2_REPORT.md` goes back to review on branch `72-e2-report` before the merge into `main`.
+
+## 2026-12-06: Report of the milestone E2
+
+- Add `docs/E2_REPORT.md`: the SFT method and settings, the correction of the Qwen baseline, the score before and after SFT, the comparison with the external models, the gap between validation and test, and the main errors after SFT.
