@@ -820,3 +820,9 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 
 - The score on the validation tasks is slow for models that repeat calls. Qwen3.5-2B needed up to 633 s for 8 tasks. The selection of the settings (idm-pro-038) must take this time into account.
 
+
+## 2026-12-06: Tests of the `claude` command on Windows
+
+- The 5 tests of `claude_cli` failed on Windows with `WinError 193`. The tests start a fake `claude` command, which is a Python script with a `#!` line. Windows cannot start a script by this line.
+- A fixture in `tests/test_models.py` starts such a script with `sys.executable` on Windows. On Linux and macOS, nothing changes. The code in `src/models.py` does not change.
+- All 688 tests pass on Windows.
