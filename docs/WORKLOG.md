@@ -893,3 +893,4 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Add `data/results/sft/report-sft-qwen3-5-4b-v1-e1-test.md` (idm-pro-045): the report of the test run of job 146 (epoch 1, with the fix of the end tokens). The cells come from the digest of job 152.
 - Add `data/results/sft/report-sft-gemma-4-e2b-v1-test.md` (idm-pro-040): the report of the test run of job 110. The cells come from the digest of job 140.
 - Add `data/results/sft/report-sft-gemma-4-e4b-v1-test.md` (idm-pro-041): the report of job 116. The cells come from the digest of job 142. All six SFT test runs now have a report.
+- PR #89 opens the merge of branch `68-e2-sft-settings` into `main` (idm-pro-038 to idm-pro-046). The tests gave 685 passes, and the 5 tests of `claude_cli` fail also on `main`.
