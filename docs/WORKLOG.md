@@ -905,3 +905,7 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-06: Report of the milestone E2
 
 - Add `docs/E2_REPORT.md`: the SFT method and settings, the correction of the Qwen baseline, the score before and after SFT, the comparison with the external models, the gap between validation and test, and the main errors after SFT.
+
+## 2026-12-06: README at the end of E2
+
+- Update `README.md`: the status of the milestones, the results before and after SFT, the folders of the repository and the main commands.
