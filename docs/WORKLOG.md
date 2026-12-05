@@ -833,4 +833,27 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Fix: `Family.stop_ids` gives the end tokens of the model config, the tokenizer and the end markers of the family. `LocalModel` and `Policy.sample` stop at these tokens. For Gemma 4 and Bielik, the set of end tokens does not change in practice.
 - The SFT training of Qwen does not change: it does not generate. The validation scores of the Qwen runs and the test results of Qwen are not valid. The baselines of Qwen and the evaluations of the Qwen adapters run again.
 - New tests: `test_stop_ids_add_the_end_of_a_turn` and a test with the real tokenizer of Qwen3.5.- Results with the fix: the baseline of Qwen3.5-2B is 0.135 (0.120 before). After SFT, the validation score of Qwen3.5-2B is 0.917, 0.892 and 0.908 for epochs 1 to 3 (0.31 to 0.34 before). The test score with the adapter of epoch 1 is 0.580 (0.280 before).
+- The fix changes a result of E1: the baseline of Qwen3.5-4B is 0.440, not 0.265. Thus Qwen3.5-4B is the best local model before SFT, not Gemma 4 E4B (0.325). The E1 report and the comparison of the baselines must show the new values.
+- The vLLM engine of RL also gets the end tokens of the family (`stop_token_ids`).
+
+### Analysis of the errors after SFT (idm-pro-038)
+
+- A control job (110) gave the same validation score for Bielik 1.5B with `src.evaluate` (0.825) as the SFT run (0.817). Thus the validation of the SFT run is correct.
+- The test score is lower than the validation score for all models (for example 0.540 against 0.817). No test task, board, person or instruction occurs in the train data. The cause is the difference of the task sets:
+  - The train and validation solutions find the project with `jira_get_agile_boards` first (585 of 1000 train tasks). The models learn this habit and use it also when the instruction gives the issue key.
+  - In 91% of the train text searches, the search word is in the instruction in the same form. In the test, this is true for 74%. The models copy a word of the instruction, and in Polish this word often has another form than the summary.
+  - After a search without a result, the models seldom search with another word. They stop with a refusal, or they repeat the same call.
+- The errors on the test (200 tasks):
+
+  | Model | Score | Tasks with an issue key (77) | Tasks without a key (123) | All searches empty | Issue found, wrong change | Stop by a loop rule |
+  |---|---|---|---|---|---|---|
+  | Bielik 1.5B | 0.540 | 62 | 46 | 24 | 40 | 27 |
+  | Gemma 4 E2B | 0.560 | 68 | 44 | 27 | 34 | 11 |
+  | Qwen3.5-2B | 0.580 | 64 | 52 | 25 | 30 | 30 |
+  | Bielik 4.5B | 0.670 | 69 | 65 | 25 | 20 | 23 |
+  | Gemma 4 E4B | 0.690 | 74 | 64 | 20 | 25 | 6 |
+
+- The category `bulk` stays weak for all models (0.10 to 0.25). The search for a group of issues is too wide or too narrow.
+- The test of the answers of `query` tasks found no answer with a list of candidates. Thus the soft check of the verifier does not raise the scores.
+- Gemma 4 E4B needs `model.device: auto` in the evaluation, as in its baseline. Without it, the load runs out of GPU memory (job 116, version 1).
 
