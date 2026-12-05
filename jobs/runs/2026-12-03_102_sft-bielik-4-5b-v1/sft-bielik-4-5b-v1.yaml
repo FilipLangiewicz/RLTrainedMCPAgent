@@ -1,0 +1,5 @@
+model:
+  family: bielik
+  path: /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/base/1
+sft:
+  max_sample_tokens: 7168

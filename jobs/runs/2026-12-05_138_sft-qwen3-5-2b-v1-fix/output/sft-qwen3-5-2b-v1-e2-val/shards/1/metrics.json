@@ -1,0 +1,146 @@
+{
+  "n": 60,
+  "score": 0.8667,
+  "correct": 0.7167,
+  "correct_refusal": 0.15,
+  "by_difficulty": {
+    "easy": {
+      "n": 18,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 33,
+      "score": 0.7576,
+      "correct": 0.7576,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 9,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 6,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 9,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 6,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 9,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 9,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    },
+    "sprint": {
+      "n": 6,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 9,
+      "score": 0.7778,
+      "correct": 0.7778,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 6,
+      "score": 0.8333,
+      "correct": 0.8333,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 3.933,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.0,
+  "mean_input_tokens": 22565.65,
+  "mean_output_tokens": 163.167,
+  "mean_time_s": 15.174,
+  "total_time_s": 910.442,
+  "total_input_tokens": 1353939,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 9790,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 6,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 7,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "sft-qwen3-5-2b-v1-e2-val",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/input/notebooks/mikoajrowicki/rltrainedmcpagent-sft-qwen3-5-2b-v1/sft-qwen3-5-2b-v1/checkpoints/step-122/adapter"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "qwen3.5",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/base/1/qwen3.5-2b",
+        "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+      },
+      "tasks": {
+        "limit": null,
+        "split": "validation"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "qwen3.5",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/base/1/qwen3.5-2b",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "thinking": false,
+      "adapters": [
+        "/kaggle/input/notebooks/mikoajrowicki/rltrainedmcpagent-sft-qwen3-5-2b-v1/sft-qwen3-5-2b-v1/checkpoints/step-122/adapter"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "18f71f9cdc63c87c0809b6717a3bfb1e47fa47f9",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-05T03:25:10+00:00",
+    "wall_time_s": 910.67,
+    "shards": [
+      "1/2"
+    ]
+  }
+}

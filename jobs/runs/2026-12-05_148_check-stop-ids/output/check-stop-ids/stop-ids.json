@@ -1,0 +1,80 @@
+{
+ "idm-pro-qwen3-5-2b": {
+  "source": "config.json",
+  "old": {
+   "248044": "<|endoftext|>"
+  },
+  "new": {
+   "248044": "<|endoftext|>",
+   "248046": "<|im_end|>"
+  },
+  "added": {
+   "248046": "<|im_end|>"
+  }
+ },
+ "idm-pro-qwen3-5-4b": {
+  "source": "config.json",
+  "old": {
+   "248044": "<|endoftext|>"
+  },
+  "new": {
+   "248044": "<|endoftext|>",
+   "248046": "<|im_end|>"
+  },
+  "added": {
+   "248046": "<|im_end|>"
+  }
+ },
+ "idm-pro-gemma-4-e2b": {
+  "source": "generation_config.json",
+  "old": {
+   "1": "<eos>",
+   "50": "<|tool_response>",
+   "106": "<turn|>"
+  },
+  "new": {
+   "1": "<eos>",
+   "50": "<|tool_response>",
+   "106": "<turn|>"
+  },
+  "added": {}
+ },
+ "idm-pro-gemma-4-e4b": {
+  "source": "generation_config.json",
+  "old": {
+   "1": "<eos>",
+   "50": "<|tool_response>",
+   "106": "<turn|>"
+  },
+  "new": {
+   "1": "<eos>",
+   "50": "<|tool_response>",
+   "106": "<turn|>"
+  },
+  "added": {}
+ },
+ "idm-pro-bielik-1-5b-v3": {
+  "source": "generation_config.json",
+  "old": {
+   "2": "</s>",
+   "4": "<|im_end|>"
+  },
+  "new": {
+   "2": "</s>",
+   "4": "<|im_end|>"
+  },
+  "added": {}
+ },
+ "idm-pro-bielik-4-5b-v3": {
+  "source": "generation_config.json",
+  "old": {
+   "2": "</s>",
+   "4": "<|im_end|>"
+  },
+  "new": {
+   "2": "</s>",
+   "4": "<|im_end|>"
+  },
+  "added": {}
+ }
+}

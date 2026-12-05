@@ -1,0 +1,21 @@
+{
+  "id": "combainsidm/rltrainedmcpagent-sft-eval-a",
+  "title": "rltrainedmcpagent-sft-eval-a",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "combainsidm/rltrainedmcpagent-sft-gemma-4-e2b-v1",
+    "combainsidm/rltrainedmcpagent-sft-bielik-1-5b-v1"
+  ],
+  "model_sources": [
+    "combainsidm/idm-pro-gemma-4-e2b/transformers/base/1",
+    "combainsidm/idm-pro-bielik-1-5b-v3/transformers/base/1"
+  ]
+}

@@ -1,0 +1,3 @@
+{"kind": "eval_loss", "step": 183, "epoch": 3, "loss": 0.016506, "samples": 116, "tokens": 17550, "oom": 0, "time_s": 123.2}
+{"kind": "eval_score", "step": 183, "epoch": 3, "score": 0.325, "tasks": 120, "score_by_category": {"query": 0.3889, "update": 0.3333, "log": 0.6, "create": 0.0, "sprint": 0.2, "bulk": 0.0, "workflow": 0.0833, "refusal": 0.8667}, "context_limit": 0, "engine_errors": 0, "stop_reasons": {"answer": 73, "loop_errors": 8, "loop_same": 38, "max_steps": 1}, "gpu0_peak_gb": 8.48, "gpu1_peak_gb": 8.48, "vmhwm_gb": 9.04, "vmrss_gb": 5.33, "time_s": 9363.3}
+{"kind": "epoch", "epoch": 3, "step": 183, "eval_loss": 0.016506, "score": 0.325, "best_epoch": 2}

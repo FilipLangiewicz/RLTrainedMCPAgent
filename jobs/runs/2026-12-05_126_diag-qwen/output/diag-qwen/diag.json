@@ -1,0 +1,486 @@
+{
+ "weights": "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-4b/transformers/base/1/qwen3.5-4b",
+ "adapter": "/kaggle/input/notebooks/bolesawpaliwoda/rltrainedmcpagent-sft-qwen3-5-4b-v1/sft-qwen3-5-4b-v1/best",
+ "variants": {
+  "base_fp16": [
+   {
+    "task": "validation-001",
+    "tokens": 5915,
+    "teacher_forced_token_acc": 0.8438,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 46,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 25,
+      "ref_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|endoftext|>",
+      "greedy_nocache_first_diff": 25,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|endoftext|>",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 18,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 0,
+      "ref_text": "USR-7 ma przypisaną osobę: Marlena Sobieraj.<|im_end|>\n",
+      "greedy_cache_text": "Kto ma USR-7: Marlena Sobieraj.<|im_end|>\n<|endoftext|>",
+      "greedy_nocache_first_diff": 0,
+      "greedy_nocache_text": "Kto ma USR-7: Marlena Sobieraj.<|im_end|>\n<|endoftext|>",
+      "cache_vs_full_logit_max_diff": 0.0234
+     }
+    ]
+   },
+   {
+    "task": "validation-005",
+    "tokens": 6399,
+    "teacher_forced_token_acc": 0.8889,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = media AND status != Done AND issuetype = Bug\n",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = media AND status != Done AND issuetype = Bug\n",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 67,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 15,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND type = Bug AND labels = media AND status in (Backlog, \"In Progress\", \"In review\")\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nissuetype = Bug AND labels = media AND status != Done\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|><think>\n\n</think>\n\nOTWARTY BUGI Z LABELEM MEDIA:\nDT-1",
+      "greedy_nocache_first_diff": 15,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nissuetype = Bug AND labels = media AND status != Done\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>",
+      "cache_vs_full_logit_max_diff": 0.0547
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 30,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "Otwarte bugi z labelem media: USR-39, USR-27 i USR-7.<|im_end|>\n",
+      "greedy_cache_text": "Otwarte bugi z label media:\n- USR-39\n- USR-27\n- USR-7<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-012",
+    "tokens": 6255,
+    "teacher_forced_token_acc": 0.9352,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = KLO AND description ~ 'Klonowa'\n",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = KLO AND description ~ 'Klonowa'\n",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 52,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 20,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND summary ~ \"ucięty\"\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND description ~ 'Klonowa'\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>Jira<|im_end|>\n",
+      "greedy_nocache_first_diff": 20,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND description ~ 'Klonowa'\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>",
+      "cache_vs_full_logit_max_diff": 0.0537
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 45,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nDagmara\n</parameter>\n<parameter=project_key>\nUSR\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nDagmara\n</parameter>\n<parameter=project_key>\nUSR\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|endoftext|>"
+     },
+     {
+      "turn": 3,
+      "ref_tokens": 78,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 56,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-40\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Dagmara Kos\"}\n</parameter>\n<parameter=return_fields>\npriority,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-40\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Dagmara Kos\"}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>\n<think>\n\n</think>\n\nZgłoszenie USR-40 zostało przypisane do"
+     },
+     {
+      "turn": 4,
+      "ref_tokens": 21,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 0,
+      "ref_text": "USR-40 ma priorytet Medium i jest przypisane do Dagmary Kos.<|im_end|>\n",
+      "greedy_cache_text": "Zgłoszenie USR-40 otrzymało priorytet Medium i zostało przypisane do Dagmary Kos.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-020",
+    "tokens": 5737,
+    "teacher_forced_token_acc": 0.92,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nPROJ\n</parameter>\n<parameter=summary",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nPROJ\n</parameter>\n<parameter=summary",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 67,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nUSR\n</parameter>\n<parameter=summary>\nPapierowa instrukcja zgłaszania usterek dla seniorów\n</parameter>\n<parameter=issue_type>\nTask\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nsenior\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<|im_start|> Agile boards<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nUSR\n",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nsenior\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<|im_start|> Agile boards<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>",
+      "cache_vs_full_logit_max_diff": 0.0371
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 13,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 0,
+      "ref_text": "Utworzono task USR-41.<|im_end|>\n",
+      "greedy_cache_text": "Zgłoszenie typu Task zostało utworzone: **USR-41**.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-030",
+    "tokens": 6296,
+    "teacher_forced_token_acc": 0.9404,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = feedback AND issuetype = Task\n</parameter>\n",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = feedback AND issuetype = Task\n</parameter>\n",
+      "cache_vs_full_logit_max_diff": 0.0684
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 48,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 15,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND labels = feedback\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = feedback AND issuetype = Task\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>还有其他<|im_end|>\n<|im_start|>",
+      "greedy_nocache_first_diff": 15,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nlabels = feedback AND issuetype = Task\n</parameter>\n<parameter=limit>\n50\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "cache_vs_full_logit_max_diff": 0.0391
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 66,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 46,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-28\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-28\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-9\n</"
+     },
+     {
+      "turn": 3,
+      "ref_tokens": 65,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-9\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-9\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<think>\n\n</think>\n\n"
+     },
+     {
+      "turn": 4,
+      "ref_tokens": 19,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 4,
+      "ref_text": "Priorytet Medium mają teraz USR-28 i USR-9.<|im_end|>\n",
+      "greedy_cache_text": "Priorytet Medium został ustawiony dla wszystkich zadań z label feedback: USR-28 i USR-9.<|im_end|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-041",
+    "tokens": 5442,
+    "teacher_forced_token_acc": 0.8824,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 48,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nSRW-31\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nkey = SRW-31\n</parameter>\n<parameter=limit>\n5\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>W<|im_end|>\n<|im_start|>user\n<think>\n\n",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nkey = SRW-31\n</parameter>\n<parameter=limit>\n5\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 20,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 6,
+      "ref_text": "SRW-31 ma przypisaną osobę: Ludmiła Szpak.<|im_end|>\n",
+      "greedy_cache_text": "SRW-31 ma Ludmiła Szpak.<|im_end|>\n<|endoftext|>",
+      "greedy_nocache_first_diff": 6,
+      "greedy_nocache_text": "SRW-31 ma Ludmiła Szpak.<|im_end|>\n<|endoftext|>",
+      "cache_vs_full_logit_max_diff": 0.042
+     }
+    ]
+   }
+  ],
+  "sft_fp16_merged": [
+   {
+    "task": "validation-001",
+    "tokens": 5915,
+    "teacher_forced_token_acc": 1.0,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 46,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<think>\n\n</think>\n\nUSR",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nUSR-7\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 18,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "USR-7 ma przypisaną osobę: Marlena Sobieraj.<|im_end|>\n",
+      "greedy_cache_text": "USR-7 ma przypisaną osobę: Marlena Sobieraj.<|im_end|>\n<|endoftext|>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "USR-7 ma przypisaną osobę: Marlena Sobieraj.<|im_end|>\n<|endoftext|>",
+      "cache_vs_full_logit_max_diff": 0.0254
+     }
+    ]
+   },
+   {
+    "task": "validation-005",
+    "tokens": 6399,
+    "teacher_forced_token_acc": 0.9915,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>label<|im_end|>\n<|im_start|>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>label<|im_end|>\n<|im_start|>",
+      "cache_vs_full_logit_max_diff": 0.0254
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 67,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND type = Bug AND labels = media AND status in (Backlog, \"In Progress\", \"In review\")\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND type = Bug AND labels = media AND status in (Backlog, \"In Progress\", \"In review\")\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>function tool response takes too long<|im_end|>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND type = Bug AND labels = media AND status in (Backlog, \"In Progress\", \"In review\")\n</parameter>\n<",
+      "cache_vs_full_logit_max_diff": 0.0547
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 30,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 22,
+      "ref_text": "Otwarte bugi z labelem media: USR-39, USR-27 i USR-7.<|im_end|>\n",
+      "greedy_cache_text": "Otwarte bugi z labelem media: USR-39, USR-27, USR-7.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-012",
+    "tokens": 6255,
+    "teacher_forced_token_acc": 0.9907,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|> Dagmarę nie",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|> Dagmarę nie",
+      "cache_vs_full_logit_max_diff": 0.0781
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 52,
+      "teacher_forced_exact": false,
+      "greedy_cache_first_diff": 23,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND summary ~ \"ucięty\"\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND summary ~ \"Klonowej\"\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>function tool response takes too long<|im_end|>",
+      "greedy_nocache_first_diff": 23,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND summary ~ \"Klonowej\"\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>",
+      "cache_vs_full_logit_max_diff": 0.043
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 45,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nDagmara\n</parameter>\n<parameter=project_key>\nUSR\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search_assignable_users>\n<parameter=query>\nDagmara\n</parameter>\n<parameter=project_key>\nUSR\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>user\n<think>\n\n"
+     },
+     {
+      "turn": 3,
+      "ref_tokens": 78,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-40\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Dagmara Kos\"}\n</parameter>\n<parameter=return_fields>\npriority,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-40\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}, \"assignee\": \"Dagmara Kos\"}\n</parameter>\n<parameter=return_fields>\npriority,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<|im"
+     },
+     {
+      "turn": 4,
+      "ref_tokens": 21,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "USR-40 ma priorytet Medium i jest przypisane do Dagmary Kos.<|im_end|>\n",
+      "greedy_cache_text": "USR-40 ma priorytet Medium i jest przypisane do Dagmary Kos.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-020",
+    "tokens": 5737,
+    "teacher_forced_token_acc": 1.0,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<think>\n\n</think>\n\n<tool_call>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<think>\n\n</think>\n\n<tool_call>",
+      "cache_vs_full_logit_max_diff": 0.0479
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 67,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nUSR\n</parameter>\n<parameter=summary>\nPapierowa instrukcja zgłaszania usterek dla seniorów\n</parameter>\n<parameter=issue_type>\nTask\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nUSR\n</parameter>\n<parameter=summary>\nPapierowa instrukcja zgłaszania usterek dla seniorów\n</parameter>\n<parameter=issue_type>\nTask\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>function<|im_end|>\n<|im_start|><|im_start|><",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_create_issue>\n<parameter=project_key>\nUSR\n</parameter>\n<parameter=summary>\nPapierowa instrukcja zgłaszania usterek dla seniorów\n</parameter>\n<",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 13,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "Utworzono task USR-41.<|im_end|>\n",
+      "greedy_cache_text": "Utworzono task USR-41.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-030",
+    "tokens": 6296,
+    "teacher_forced_token_acc": 1.0,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 20,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|><|im_start|>Jira<|im_end|>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_agile_boards>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|><|im_start|>Jira<|im_end|>",
+      "cache_vs_full_logit_max_diff": 0.0332
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 48,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND labels = feedback\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND labels = feedback\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>function<|im_end|>\n<|im_start|>user<|im_end|>\n",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_search>\n<parameter=jql>\nproject = USR AND labels = feedback\n</parameter>\n<parameter=limit>\n10\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 2,
+      "ref_tokens": 66,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-28\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-28\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<|im_start|> priorytet"
+     },
+     {
+      "turn": 3,
+      "ref_tokens": 65,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-9\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_update_issue>\n<parameter=issue_key>\nUSR-9\n</parameter>\n<parameter=fields>\n{\"priority\": {\"name\": \"Medium\"}}\n</parameter>\n<parameter=return_fields>\npriority\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|><|im_start|>user\n<think>\n\n</think>\n\n"
+     },
+     {
+      "turn": 4,
+      "ref_tokens": 19,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "Priorytet Medium mają teraz USR-28 i USR-9.<|im_end|>\n",
+      "greedy_cache_text": "Priorytet Medium mają teraz USR-28 i USR-9.<|im_end|>\n<|endoftext|>"
+     }
+    ]
+   },
+   {
+    "task": "validation-041",
+    "tokens": 5442,
+    "teacher_forced_token_acc": 1.0,
+    "turns": [
+     {
+      "turn": 0,
+      "ref_tokens": 48,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nSRW-31\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "greedy_cache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nSRW-31\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<|im_start|>200\n",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "<tool_call>\n<function=jira_get_issue>\n<parameter=issue_key>\nSRW-31\n</parameter>\n<parameter=fields>\nsummary,assignee\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+      "cache_vs_full_logit_max_diff": 0.0312
+     },
+     {
+      "turn": 1,
+      "ref_tokens": 20,
+      "teacher_forced_exact": true,
+      "greedy_cache_first_diff": null,
+      "ref_text": "SRW-31 ma przypisaną osobę: Ludmiła Szpak.<|im_end|>\n",
+      "greedy_cache_text": "SRW-31 ma przypisaną osobę: Ludmiła Szpak.<|im_end|>\n<|endoftext|>",
+      "greedy_nocache_first_diff": null,
+      "greedy_nocache_text": "SRW-31 ma przypisaną osobę: Ludmiła Szpak.<|im_end|>\n<|endoftext|>",
+      "cache_vs_full_logit_max_diff": 0.0312
+     }
+    ]
+   }
+  ]
+ }
+}
