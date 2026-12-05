@@ -1,0 +1,10 @@
+{
+  "status": "deadline",
+  "step": 106,
+  "time": "2026-12-04T00:47:55+00:00",
+  "epoch": 1,
+  "best_epoch": 1,
+  "best_score": 0.2333,
+  "best_loss": 0.015763,
+  "elapsed_h": 11.005
+}
