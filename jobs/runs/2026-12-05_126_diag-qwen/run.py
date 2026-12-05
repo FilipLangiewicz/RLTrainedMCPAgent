@@ -5,6 +5,7 @@ prediction with a forced prefix, the greedy generation of each reference turn, a
 the cache. It uses only validation tasks.
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -14,6 +15,7 @@ REPO = "https://github.com/FilipLangiewicz/RLTrainedMCPAgent.git"
 BRANCH = "68-e2-sft-settings"
 CLONE = "/tmp/repo"
 TASKS = ["validation-001", "validation-005", "validation-012", "validation-020", "validation-030", "validation-041"]
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 OUT = Path("/kaggle/working/diag-qwen")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -56,10 +58,13 @@ def check(model, tok, name, use_cache_check):
         messages, tools = replay(tasks[tid], "qwen3.5", prompt, AGENT_DEFAULTS)
         ids, mask = conversation_tokens(family, tok, messages, tools)
         x = torch.tensor([ids], device="cuda")
-        with torch.no_grad():
-            logits = model(input_ids=x, use_cache=False).logits[0].float()
-        pred = logits.argmax(-1).tolist()
         positions = [p for p, m in enumerate(mask) if m and p > 0]
+        # Only the logits before the model tokens: the full logits of a vocabulary of 248k tokens do not fit.
+        keep = torch.tensor([p - 1 for p in positions], device="cuda")
+        with torch.no_grad():
+            kept = model(input_ids=x, use_cache=False, logits_to_keep=keep).logits[0].float()
+        row_of = {p - 1: i for i, p in enumerate(positions)}
+        pred = {q: int(kept[i].argmax()) for q, i in row_of.items()}
         tf_acc = sum(pred[p - 1] == ids[p] for p in positions) / len(positions)
         turns = []
         for k, (s, e) in enumerate(runs(mask)):
@@ -85,7 +90,7 @@ def check(model, tok, name, use_cache_check):
                         o = model(input_ids=torch.tensor([[t]], device="cuda"), past_key_values=cache, use_cache=True)
                         cache = o.past_key_values
                         step_logits.append(o.logits[0, -1].float())
-                full = logits[s - 1: s - 1 + len(step_logits)]
+                full = [kept[row_of[q]] for q in range(s - 1, s - 1 + len(step_logits)) if q in row_of]
                 diff = max(float((a - b).abs().max()) for a, b in zip(step_logits, full))
                 n2 = min(len(gen2), len(ref))
                 row.update(greedy_nocache_first_diff=next((i for i in range(n2) if gen2[i] != ref[i]), None),
