@@ -877,3 +877,10 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The baselines of Qwen in this comparison are the runs with the fix of the end tokens (jobs 134 and 136).
 - Job 152 adds the digest of the test run of Qwen3.5-4B.
 
+
+## 2026-12-05: Merge of the SFT code and decisions for E2
+
+- PR #88 (SFT code, idm-pro-037) is in `main` (squash merge `1604255`). The tests gave 683 passes. The 5 tests of `claude_cli` fail also on `main`.
+- Branch `68-e2-sft-settings` got `main` with a merge commit, not with a rebase. Thus the commit hashes in `jobs/JOBS.md` stay correct.
+- Decision: the materials of E1 keep the old baselines of Qwen. The documents of E2 tell the corrected values and the reason.
+- Decision: Mikolaj writes the reports of the six SFT test runs, with the `Why` cells.
