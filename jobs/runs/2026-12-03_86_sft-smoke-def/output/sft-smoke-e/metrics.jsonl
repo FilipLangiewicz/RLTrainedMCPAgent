@@ -1,0 +1,12 @@
+{"kind": "step", "step": 1, "epoch": 1, "samples": 16, "model_tokens": 2926, "lr": 0.0001, "update": true, "oom": 0, "loss": 0.604913, "loss_scale": 1024.0, "grad_norm": 2.82446, "lora_sync_max_diff": 0.0, "time_s": 43.0, "elapsed_h": 0.021, "gpu0_peak_gb": 5.23, "gpu1_peak_gb": 5.23, "vmhwm_gb": 7.23, "vmrss_gb": 4.69}
+{"kind": "eval_loss", "step": 1, "epoch": 1, "loss": 0.453424, "samples": 8, "tokens": 865, "oom": 0, "time_s": 5.6}
+{"kind": "step", "step": 2, "epoch": 1, "samples": 14, "model_tokens": 2331, "lr": 0.0001, "update": true, "oom": 0, "loss": 0.406999, "loss_scale": 1024.0, "grad_norm": 1.47422, "lora_sync_max_diff": 0.0, "time_s": 36.5, "elapsed_h": 0.032, "gpu0_peak_gb": 5.09, "gpu1_peak_gb": 5.07, "vmhwm_gb": 7.23, "vmrss_gb": 4.69}
+{"kind": "eval_loss", "step": 2, "epoch": 1, "loss": 0.38021, "samples": 8, "tokens": 865, "oom": 0, "time_s": 5.4}
+{"kind": "eval_score", "step": 2, "epoch": 1, "score": 0.125, "tasks": 8, "score_by_category": {"query": 0.1667, "update": 0.0}, "context_limit": 0, "engine_errors": 0, "stop_reasons": {"answer": 8}, "gpu0_peak_gb": 3.84, "gpu1_peak_gb": 4.03, "vmhwm_gb": 7.23, "vmrss_gb": 4.7, "time_s": 154.3}
+{"kind": "epoch", "epoch": 1, "step": 2, "eval_loss": 0.38021, "score": 0.125, "best_epoch": 1}
+{"kind": "step", "step": 3, "epoch": 2, "samples": 16, "model_tokens": 2943, "lr": 7.500000000000001e-05, "update": true, "oom": 0, "loss": 0.298275, "loss_scale": 1024.0, "grad_norm": 0.91176, "lora_sync_max_diff": 0.0, "time_s": 42.4, "elapsed_h": 0.089, "gpu0_peak_gb": 4.82, "gpu1_peak_gb": 4.9, "vmhwm_gb": 7.23, "vmrss_gb": 4.78}
+{"kind": "eval_loss", "step": 3, "epoch": 2, "loss": 0.34914, "samples": 8, "tokens": 865, "oom": 0, "time_s": 5.7}
+{"kind": "step", "step": 4, "epoch": 2, "samples": 14, "model_tokens": 2314, "lr": 2.500000000000001e-05, "update": true, "oom": 0, "loss": 0.321713, "loss_scale": 1024.0, "grad_norm": 0.92501, "lora_sync_max_diff": 0.0, "time_s": 36.8, "elapsed_h": 0.1, "gpu0_peak_gb": 5.09, "gpu1_peak_gb": 5.03, "vmhwm_gb": 7.23, "vmrss_gb": 4.78}
+{"kind": "eval_loss", "step": 4, "epoch": 2, "loss": 0.339105, "samples": 8, "tokens": 865, "oom": 0, "time_s": 5.4}
+{"kind": "eval_score", "step": 4, "epoch": 2, "score": 0.0, "tasks": 8, "score_by_category": {"query": 0.0, "update": 0.0}, "context_limit": 0, "engine_errors": 0, "stop_reasons": {"answer": 8}, "gpu0_peak_gb": 4.01, "gpu1_peak_gb": 3.97, "vmhwm_gb": 7.23, "vmrss_gb": 4.78, "time_s": 160.7}
+{"kind": "epoch", "epoch": 2, "step": 4, "eval_loss": 0.339105, "score": 0.0, "best_epoch": 1}

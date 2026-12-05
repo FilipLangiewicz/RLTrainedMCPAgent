@@ -1,0 +1,6 @@
+{"kind": "step", "step": 3, "epoch": 2, "samples": 16, "model_tokens": 1796, "lr": 7.500000000000001e-05, "update": true, "oom": 0, "loss": 0.554258, "loss_scale": 1024.0, "grad_norm": 1.58225, "lora_sync_max_diff": 0.0, "time_s": 106.4, "elapsed_h": 0.065, "gpu0_peak_gb": 10.51, "gpu1_peak_gb": 10.51, "vmhwm_gb": 26.53, "vmrss_gb": 10.3}
+{"kind": "eval_loss", "step": 3, "epoch": 2, "loss": 0.76362, "samples": 8, "tokens": 516, "oom": 0, "time_s": 11.8}
+{"kind": "step", "step": 4, "epoch": 2, "samples": 14, "model_tokens": 1354, "lr": 2.500000000000001e-05, "update": true, "oom": 0, "loss": 0.663344, "loss_scale": 1024.0, "grad_norm": 2.06455, "lora_sync_max_diff": 0.0, "time_s": 90.9, "elapsed_h": 0.094, "gpu0_peak_gb": 8.26, "gpu1_peak_gb": 8.12, "vmhwm_gb": 26.53, "vmrss_gb": 10.3}
+{"kind": "eval_loss", "step": 4, "epoch": 2, "loss": 0.709719, "samples": 8, "tokens": 516, "oom": 0, "time_s": 11.9}
+{"kind": "eval_score", "step": 4, "epoch": 2, "score": 0.625, "tasks": 8, "score_by_category": {"query": 0.6667, "update": 0.5}, "context_limit": 0, "engine_errors": 0, "stop_reasons": {"answer": 8}, "gpu0_peak_gb": 6.34, "gpu1_peak_gb": 6.37, "vmhwm_gb": 26.53, "vmrss_gb": 10.31, "time_s": 63.7}
+{"kind": "epoch", "epoch": 2, "step": 4, "eval_loss": 0.709719, "score": 0.625, "best_epoch": 2}

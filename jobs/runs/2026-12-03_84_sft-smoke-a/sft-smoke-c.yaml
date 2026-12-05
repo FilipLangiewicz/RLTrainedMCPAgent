@@ -1,0 +1,21 @@
+model:
+  backend: transformers
+  family: gemma4
+  path: /kaggle/input/idm-pro-gemma-4-e2b/transformers/base/1
+  adapters:
+  - output:sft-smoke-a/best
+  dtype: float16
+  max_new_tokens: 1024
+agent:
+  prompt: v3
+  max_steps: 25
+  loop_limit: 3
+  error_limit: 5
+tasks:
+  split: validation
+  limit: null
+  ids:
+  - validation-001
+  - validation-002
+  - validation-003
+  - validation-004

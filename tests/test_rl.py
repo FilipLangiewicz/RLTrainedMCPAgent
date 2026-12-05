@@ -13,6 +13,7 @@ from src.models import (
     load_prompt,
 )
 from src.rl import checkpoint
+from src.rl import sft as sft_run
 from src.rl.config import ConfigError, config_hash, differences, resolve
 from src.rl.engines import ContextLimit, Engine, RolloutModel
 from src.rl.grpo import advantages, policy_loss, token_logprobs
@@ -25,6 +26,21 @@ from src.rl.rollouts import (
     run_rollouts,
     select_tasks,
 )
+from src.rl.sft import (
+    IGNORE_TASKS,
+    Example,
+    ReplayError,
+    SftLoop,
+    SftUpdater,
+    check_ignore,
+    check_resume,
+    length_check,
+    lr_factor,
+    make_samples,
+    schedule_steps,
+    sft_backward,
+)
+from src.rl.sft import resolve as sft_resolve
 from src.rl.tokens import Turn, build_samples, conversation_tokens
 from src.rl.train import (
     Loop,
@@ -522,3 +538,328 @@ def test_split_samples():
     samples += [SimpleNamespace(ids=[0] * n) for n in (5, 4, 3, 2)]
     parts = split_samples(samples, 2)
     assert sorted(len(p) for p in parts) == [2, 3]
+
+
+# SFT
+
+
+SFT_MODEL = {"family": "bielik", "path": "/models/bielik"}
+
+
+@pytest.fixture(scope="module")
+def validation_tasks():
+    return load_tasks("validation")
+
+
+def test_sft_config_defaults():
+    cfg = sft_resolve({"model": SFT_MODEL, "sft": {"max_sample_tokens": 7168}})
+    s = cfg["sft"]
+    assert (s["epochs"], s["lora_rank"], s["lora_alpha"], s["learning_rate"], s["batch_size"]) == (3, 16, 32, 1e-4, 16)
+    assert s["max_sample_tokens"] == 7168 and s["eval_score"] is True and s["deadline_hours"] == 11
+    assert cfg["agent"]["max_steps"] == 25 and cfg["model"]["thinking"] is False
+    assert len(s["ignore_tasks"]) == 42 and sum(i.startswith("train-") for i in s["ignore_tasks"]) == 38
+
+
+@pytest.mark.parametrize("raw, match", [
+    ({"sft": {"epoch": 2}}, "sft.epoch"),
+    ({"rl": {}}, "rl"),
+    ({"sft": {"split": "test"}}, "test"),
+    ({"sft": {"eval_split": "test"}}, "test"),
+    ({"model": {**SFT_MODEL, "family": "qwen3.5", "thinking": True}}, "thinking"),
+    ({"model": {**SFT_MODEL, "adapters": ["/a"]}}, "adapters"),
+    ({"sft": {"epochs": 0}}, "epochs"),
+])
+def test_sft_config_stops(raw, match):
+    with pytest.raises(ConfigError, match=match):
+        sft_resolve({"model": SFT_MODEL, **raw})
+
+
+def test_sft_ignore_list(train_tasks, validation_tasks):
+    check_ignore(IGNORE_TASKS, train_tasks, validation_tasks)
+    ignore = set(IGNORE_TASKS)
+    assert sum(t.id not in ignore for t in train_tasks) == 962
+    assert sum(t.id not in ignore for t in validation_tasks) == 116
+    with pytest.raises(ConfigError, match="train-9999"):
+        check_ignore(["train-0001", "train-9999"], train_tasks, validation_tasks)
+
+
+def mask_runs(sample):
+    """The text of each run of tokens with mask 1."""
+    runs, current = [], ""
+    for i, m in zip(sample.ids, sample.mask):
+        if m:
+            current += chr(i)
+        elif current:
+            runs.append(current)
+            current = ""
+    return runs + ([current] if current else [])
+
+
+def test_sft_replay_task_with_three_calls(train_tasks):
+    task = next(t for t in train_tasks if len(t.calls) == 3 and t.id not in IGNORE_TASKS)
+    [sample] = make_samples([task], "bielik", FakeTokenizer(), load_prompt("system", "v3"), AGENT, set())
+    runs = mask_runs(sample)
+    assert len(runs) == 4 and all(r.endswith("$") for r in runs)
+    assert all(r.startswith("<tool_call>") for r in runs[:3]) and runs[3] == task.reference_answer + "$"
+    text = "".join(chr(i) for i in sample.ids)
+    assert text.count("<u><tool_response>") == 3 and "<tool_response>" not in "".join(runs)
+
+
+def test_sft_replay_stops_on_a_broken_solution(train_tasks):
+    task = next(t for t in train_tasks if t.category == "update" and t.id not in IGNORE_TASKS)
+    broken = task.model_copy(update={"calls": task.calls[:-1]})
+    with pytest.raises(ReplayError, match=task.id):
+        make_samples([broken], "bielik", FakeTokenizer(), load_prompt("system", "v3"), AGENT, set())
+
+
+def test_sft_ignored_task_has_no_sample(train_tasks):
+    tasks = train_tasks[:3]
+    samples = make_samples(tasks, "bielik", FakeTokenizer(), load_prompt("system", "v3"), AGENT, {tasks[1].id})
+    assert [s.task_id for s in samples] == [tasks[0].id, tasks[2].id]
+
+
+def test_sft_length_check():
+    length_check([Example("a", [1] * 10, [0] * 10)], 10)
+    with pytest.raises(sft_run.SampleLengthError, match="b \\(11\\)"):
+        length_check([Example("a", [1] * 10, [0] * 10), Example("b", [1] * 11, [0] * 11)], 10)
+
+
+def write_sft_config(tmp_path, **sft):
+    path = tmp_path / "sft.yaml"
+    path.write_text(json.dumps({"model": SFT_MODEL, "sft": sft}))
+    return path
+
+
+def test_sft_long_sample_stops_before_the_model_loads(tmp_path, monkeypatch):
+    monkeypatch.setattr(sft_run, "load_tokenizer", lambda model: FakeTokenizer())
+
+    def no_model(*args):
+        raise AssertionError("the model must not load")
+
+    monkeypatch.setattr(sft_run, "start_loop", no_model)
+    config = write_sft_config(tmp_path, limit=2, eval_limit=1, max_sample_tokens=50)
+    assert sft_run.main([str(config), "--output", str(tmp_path / "out")]) == 0
+    status = json.loads((tmp_path / "out" / "status.json").read_text())
+    assert status["status"] == "error" and "SampleLengthError" in status["error"] and "train-0001" in status["error"]
+    run = json.loads((tmp_path / "out" / "run.json").read_text(encoding="utf-8"))
+    assert run["samples"]["train"]["samples"] == 2 and run["samples"]["validation"]["tasks"] == 1
+
+
+REAL_TOKENIZERS = {"qwen3.5": "Qwen/Qwen3.5-2B", "gemma4": "google/gemma-4-E2B-it",
+                   "bielik": "speakleash/Bielik-1.5B-v3.0-Instruct"}
+STOP_TEXT = {"qwen3.5": ("<|im_end|>",), "gemma4": ("<|tool_response>", "<turn|>"), "bielik": ("<|im_end|>",)}
+
+
+@pytest.mark.parametrize("family", sorted(REAL_TOKENIZERS))
+def test_sft_masks_with_real_tokenizers(family, train_tasks):
+    transformers = pytest.importorskip("transformers")
+    try:
+        tokenizer = transformers.AutoTokenizer.from_pretrained(REAL_TOKENIZERS[family], local_files_only=True)
+    except OSError:
+        pytest.skip(f"the tokenizer of {family} is not in the local Hugging Face cache")
+    from src.rl.tokens import render
+
+    fam = FAMILIES[family]
+    prompt = load_prompt("system", "v3")
+    tasks = [next(t for t in train_tasks if t.category == c and t.id not in IGNORE_TASKS)
+             for c in ("query", "update", "log", "create", "sprint", "bulk", "workflow", "refusal")]
+    for task in tasks:
+        messages, tools = sft_run.replay(task, family, prompt, AGENT)
+        ids, mask = conversation_tokens(fam, tokenizer, messages, tools)
+        for i, m in enumerate(messages):
+            if m["role"] == "assistant":
+                head = tokenizer(render(fam, tokenizer, messages[:i], tools, False, True),
+                                 add_special_tokens=False)["input_ids"]
+                assert ids[: len(head)] == head, task.id
+        runs, start = [], None
+        for p, m in enumerate(mask + [0]):
+            if m and start is None:
+                start = p
+            elif not m and start is not None:
+                runs.append(tokenizer.decode(ids[start:p]))
+                start = None
+        assert len(runs) == len(task.calls) + 1, task.id
+        for text in runs:
+            # The mask also has the newline after the stop token. The generation stops before it.
+            assert text.rstrip().endswith(STOP_TEXT[family]), (task.id, text[-40:])
+        masked = "".join(runs)
+        for m in messages:
+            if m["role"] == "tool" and len(m["content"]) > 20:
+                assert m["content"] not in masked, task.id
+
+
+class SftFakePolicy(FakePolicy):
+    """logprobs give w - 1 for each model token. Thus the loss of a token is 1 - w."""
+
+    def logprobs(self, ids, mask):
+        self.calls += 1
+        if self.calls in self.fail:
+            raise torch.cuda.OutOfMemoryError("CUDA out of memory")
+        return (self.w - 1).expand(sum(mask[1:]))
+
+
+def sft_samples():
+    return [Example("a", [1, 2, 3], [0, 1, 1]), Example("b", [1, 2, 3, 4, 5], [0, 1, 1, 1, 1])]
+
+
+def test_sft_loss_is_the_mean_over_model_tokens():
+    sft = sft_resolve({"model": SFT_MODEL})["sft"]
+    policy = SftFakePolicy(set())
+    opt = torch.optim.SGD([policy.w], lr=0.5)
+    result = SftUpdater([policy], sft, opt, None).step(sft_samples())
+    assert result["loss"] == pytest.approx(1.0) and result["model_tokens"] == 6 and result["update"] is True
+    # The gradient of the mean loss is -1, so one SGD step with lr 0.5 gives w = 0.5.
+    assert policy.w.item() == pytest.approx(0.5)
+
+
+def test_sft_oom_skips_one_sample():
+    policy = SftFakePolicy(fail={2})
+    stats = sft_backward(policy, sft_samples() + sft_samples(), 12, 1.0)
+    assert stats["oom"] == 1 and stats["samples"] == 3 and stats["tokens"] == 8
+
+
+def test_sft_two_copies_get_the_same_weights():
+    sft = sft_resolve({"model": SFT_MODEL})["sft"]
+    a, b = SftFakePolicy(set()), SftFakePolicy(set())
+    opt = torch.optim.SGD([b.w], lr=0.5)
+    result = SftUpdater([a, b], sft, opt, None).step(sft_samples())
+    assert result["lora_sync_max_diff"] == 0.0 and a.w.item() == b.w.item() == pytest.approx(0.5)
+
+
+def test_sft_schedule():
+    sft = sft_resolve({"model": SFT_MODEL})["sft"]
+    assert schedule_steps(962, sft) == (61, 183, 6)
+    assert lr_factor(0, 183, 6) == pytest.approx(1 / 6)
+    assert lr_factor(5, 183, 6) == pytest.approx(1.0)
+    assert 0 < lr_factor(182, 183, 6) < 1e-3
+    w = torch.nn.Parameter(torch.zeros(1))
+    opt = torch.optim.SGD([w], lr=1e-4)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_factor(s, 183, 6))
+    lrs = []
+    for _ in range(183):
+        lrs.append(opt.param_groups[0]["lr"])
+        opt.step()
+        sched.step()
+    assert lrs[0] == pytest.approx(1e-4 / 6) and lrs[5] == pytest.approx(1e-4) and lrs[-1] < 1e-7
+
+
+class FakeSftLoop(SftLoop):
+    def __init__(self, cfg, records, samples, clock, scores=(), losses=(), fail_at=None):
+        super().__init__(cfg, records, samples, clock)
+        self.scores, self.losses, self.fail_at = list(scores), list(losses), fail_at
+        self.batches, self.best, self.final, self.saved = [], [], [], []
+        self.score_hours = 0
+
+    def train_step(self, batch):
+        if self.fail_at == self.step + 1:
+            raise RuntimeError("broken step")
+        self.batches.append([s.task_id for s in batch])
+        self.clock.now += 3600
+        return {"loss": 1.0}
+
+    def eval_loss(self):
+        return {"loss": self.losses.pop(0) if self.losses else 1.0}
+
+    def eval_score(self):
+        self.clock.now += self.score_hours * 3600
+        return {"score": self.scores.pop(0) if self.scores else 0.5}
+
+    def save_checkpoint(self):
+        self.saved.append(self.step)
+        self.saved_step = self.step
+
+    def save_best(self, info):
+        self.best.append(info["epoch"])
+
+    def save_final(self, info):
+        self.final.append(info["epoch"])
+
+
+def numbered(n):
+    return [Example(f"t{i}", [1, 2], [0, 1]) for i in range(n)]
+
+
+def sft_cfg(**sft):
+    return sft_resolve({"model": SFT_MODEL, "sft": {"batch_size": 2, "eval_loss_every": 0, **sft}})
+
+
+def rows(folder):
+    return [json.loads(x) for x in (folder / "metrics.jsonl").read_text().splitlines()]
+
+
+def test_sft_validation_rows(tmp_path):
+    loop = FakeSftLoop(sft_cfg(epochs=2, eval_loss_every=1, batch_size=4), Records(tmp_path / "a"), numbered(8), Clock())
+    assert loop.run() == "complete"
+    kinds = [(r["kind"], r["step"]) for r in rows(tmp_path / "a") if r["kind"] != "step"]
+    assert kinds == [("eval_loss", 1), ("eval_loss", 2), ("eval_score", 2), ("epoch", 2),
+                     ("eval_loss", 3), ("eval_loss", 4), ("eval_score", 4), ("epoch", 4)]
+    assert loop.saved == [2, 4] and loop.final == [2]
+    loop = FakeSftLoop(sft_cfg(epochs=2, eval_score=False), Records(tmp_path / "b"), numbered(8), Clock())
+    loop.run()
+    assert not [r for r in rows(tmp_path / "b") if r["kind"] == "eval_score"]
+
+
+@pytest.mark.parametrize("deadline", [2.5, 3.5])
+def test_sft_deadline_and_continuation(tmp_path, deadline):
+    cfg = sft_cfg(epochs=2, deadline_hours=deadline)
+    full = FakeSftLoop(sft_cfg(epochs=2, deadline_hours=100), Records(tmp_path / "full"), numbered(8), Clock())
+    full.run()
+    first = FakeSftLoop(cfg, Records(tmp_path / "a"), numbered(8), Clock())
+    assert first.run() == "deadline"
+    steps = int(deadline) + 1
+    assert first.step == steps and first.saved[-1] == steps
+    # Only sft.deadline_hours can change between the jobs of one run.
+    second = FakeSftLoop(sft_cfg(epochs=2, deadline_hours=100), Records(tmp_path / "b"), numbered(8), Clock())
+    second.set_state(json.loads(json.dumps(first.state())))
+    assert second.run() == "complete"
+    assert first.batches + second.batches == full.batches
+    scores = [r["epoch"] for d in ("a", "b") for r in rows(tmp_path / d) if r["kind"] == "eval_score"]
+    assert scores == [1, 2] and second.final == [2]
+
+
+def test_sft_validation_that_does_not_fit_goes_to_the_next_job(tmp_path):
+    first = FakeSftLoop(sft_cfg(epochs=2, deadline_hours=6.5), Records(tmp_path / "a"), numbered(4), Clock())
+    first.score_hours = 2
+    # Epoch 1: 2 steps and a validation of 2 hours. Epoch 2 ends at 6 hours, and its validation does not fit.
+    assert first.run() == "deadline" and first.state()["pending"] == 1 and first.final == []
+    second = FakeSftLoop(sft_cfg(epochs=2, deadline_hours=100), Records(tmp_path / "b"), numbered(4), Clock())
+    second.set_state(json.loads(json.dumps(first.state())))
+    assert second.run() == "complete" and second.batches == [] and second.final == [2]
+
+
+def test_sft_best_epoch(tmp_path):
+    loop = FakeSftLoop(sft_cfg(), Records(tmp_path / "a"), numbered(4), Clock(), scores=[0.5, 0.6, 0.55])
+    loop.run()
+    assert loop.best == [1, 2] and loop.best_epoch == 2 and loop.final == [3]
+    loop = FakeSftLoop(sft_cfg(), Records(tmp_path / "c"), numbered(4), Clock(), scores=[0.5, 0.5, 0.5],
+                       losses=[3, 2, 2.5])
+    loop.run()
+    assert loop.best == [1, 2]
+    loop = FakeSftLoop(sft_cfg(eval_score=False), Records(tmp_path / "b"), numbered(4), Clock(), losses=[3, 2, 2.5])
+    loop.run()
+    assert loop.best == [1, 2] and loop.best_loss == 2
+
+
+def test_sft_resume_config_check():
+    a = sft_cfg()
+    check_resume(a, sft_cfg(deadline_hours=2))
+    with pytest.raises(ConfigError, match="sft.learning_rate"):
+        check_resume(a, sft_cfg(learning_rate=2e-4))
+    with pytest.raises(ConfigError, match="sft.epochs"):
+        check_resume(a, sft_cfg(epochs=4))
+
+
+def test_sft_error_in_a_step(tmp_path, monkeypatch):
+    monkeypatch.setattr(sft_run, "load_tokenizer", lambda model: FakeTokenizer())
+    made = []
+
+    def fake_start(cfg, records, run, samples, val_samples, val_tasks, prompt, resume):
+        made.append(FakeSftLoop(cfg, records, samples, Clock(), fail_at=2))
+        return made[0]
+
+    monkeypatch.setattr(sft_run, "start_loop", fake_start)
+    config = write_sft_config(tmp_path, limit=4, eval_limit=1, batch_size=2, max_sample_tokens=100000)
+    assert sft_run.main([str(config), "--output", str(tmp_path / "out")]) == 0
+    status = json.loads((tmp_path / "out" / "status.json").read_text())
+    assert status["status"] == "error" and "broken step" in status["error"] and status["step"] == 1
+    assert made[0].saved == [1]
