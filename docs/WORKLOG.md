@@ -820,3 +820,17 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 
 - The score on the validation tasks is slow for models that repeat calls. Qwen3.5-2B needed up to 633 s for 8 tasks. The selection of the settings (idm-pro-038) must take this time into account.
 
+## 2026-12-05
+
+### Stop of the generation of Qwen3.5 at the end of a turn
+
+- The validation score of Qwen after SFT was low (0.23 to 0.34), although the validation loss was low. Jobs 126, 130 and 132 found the cause.
+- Job 126: with the reference prefix, the model predicts 99 to 100% of the model tokens, and the greedy generation gives the reference turn. The KV cache gives the same logits as a full pass.
+- Job 130: in the agent loop, the conversation of the model leaves the reference at the first token of the first turn, from the same prompt.
+- Job 132: the generation does not stop at `<|im_end|>`. After its tool call, the model writes a turn of the user and an answer. The parser of Qwen takes all text before `</think>` as thinking text. Thus the tool call is lost, and the false answer stays.
+- Cause: the weights of Qwen3.5 have no `generation_config.json`, and `config.json` gives only `<|endoftext|>` as the end token. The other families have a generation config with the end of a turn.
+- The error also affects the baselines of Qwen in E1: Qwen3.5-2B wrote 553 output tokens in each model turn, Gemma 4 E2B 38.
+- Fix: `Family.stop_ids` gives the end tokens of the model config, the tokenizer and the end markers of the family. `LocalModel` and `Policy.sample` stop at these tokens. For Gemma 4 and Bielik, the set of end tokens does not change in practice.
+- The SFT training of Qwen does not change: it does not generate. The validation scores of the Qwen runs and the test results of Qwen are not valid. The baselines of Qwen and the evaluations of the Qwen adapters run again.
+- New tests: `test_stop_ids_add_the_end_of_a_turn` and a test with the real tokenizer of Qwen3.5.
+

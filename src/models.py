@@ -121,6 +121,24 @@ class Family:
         return tokenizer.apply_chat_template(messages, tools=tools, add_generation_prompt=True, tokenize=False,
                                              **self.template_args(thinking))
 
+    def stop_ids(self, tokenizer, model=None) -> list[int]:
+        """The token ids that end a turn: the end tokens of the model config, the tokenizer and the family.
+
+        A model config can miss the end of a chat turn. Qwen3.5 has no generation config, and its config gives only
+        <|endoftext|>. Without <|im_end|>, the model writes a turn of the user and an answer after its tool call.
+        """
+        config = getattr(model, "generation_config", None)
+        given = getattr(config, "eos_token_id", None)
+        ids = set(given if isinstance(given, list) else [given] if given is not None else [])
+        if getattr(tokenizer, "eos_token_id", None) is not None:
+            ids.add(tokenizer.eos_token_id)
+        if hasattr(tokenizer, "convert_tokens_to_ids"):
+            for marker in self.end_markers:
+                i = tokenizer.convert_tokens_to_ids(marker)
+                if isinstance(i, int) and i != tokenizer.unk_token_id:
+                    ids.add(i)
+        return sorted(ids)
+
     def clean(self, text: str) -> str:
         for marker in self.end_markers:
             text = text.replace(marker, "")
@@ -552,6 +570,7 @@ class LocalModel(Model):
         else:
             self.model.to(self.device)
         self.model.eval()
+        self.stop = self.family.stop_ids(self.tokenizer, self.model)
         self.revision = revision or getattr(self.model.config, "_commit_hash", None)
 
     def describe(self) -> dict:
@@ -565,7 +584,8 @@ class LocalModel(Model):
         sampling = ({"do_sample": True, "temperature": self.temperature, "top_p": 1.0, "top_k": 0} if self.temperature > 0
                     else {"do_sample": False, "temperature": None, "top_p": None, "top_k": None})
         with self.torch.no_grad():
-            output = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, **sampling)
+            output = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, eos_token_id=self.stop,
+                                         pad_token_id=self.tokenizer.pad_token_id or self.stop[0], **sampling)
         new = output[0, inputs["input_ids"].shape[1]:]
         # The tool-call marks of some families are special tokens, so the decode keeps them.
         text = self.tokenizer.decode(new, skip_special_tokens=False)
