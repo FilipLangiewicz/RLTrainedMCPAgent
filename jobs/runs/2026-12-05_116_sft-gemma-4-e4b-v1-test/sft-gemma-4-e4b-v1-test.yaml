@@ -7,6 +7,7 @@ model:
   - output:sft-gemma-4-e4b-v1/best
   dtype: float16
   max_new_tokens: 1024
+  device: auto
 agent:
   prompt: v3
   max_steps: 25
