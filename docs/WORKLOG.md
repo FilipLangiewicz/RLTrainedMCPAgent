@@ -869,3 +869,11 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Each improvement is far above the noise. SFT breaks few tasks that the baseline solved (0 to 8 of 200).- Job 150 measured epochs 2 and 3 of Qwen3.5-4B with the fix: validation score 0.892 and 0.900. Epoch 1 (0.917) stays the best epoch. Thus the test result of Qwen3.5-4B after SFT is 0.705.
 - The best epoch by the validation score: epoch 1 for Gemma 4 E2B, Gemma 4 E4B, Qwen3.5-2B and Qwen3.5-4B; epoch 3 for Bielik 1.5B and Bielik 4.5B. After epoch 1, the scores of the first four models change by at most 3 tasks of 120.
 
+### Comparison before and after SFT (idm-pro-046)
+
+- Add `src/sft_comparison.py`. It reads the `results.jsonl` files of the baseline and of the SFT test run of each model, checks that both have the same 200 tasks, and computes a paired test (McNemar).
+- The script writes `data/results/sft/results_sft.csv` and four figures in `data/results/sft/figures/`.
+- Add `data/results/sft/report-all-sft-comparison.md`: the scores before and after SFT, the task types, the categories, the validation against the test, and the errors after SFT.
+- The baselines of Qwen in this comparison are the runs with the fix of the end tokens (jobs 134 and 136).
+- Job 152 adds the digest of the test run of Qwen3.5-4B.
+

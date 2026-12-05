@@ -84,20 +84,19 @@ The baselines of the two Qwen models are not the values of E1 (0.120 and 0.265).
 
 ## Errors after SFT
 
-The counts come from the digests of the tool calls of the test runs (jobs 112, 140, 142 and 144).
+The counts come from the digests of the tool calls of the test runs (jobs 112, 140, 142, 144 and 152).
 
 | Model | Tasks with an issue key (77) | Tasks without a key (123) | All searches empty | Issue found, wrong change | Stop by a loop rule |
 |---|---|---|---|---|---|
 | Bielik 1.5B | 62 | 46 | 24 | 40 | 27 |
 | Bielik 4.5B | 69 | 65 | 25 | 20 | 23 |
 | Qwen3.5-2B | 64 | 52 | 25 | 30 | 30 |
-| Qwen3.5-4B | 73 | 68 | n/a | n/a | 13 |
+| Qwen3.5-4B | 73 | 68 | 19 | 25 | 13 |
 | Gemma 4 E2B | 68 | 44 | 27 | 34 | 11 |
 | Gemma 4 E4B | 74 | 64 | 20 | 25 | 6 |
 
 - "All searches empty" counts the failed tasks without an issue key in which each text search found no issue.
 - "Issue found, wrong change" counts the failed tasks without an issue key in which a search found issues, but the final board is not correct. Examples: the value `High` in place of `Highest`, a search for a `bulk` task that is too wide, or an unknown tool such as `jira_add_label`.
-- The test run of Qwen3.5-4B has no digest yet. Its first two columns come from `results.jsonl`.
 
 ## Main points
 
