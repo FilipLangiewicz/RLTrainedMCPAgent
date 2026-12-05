@@ -891,3 +891,4 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Add `data/results/sft/report-sft-bielik-4-5b-v1-test.md` (idm-pro-043): the report of job 114. The cells come from the digest of job 140.
 - Add `data/results/sft/report-sft-qwen3-5-2b-v1-fix-test.md` (idm-pro-044): the report of the test run of job 138, with the fix of the end tokens. The cells come from the digest of job 144.
 - Add `data/results/sft/report-sft-qwen3-5-4b-v1-e1-test.md` (idm-pro-045): the report of the test run of job 146 (epoch 1, with the fix of the end tokens). The cells come from the digest of job 152.
+- Add `data/results/sft/report-sft-gemma-4-e2b-v1-test.md` (idm-pro-040): the report of the test run of job 110. The cells come from the digest of job 140.
