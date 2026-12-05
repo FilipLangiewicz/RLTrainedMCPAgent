@@ -888,3 +888,4 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-05: Reports of the SFT test runs
 
 - Add `data/results/sft/report-sft-bielik-1-5b-v1-test.md` (idm-pro-042): the report of job 100 with the hand-written `Why` cells and the section "What SFT and RL must teach". The cells come from the digest of job 112.
+- Add `data/results/sft/report-sft-bielik-4-5b-v1-test.md` (idm-pro-043): the report of job 114. The cells come from the digest of job 140.
