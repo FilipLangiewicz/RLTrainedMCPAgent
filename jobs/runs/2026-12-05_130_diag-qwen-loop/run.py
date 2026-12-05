@@ -45,7 +45,7 @@ for task in tasks:
     # The message of the model conversation that holds the first different token.
     where = None
     if first is not None:
-        for k in range(1, len(traj["messages"]) + 1):
+        for k in range(2, len(traj["messages"]) + 1):
             if len(conversation_tokens(family, tok, traj["messages"][:k], tools)[0]) > first:
                 where = k - 1
                 break
