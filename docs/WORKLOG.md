@@ -914,3 +914,12 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 
 - The figures of the score by task type and by category did not tell the set of the tasks.
 - `src/sft_comparison.py` adds "on the 200 test tasks" to the titles of `2-types-before-after.png` and `3-categories-after.png`. The script made the two figures again. The values do not change.
+
+## 2026-12-06: Qwen baselines with the fix of the end tokens in E1
+
+- Decision: the materials of E1 now use the baselines of Qwen with the fix of the end tokens (jobs 134 and 136). This decision replaces the decision of 2026-12-05. The report of E2 does not describe the correction any more.
+- `src/results_table.py` reads jobs 134 and 136 for the two Qwen models. The script made `results_baseline.csv` and the six figures of the baselines again. Only the rows of Qwen change.
+- `src/results_table.py` now uses the group of the model to find an external model. The new evaluation writes `total_cost_usd` also for a local model.
+- `docs/E1_REPORT.md` and `report-all-baseline-comparison.md` show the new values. Qwen3.5-4B (0.440) is now the best local baseline. The gap to Haiku 5.5 is 0.345.
+- Job 154 wrote the digest of the calls of jobs 134 and 136.
+- `report-baseline-qwen3-5-2b-v3.md` and `report-baseline-qwen3-5-4b-v4.md` replace the old reports of Qwen. They have the hand-written `Why` cells and the section "What SFT and RL must teach".
