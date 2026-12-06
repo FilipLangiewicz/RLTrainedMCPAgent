@@ -35,17 +35,6 @@ flowchart LR
 
 All six models use the same settings and the same train tasks. A run of 3 epochs took from about 4 hours (Bielik 1.5B) to about 22 hours (Qwen3.5-4B, in two Kaggle jobs). This time includes the validation score after each epoch.
 
-## Correction of the Qwen baseline
-
-During E2, we found an error in the generation of the Qwen3.5 models. The generation did not stop at the end of a model turn. After a tool call, the model wrote a false user turn, and the parser lost the tool call. After the fix, we measured the two Qwen baselines again:
-
-| Model | E1 report | Corrected baseline |
-|---|---|---|
-| Qwen3.5-2B | 0.120 | 0.135 |
-| Qwen3.5-4B | 0.265 | 0.440 |
-
-The other four models have the same end tokens before and after the fix, so their results do not change. This report uses the corrected baselines.
-
 ## Results
 
 ### Score before and after SFT
