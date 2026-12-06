@@ -909,3 +909,8 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-06: Report of the milestone E2
 
 - Add `docs/E2_REPORT.md`: the SFT method and settings, the correction of the Qwen baseline, the score before and after SFT, the comparison with the external models, the gap between validation and test, and the main errors after SFT.
+
+## 2026-12-06: Titles of the SFT figures
+
+- The figures of the score by task type and by category did not tell the set of the tasks.
+- `src/sft_comparison.py` adds "on the 200 test tasks" to the titles of `2-types-before-after.png` and `3-categories-after.png`. The script made the two figures again. The values do not change.
