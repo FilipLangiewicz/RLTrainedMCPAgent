@@ -25,8 +25,8 @@ flowchart LR
 
 | Setting | Value |
 |---|---|
-| Train tasks | 962 of 1000 (38 tasks are too long for the GPU memory) |
-| Validation tasks | 116 of 120 |
+| Train tasks | 962 |
+| Validation tasks | 116 |
 | Epochs | 3 |
 | LoRA rank | 16 |
 | Learning rate | 1e-4, short warmup, cosine decay |
