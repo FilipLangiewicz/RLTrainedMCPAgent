@@ -23,7 +23,7 @@ OUTPUT = SFT / "results_sft.csv"
 FIGURES = SFT / "figures"
 
 # Display name, baseline run (folder, codename), SFT test run (folder, codename), best epoch and its validation score.
-# The Qwen baselines are the runs with the fix of the end tokens (jobs 134 and 136), not the runs of E1.
+# The Qwen baselines are the runs with the fix of the end tokens (jobs 134 and 136).
 MODELS = [
     ("Bielik 1.5B", ("2026-11-06_22_baseline-bielik-1-5b-v3-v2", "baseline-bielik-1-5b-v3-v2"),
      ("2026-12-03_100_sft-bielik-1-5b-v1-test", "sft-bielik-1-5b-v1-test"), 3, 0.8167),
@@ -145,6 +145,8 @@ def plot_types(rows):
     axes[0].set_ylabel("Score", color=TEXT)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.06))
+    fig.suptitle("Score by task type before and after SFT, on the 200 test tasks", color=TEXT, x=0.125,
+                 y=1.15, ha="left", fontsize=12)
     save(fig, "2-types-before-after.png")
 
 
@@ -158,7 +160,7 @@ def plot_categories(rows):
         for j in range(data.shape[1]):
             ax.text(j, i, f"{data[i, j]:.2f}", ha="center", va="center", fontsize=8,
                     color="white" if data[i, j] > 0.6 else TEXT)
-    ax.set_title("Score by category after SFT", color=TEXT, loc="left")
+    ax.set_title("Score by category after SFT, on the 200 test tasks", color=TEXT, loc="left")
     fig.colorbar(image, ax=ax, fraction=0.03)
     save(fig, "3-categories-after.png")
 

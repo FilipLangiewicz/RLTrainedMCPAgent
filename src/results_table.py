@@ -24,8 +24,8 @@ MODELS = [
     ("Gemini 4 Argon", "external", "2026-11-07_35_kaggle-reference", "baseline-gemini-4-argon", "report-out-baseline-gemini-4-argon.md"),
     ("Bielik 1.5B", "local", "2026-11-06_22_baseline-bielik-1-5b-v3-v2", "baseline-bielik-1-5b-v3-v2", "report-baseline-bielik-1-5b-v3-v2.md"),
     ("Bielik 4.5B", "local", "2026-11-06_23_baseline-bielik-4-5b-v3-v2", "baseline-bielik-4-5b-v3-v2", "report-baseline-bielik-4-5b-v3-v2.md"),
-    ("Qwen3.5-2B", "local", "2026-11-06_24_baseline-qwen3-5-2b-v2", "baseline-qwen3-5-2b-v2", "report-baseline-qwen3-5-2b-v2.md"),
-    ("Qwen3.5-4B", "local", "2026-11-06_25_baseline-qwen3-5-4b-v3", "baseline-qwen3-5-4b-v3", "report-baseline-qwen3-5-4b-v3.md"),
+    ("Qwen3.5-2B", "local", "2026-12-05_134_baseline-qwen3-5-2b-v3", "baseline-qwen3-5-2b-v3", "report-baseline-qwen3-5-2b-v3.md"),
+    ("Qwen3.5-4B", "local", "2026-12-05_136_baseline-qwen3-5-4b-v4", "baseline-qwen3-5-4b-v4", "report-baseline-qwen3-5-4b-v4.md"),
     ("Gemma 4 E2B", "local", "2026-11-06_20_baseline-gemma-4-e2b-v2", "baseline-gemma-4-e2b-v2", "report-baseline-gemma-4-e2b-v2.md"),
     ("Gemma 4 E4B", "local", "2026-11-06_21_baseline-gemma-4-e4b-v2", "baseline-gemma-4-e4b-v2", "report-baseline-gemma-4-e4b-v2.md"),
 ]
@@ -94,7 +94,7 @@ def build_row(name, group, folder, codename, report_file):
     out["loop_or_limit_tasks"] = out["loop_same_tasks"] + out["loop_errors_tasks"] + out["max_steps_tasks"]
     out["input_tokens"] = sum(r["input_tokens"] for r in rows)
     out["output_tokens"] = sum(r["output_tokens"] for r in rows)
-    external = "total_cost_usd" in metrics
+    external = group == "external"
     out["cached_input_tokens"] = sum(r["cached_input_tokens"] for r in rows) if external else ""
     out["cost_usd"] = round(sum(r["cost_usd"] for r in rows), 4) if external else ""
 
