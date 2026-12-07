@@ -27,8 +27,6 @@ The model gets 1 point for a task with the grade `correct` or `correct_refusal`.
 - The column `p` is the result of a paired test (McNemar, exact, two-sided) on these two counts. A small `p` tells that the change is not noise.
 - All six changes are far above the noise. SFT breaks at most 8 of the 200 tasks that the baseline solved.
 
-The baselines of the two Qwen models are not the values of E1 (0.120 and 0.265). In E1, the generation of Qwen3.5 did not stop at the end of a turn. Qwen3.5 has no generation config, and its config gives only `<|endoftext|>` as the end token. After its tool call, the model wrote a false turn of the user and a false answer, and the parser lost the tool call. Commit `33731cd` fixes this error. Jobs 134 and 136 measure the baselines again with the fix. The other four models have the same end tokens before and after the fix (job 148).
-
 ## Score by task type
 
 ![Score by task type before and after SFT](figures/2-types-before-after.png)
