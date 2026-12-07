@@ -2,7 +2,7 @@
 
 ## Goal
 
-Before training, the six local models solved 5% to 44% of the test tasks. The external models solved 79% to 98%. In E2, we train each local model on correct examples (SFT). Then we measure it again on the same frozen test set of 200 tasks, with the same prompt, decoding and limits.
+Before training, the six local models solved 5% to 44% of the test tasks. The external models solved 79% to 98%. In E2, we train each local model on correct examples (SFT). Then we measure it again on the same frozen test set of 200 tasks, with the same prompt, the same greedy decoding and the same limits. The test tasks are separate from the training data. No board, person or instruction of the test set occurs in the train or validation tasks.
 
 ## Method
 
@@ -17,6 +17,8 @@ flowchart LR
     S --> B["Best epoch"]
     B --> X["Test<br/>(200 tasks)"]
 ```
+
+Before the training, both team members reviewed all 1120 train and validation tasks. The review corrected 11 instructions.
 
 1. The reference solution of each train task runs again in the agent loop and the simulator. Thus each example has the real tool results and the same format as a real run.
 2. Each reference call is one turn of the model. The loss uses only the tokens of the model turns, not the prompt and not the tool results.
@@ -34,6 +36,12 @@ flowchart LR
 | Hardware | 2 × T4 GPU on Kaggle, `float16` |
 
 All six models use the same settings and the same train tasks. A run of 3 epochs took from about 4 hours (Bielik 1.5B) to about 22 hours (Qwen3.5-4B, in two Kaggle jobs). This time includes the validation score after each epoch.
+
+We set these values before the training and did not tune them. The validation set selects only the best epoch.
+
+The adapter covers the linear layers of the attention and the MLP blocks, with alpha 32. It has 11 to 50 million parameters, 0.4% to 1.3% of the model. In Qwen3.5, three of four layers use linear attention. In these layers, the adapter covers only the MLP block.
+
+We did not quantize the models. The base weights stay in 16 bits and do not change. They use `float16`, because the T4 has no `bfloat16`.
 
 ## Results
 

@@ -931,3 +931,19 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Add `docs/E1_REPORT_CORRECTED.md`: the E1 report with the corrected Qwen baselines. Its figures are in `data/results/baseline/figures-corrected/`.
 - `src/plot_baselines.py` writes to `figures-corrected/`. `report-all-baseline-comparison.md` and `results_baseline.csv` show the corrected values.
 - The old reports of the Qwen baselines (`report-baseline-qwen3-5-2b-v2.md`, `report-baseline-qwen3-5-4b-v3.md`) are back next to the new reports.
+
+## 2026-12-07: Method of the E2 report and the LoRA cover of Qwen3.5
+
+- The E2 report now tells these facts: the test set is separate from the training data, the decoding is greedy, the settings were not tuned, the team reviewed all train and validation tasks, the size and the cover of the adapter, and no quantization.
+- A check of the LoRA cover with the model configs at the pinned commits (meta device, no weights). The computed sizes are equal to `trainable_params` of the SFT runs:
+
+  | Model | Adapter parameters | Part of the model | Linear weights with LoRA |
+  |---|---|---|---|
+  | Bielik 1.5B | 21.1 M | 1.32% | 100% |
+  | Bielik 4.5B | 49.9 M | 1.05% | 100% |
+  | Gemma 4 E2B | 24.2 M | 0.47% | 98% (no LoRA on the small per-layer input gates) |
+  | Qwen3.5-2B | 10.9 M | 0.49% | 72% |
+  | Qwen3.5-4B | 21.2 M | 0.47% | 72% |
+
+- Cause for Qwen3.5: three of four layers use linear attention. Their projections (`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`) are not in `LORA_TARGETS`. In these layers, only the MLP block gets LoRA. A full cover would give 16.8 M (2B) and 32.5 M (4B) parameters.
+- The RL code uses the same `LORA_TARGETS`. Idm-pro-049 must decide if Qwen3.5 gets these projections. vLLM must support a LoRA on them.
