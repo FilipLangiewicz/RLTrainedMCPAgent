@@ -909,3 +909,7 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-06: README at the end of E2
 
 - Update `README.md`: the status of the milestones, the results before and after SFT, the folders of the repository and the main commands.
+
+## 2026-12-07: README and the two versions of E1
+
+- The README names the original E1 report and `docs/E1_REPORT_CORRECTED.md`. The note on the Qwen baselines now points to the corrected E1 report.

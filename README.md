@@ -8,7 +8,7 @@ The project plan is in `docs/project.md`. The rules for the team and the setup o
 
 | Milestone | Content | Report |
 |---|---|---|
-| E1 | Jira simulator with 14 MCP tools, test set of 200 tasks, baseline of 6 local and 4 external models | `docs/E1_REPORT.md` |
+| E1 | Jira simulator with 14 MCP tools, test set of 200 tasks, baseline of 6 local and 4 external models | `docs/E1_REPORT.md` (original), `docs/E1_REPORT_CORRECTED.md` (corrected Qwen baselines) |
 | E2 | SFT with LoRA for the 6 local models, score before and after on the same test set | `docs/E2_REPORT.md` |
 | E3 | RL (GRPO) after SFT, test on a real Jira Cloud site | next |
 
@@ -23,7 +23,7 @@ The project plan is in `docs/project.md`. The rules for the team and the setup o
 | Gemma 4 E2B | 0.305 | 0.560 |
 | Bielik 1.5B | 0.050 | 0.540 |
 
-The external models have these scores with no training: Opus 5.5 0.980, Gemini 4 Argon 0.980, Sonnet 5.5 0.945, Haiku 5.5 0.785. The Qwen baselines are the values after a fix of the generation (see `docs/E2_REPORT.md`).
+The external models have these scores with no training: Opus 5.5 0.980, Gemini 4 Argon 0.980, Sonnet 5.5 0.945, Haiku 5.5 0.785. The Qwen baselines are the values after a fix of the generation (see `docs/E1_REPORT_CORRECTED.md`).
 
 ## Repository
 
