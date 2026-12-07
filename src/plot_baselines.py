@@ -14,7 +14,7 @@ import numpy as np
 
 BASELINE = Path("data/results/baseline")
 CSV = BASELINE / "results_baseline.csv"
-FIGURES = BASELINE / "figures"
+FIGURES = BASELINE / "figures-corrected"
 
 # The order of the models in the figures: one family together, the smaller model first.
 ORDER = [

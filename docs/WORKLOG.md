@@ -905,3 +905,45 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-06: Report of E2 goes back to review
 
 - Revert the merge of PR #91. `docs/E2_REPORT.md` goes back to review on branch `72-e2-report` before the merge into `main`.
+
+## 2026-12-06: Report of the milestone E2
+
+- Add `docs/E2_REPORT.md`: the SFT method and settings, the correction of the Qwen baseline, the score before and after SFT, the comparison with the external models, the gap between validation and test, and the main errors after SFT.
+
+## 2026-12-06: Titles of the SFT figures
+
+- The figures of the score by task type and by category did not tell the set of the tasks.
+- `src/sft_comparison.py` adds "on the 200 test tasks" to the titles of `2-types-before-after.png` and `3-categories-after.png`. The script made the two figures again. The values do not change.
+
+## 2026-12-06: Qwen baselines with the fix of the end tokens in E1
+
+- Decision: the materials of E1 now use the baselines of Qwen with the fix of the end tokens (jobs 134 and 136). This decision replaces the decision of 2026-12-05. The report of E2 does not describe the correction any more.
+- `src/results_table.py` reads jobs 134 and 136 for the two Qwen models. The script made `results_baseline.csv` and the six figures of the baselines again. Only the rows of Qwen change.
+- `src/results_table.py` now uses the group of the model to find an external model. The new evaluation writes `total_cost_usd` also for a local model.
+- `docs/E1_REPORT.md` and `report-all-baseline-comparison.md` show the new values. Qwen3.5-4B (0.440) is now the best local baseline. The gap to Haiku 5.5 is 0.345.
+- Job 154 wrote the digest of the calls of jobs 134 and 136.
+- `report-baseline-qwen3-5-2b-v3.md` and `report-baseline-qwen3-5-4b-v4.md` replace the old reports of Qwen. They have the hand-written `Why` cells and the section "What SFT and RL must teach".
+
+## 2026-12-07: Two versions of the E1 report
+
+- Decision: keep the original E1 report and the corrected E1 report.
+- `docs/E1_REPORT.md` and `data/results/baseline/figures/` are again the original version of E1, as in `main`.
+- Add `docs/E1_REPORT_CORRECTED.md`: the E1 report with the corrected Qwen baselines. Its figures are in `data/results/baseline/figures-corrected/`.
+- `src/plot_baselines.py` writes to `figures-corrected/`. `report-all-baseline-comparison.md` and `results_baseline.csv` show the corrected values.
+- The old reports of the Qwen baselines (`report-baseline-qwen3-5-2b-v2.md`, `report-baseline-qwen3-5-4b-v3.md`) are back next to the new reports.
+
+## 2026-12-07: Method of the E2 report and the LoRA cover of Qwen3.5
+
+- The E2 report now tells these facts: the test set is separate from the training data, the decoding is greedy, the settings were not tuned, the team reviewed all train and validation tasks, the size and the cover of the adapter, and no quantization.
+- A check of the LoRA cover with the model configs at the pinned commits (meta device, no weights). The computed sizes are equal to `trainable_params` of the SFT runs:
+
+  | Model | Adapter parameters | Part of the model | Linear weights with LoRA |
+  |---|---|---|---|
+  | Bielik 1.5B | 21.1 M | 1.32% | 100% |
+  | Bielik 4.5B | 49.9 M | 1.05% | 100% |
+  | Gemma 4 E2B | 24.2 M | 0.47% | 98% (no LoRA on the small per-layer input gates) |
+  | Qwen3.5-2B | 10.9 M | 0.49% | 72% |
+  | Qwen3.5-4B | 21.2 M | 0.47% | 72% |
+
+- Cause for Qwen3.5: three of four layers use linear attention. Their projections (`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`) are not in `LORA_TARGETS`. In these layers, only the MLP block gets LoRA. A full cover would give 16.8 M (2B) and 32.5 M (4B) parameters.
+- The RL code uses the same `LORA_TARGETS`. Idm-pro-049 must decide if Qwen3.5 gets these projections. vLLM must support a LoRA on them.
