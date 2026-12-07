@@ -923,3 +923,11 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - `docs/E1_REPORT.md` and `report-all-baseline-comparison.md` show the new values. Qwen3.5-4B (0.440) is now the best local baseline. The gap to Haiku 5.5 is 0.345.
 - Job 154 wrote the digest of the calls of jobs 134 and 136.
 - `report-baseline-qwen3-5-2b-v3.md` and `report-baseline-qwen3-5-4b-v4.md` replace the old reports of Qwen. They have the hand-written `Why` cells and the section "What SFT and RL must teach".
+
+## 2026-12-07: Two versions of the E1 report
+
+- Decision: keep the original E1 report and the corrected E1 report.
+- `docs/E1_REPORT.md` and `data/results/baseline/figures/` are again the original version of E1, as in `main`.
+- Add `docs/E1_REPORT_CORRECTED.md`: the E1 report with the corrected Qwen baselines. Its figures are in `data/results/baseline/figures-corrected/`.
+- `src/plot_baselines.py` writes to `figures-corrected/`. `report-all-baseline-comparison.md` and `results_baseline.csv` show the corrected values.
+- The old reports of the Qwen baselines (`report-baseline-qwen3-5-2b-v2.md`, `report-baseline-qwen3-5-4b-v3.md`) are back next to the new reports.

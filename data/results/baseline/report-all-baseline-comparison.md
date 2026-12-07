@@ -20,7 +20,7 @@ The test set has three types of task:
 
 ## Ranking
 
-![Ranking of the models](figures/6-ranking.png)
+![Ranking of the models](figures-corrected/6-ranking.png)
 
 The line on each bar is the Wilson 95% interval of the score. The formula uses only the score and the number of tasks (200). It treats each task as an independent trial.
 
@@ -32,7 +32,7 @@ The line on each bar is the Wilson 95% interval of the score. The formula uses o
 
 The local models run on Kaggle GPUs. The external models run through the service of a provider. The figure shows the mean score of each group. The line on each bar shows the lowest and the highest model of the group.
 
-![Score of the groups by task type](figures/1-groups-by-type.png)
+![Score of the groups by task type](figures-corrected/1-groups-by-type.png)
 
 ## Score by task type
 
@@ -49,7 +49,7 @@ The local models run on Kaggle GPUs. The external models run through the service
 | Bielik 4.5B | local | 0.120 | 0.319 | 0.010 | 0.000 |
 | Bielik 1.5B | local | 0.050 | 0.139 | 0.000 | 0.000 |
 
-![Score by task type for each model](figures/2-types-by-model.png)
+![Score by task type for each model](figures-corrected/2-types-by-model.png)
 
 ## Score by category
 
@@ -79,7 +79,7 @@ The category tells what the user wants. Each task has one category. The number o
 | Bielik 4.5B | 0.000 | 0.000 | 0.360 | 0.300 | 0.000 | 0.160 | 0.067 | 0.000 |
 | Bielik 1.5B | 0.000 | 0.000 | 0.080 | 0.200 | 0.000 | 0.080 | 0.000 | 0.000 |
 
-![Score by category](figures/3-categories-heatmap.png)
+![Score by category](figures-corrected/3-categories-heatmap.png)
 
 ## Main points
 
@@ -93,9 +93,9 @@ The category tells what the user wants. Each task has one category. The number o
 
 ## Behavior, tokens and cost
 
-![Score and cost of the external models](figures/4-score-vs-cost.png)
+![Score and cost of the external models](figures-corrected/4-score-vs-cost.png)
 
-![Failures of the local models](figures/5-local-failures.png)
+![Failures of the local models](figures-corrected/5-local-failures.png)
 
 | Model | Task time (s) | No call | Loop or limit | Input tokens | Output tokens | Cost (USD) |
 |---|---|---|---|---|---|---|
