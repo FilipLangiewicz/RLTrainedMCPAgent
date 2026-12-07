@@ -39,7 +39,7 @@ All six models use the same settings and the same train tasks. A run of 3 epochs
 
 We set these values before the training and did not tune them. The validation set selects only the best epoch.
 
-The adapter covers the linear layers of the attention and the MLP blocks, with alpha 32. It has 11 to 50 million parameters, 0.4% to 1.3% of the model. In Qwen3.5, three of four layers use linear attention. In these layers, the adapter covers only the MLP block.
+The adapter covers the linear layers of the attention and the MLP blocks, with alpha 32. It has 11 to 50 million parameters, 0.4% to 1.3% of the model.
 
 We did not quantize the models. The base weights stay in 16 bits and do not change. They use `float16`, because the T4 has no `bfloat16`.
 

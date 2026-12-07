@@ -1,4 +1,4 @@
-# E1: Base system, test set and baseline (corrected)
+# E1: Base system, test set and baseline
 
 This version uses the corrected baselines of the two Qwen3.5 models. After E1, we found that the generation of Qwen3.5 did not stop at the end of a model turn, and we measured both baselines again. The original version is in `E1_REPORT.md`.
 
