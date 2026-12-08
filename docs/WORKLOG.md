@@ -955,3 +955,11 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 ## 2026-12-07: README and the two versions of E1
 
 - The README names the original E1 report and `docs/E1_REPORT_CORRECTED.md`. The note on the Qwen baselines now points to the corrected E1 report.
+
+## 2026-12-08: Frozen SFT adapters
+
+- The six LoRA adapters of SFT v1 are now in the private Kaggle Models of `combainsidm`, variation `transformers/sft-v1`, version 1. Before, they were only in the outputs of the training kernels on four accounts. A new version of such a kernel would delete them.
+- The sources are the adapters of the test runs: `best/` for Bielik and Gemma 4, `checkpoints/step-61/adapter` (epoch 1) for Qwen3.5.
+- Each variation has a `manifest.json` with the source kernel, the epoch, the scores and the SHA-256 of each file. A download from another account gave the same SHA-256 for Qwen3.5-2B.
+- The three other accounts can read the new variations, because the models were already shared with them.
+- `docs/MODELS.md` has the table of the adapters and the config of a job that uses them.
