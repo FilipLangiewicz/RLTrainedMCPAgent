@@ -37,6 +37,15 @@ class MemoryCheckError(RuntimeError):
     """The backward pass of a sample of rl.max_sample_tokens tokens does not fit in the GPU memory."""
 
 
+class StartCheckError(RuntimeError):
+    """The stop tokens miss the end of a turn, or the LoRA adapter covers fewer linear weights than expected."""
+
+
+# The share of the linear weights of the language model with LoRA (WORKLOG 2026-12-07). Qwen3.5 has no LoRA on the
+# projections of its linear attention layers, and Gemma 4 has none on its small per-layer input gates.
+MIN_LORA_COVER = {"bielik": 0.99, "gemma4": 0.97, "qwen3.5": 0.70}
+
+
 # Records
 
 class Records:
@@ -310,6 +319,48 @@ def memory_check(policy, length: int, key: str = "rl.max_sample_tokens") -> dict
     return {"device": str(policy.device), "tokens": length, "peak_gb": peak, "time_s": round(time.perf_counter() - start, 1)}
 
 
+def lora_cover(model, exclude: str) -> float:
+    """The share of the linear weights of the language model that have a LoRA layer. The output layer does not count."""
+    import re
+
+    import torch
+
+    head = model.get_output_embeddings()
+    covered = total = 0
+    for name, module in model.named_modules():
+        if re.fullmatch(exclude, name) or module is head:
+            continue
+        if hasattr(module, "base_layer") and hasattr(module, "lora_A"):
+            covered += module.base_layer.weight.numel()
+            total += module.base_layer.weight.numel()
+        elif isinstance(module, torch.nn.Linear) and ".lora_" not in name and not name.endswith(".base_layer"):
+            total += module.weight.numel()
+    return covered / total if total else 0.0
+
+
+def start_check(policy, engine_stop: list[int] | None = None) -> dict:
+    """The stop ids and the LoRA cover of the model (idm-pro-049, point 7). Raise StartCheckError on a bad value."""
+    from src.rl.policy import LORA_EXCLUDE
+
+    family, tok = policy.family, policy.tokenizer
+    end = family.end_markers[0]
+    end_id = tok.convert_tokens_to_ids(end)
+    cover = lora_cover(policy.model, LORA_EXCLUDE)
+    result = {"end_of_turn": end, "end_of_turn_id": end_id, "stop_ids": policy.stop, "engine_stop_ids": engine_stop,
+              "stop_tokens": [tok.convert_ids_to_tokens(i) for i in policy.stop], "lora_cover": round(cover, 4),
+              "min_lora_cover": MIN_LORA_COVER.get(family.name)}
+    problems = []
+    if not isinstance(end_id, int) or end_id == tok.unk_token_id:
+        problems.append(f"the tokenizer has no token {end}")
+    if end_id not in policy.stop or (engine_stop is not None and end_id not in engine_stop):
+        problems.append(f"the end of a turn {end} ({end_id}) is not in the stop ids")
+    if cover < MIN_LORA_COVER.get(family.name, 0.0):
+        problems.append(f"the LoRA cover {cover:.4f} is lower than {MIN_LORA_COVER[family.name]}")
+    if problems:
+        raise StartCheckError("; ".join(problems) + f" ({json.dumps(result, default=str)})")
+    return result
+
+
 # The loop
 
 class Loop:
@@ -355,6 +406,9 @@ class Loop:
 
     def run(self) -> str:
         rl = self.rl
+        if rl["eval_at_start"] and self.step == 0:
+            # Step 0 gives the score of the start model. A large difference to its SFT score shows a setup error.
+            self.run_validation()
 
         def plan(epoch, position):
             if self.step >= rl["steps"]:
@@ -403,6 +457,8 @@ class Loop:
                 self.cancel_generation(pending)
             if pool is not None:
                 pool.shutdown(wait=True)
+        if status == "complete" and rl["eval_every"] and self.step % rl["eval_every"] != 0:
+            self.run_validation()
         if self.saved_step != self.step:
             self.save_checkpoint()
         self.save_final()
@@ -424,6 +480,22 @@ class Loop:
 
     def save_best(self) -> None:
         pass
+
+
+def validation_result(rollouts: list) -> dict:
+    """The score with the answer check of the evaluation selects best/. The strict score only shows a guess with a list."""
+    n = max(len(rollouts), 1)
+    good = [r.grade in GOOD for r in rollouts]
+    by_category = {}
+    for r, g in zip(rollouts, good):
+        by_category.setdefault(r.task.category, []).append(g)
+    stats = group_stats(rollouts)
+    return {"score": round(sum(good) / n, 4),
+            "score_strict": round(sum(g and not r.strict_reject for r, g in zip(rollouts, good)) / n, 4),
+            "strict_rejects": stats["strict_rejects"], "tasks": len(rollouts),
+            "score_by_category": {c: round(sum(v) / len(v), 4) for c, v in by_category.items()},
+            "context_limit": stats["context_limit"], "engine_errors": stats["engine_errors"],
+            "stop_reasons": stats["stop_reasons"]}
 
 
 class ModelLoop(Loop):
@@ -448,7 +520,8 @@ class ModelLoop(Loop):
     def generate(self, picks):
         start = time.perf_counter()
         jobs = [(self.tasks[i], g) for g, i in enumerate(picks) for _ in range(self.rl["group"])]
-        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], self.rl["reward"])
+        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], self.rl["reward"],
+                                strict=self.rl["strict_answers"])
         failed = sum(r.engine_error is not None and not r.engine_error.startswith("Cancelled") for r in rollouts)
         if failed > len(rollouts) / 2:
             raise RuntimeError(f"the engine failed in {failed} of {len(rollouts)} rollouts: "
@@ -475,11 +548,11 @@ class ModelLoop(Loop):
 
     def validate(self):
         jobs = [(t, i) for i, t in enumerate(self.val_tasks)]
-        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], "binary", temperature=0.0)
-        stats = group_stats(rollouts)
-        score = sum(r.grade in GOOD for r in rollouts) / max(len(rollouts), 1)
-        return {"score": round(score, 4), "tasks": len(rollouts), "mean_reward": stats["mean_reward"],
-                "context_limit": stats["context_limit"], "stop_reasons": stats["stop_reasons"]}
+        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], "binary", temperature=0.0,
+                                max_context=self.rl["eval_max_context_tokens"])
+        for p in self.policies:
+            p.free_memory()
+        return validation_result(rollouts)
 
     def save_best(self):
         shutil.rmtree(self.records.output / "best", ignore_errors=True)
@@ -519,8 +592,13 @@ class ModelLoop(Loop):
         self.saved_step = self.step
         self.updater.loss_scale = loaded["extra"].get("loss_scale", self.updater.loss_scale)
         self.updater.good_steps = loaded["extra"].get("good_steps", 0)
+        # The best adapter of the earlier jobs goes on, so that the last job of a run has the best adapter of all.
+        best = found.parent.parent / "best"
+        if best.is_dir() and not (self.records.output / "best").exists():
+            shutil.copytree(best, self.records.output / "best")
         self.publish()
-        return {"checkpoint": str(found), "step": self.step, "epoch": self.epoch, "position": self.position}
+        return {"checkpoint": str(found), "step": self.step, "epoch": self.epoch, "position": self.position,
+                "best_step": self.best_step, "best_score": self.best_score}
 
 
 # Setup
@@ -608,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     records = Records(Path(args.output))
     records.set_status(status="running", step=0)
+    started = time.time()
     engine, loop = None, None
     try:
         cfg = load(args.config)
@@ -621,8 +700,20 @@ def main(argv: list[str] | None = None) -> int:
             tasks, val_tasks = load_tasks(rl["split"]), load_tasks(rl["eval_split"])
             if not tasks:
                 raise ConfigError(f"the split {rl['split']} has no tasks")
-            val_tasks = select_tasks(val_tasks, rl["eval_tasks"], rl["seed"])
+            unknown = set(rl["ignore_tasks"]) - {t.id for t in tasks + val_tasks}
+            if unknown:
+                raise ConfigError(f"rl.ignore_tasks has ids that are not in the splits: {', '.join(sorted(unknown))}")
+            # Only the train tasks are skipped. The validation keeps all tasks, as the SFT validation does.
+            tasks = [t for t in tasks if t.id not in set(rl["ignore_tasks"])]
+            val_tasks = select_tasks(val_tasks, rl["eval_tasks"] or len(val_tasks), rl["seed"])
+            run["tasks"] = {"train": len(tasks), "validation": len(val_tasks),
+                            "steps_per_epoch": math.ceil(len(tasks) / rl["tasks_per_step"])}
         engine, policies = build(cfg, Path(args.output), records, run)
+        if policies:
+            engine_stop = engine.family.stop_ids(engine.tokenizer) if hasattr(engine, "url") else None
+            run["start_check"] = start_check(policies[-1], engine_stop)
+            records.write_json("run.json", run)
+            print("start check", json.dumps(run["start_check"], default=str), flush=True)
         if rl["mode"] == "measure":
             run_measure(cfg, records, engine, prompt)
             records.set_status(status="complete", step=0)
@@ -632,6 +723,8 @@ def main(argv: list[str] | None = None) -> int:
             records.write_json("run.json", run)
             print("memory check", run["memory_check"], flush=True)
         loop = ModelLoop(cfg, records, engine, policies, tasks, val_tasks, prompt)
+        # The Kaggle limit counts from the start of the job, so the deadline also counts from it.
+        loop.started = started
         if args.resume:
             run["resumed_from"] = loop.resume(Path(args.resume))
             records.write_json("run.json", run)

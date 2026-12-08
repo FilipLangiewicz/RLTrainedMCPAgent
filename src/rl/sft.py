@@ -23,7 +23,13 @@ import yaml
 from src.evaluate import evaluate_task
 from src.models import ScriptedModel, check_config, get_family, load_prompt
 from src.rl import checkpoint
-from src.rl.config import AGENT_DEFAULTS, MODEL_DEFAULTS, ConfigError, _flat
+from src.rl.config import (
+    AGENT_DEFAULTS,
+    IGNORE_TASKS,
+    MODEL_DEFAULTS,
+    ConfigError,
+    _flat,
+)
 from src.rl.rollouts import GOOD, group_stats, run_rollouts
 from src.rl.tokens import conversation_tokens
 from src.rl.train import (
@@ -40,17 +46,6 @@ from src.rl.train import (
 )
 from src.tasks import load_tasks
 
-# The tasks whose full sample is longer than the limit of at least one model (design Decision 3). The source is a
-# measurement on 2026-12-03 with the tokenizers of the pinned weights, after the change of return_fields:
-# Qwen3.5 and Gemma 4 E4B at 8192 tokens, Bielik 1.5B at 8192 tokens, Bielik 4.5B at 7168 tokens.
-IGNORE_TASKS = [
-    "train-0004", "train-0031", "train-0068", "train-0071", "train-0188", "train-0189", "train-0191", "train-0231",
-    "train-0311", "train-0348", "train-0391", "train-0428", "train-0431", "train-0466", "train-0468", "train-0508",
-    "train-0511", "train-0586", "train-0590", "train-0591", "train-0628", "train-0631", "train-0669", "train-0671",
-    "train-0724", "train-0748", "train-0788", "train-0789", "train-0791", "train-0831", "train-0868", "train-0871",
-    "train-0885", "train-0924", "train-0948", "train-0950", "train-0951", "train-0964",
-    "validation-028", "validation-044", "validation-071", "validation-108",
-]
 SFT_DEFAULTS = {
     "split": "train", "eval_split": "validation", "ignore_tasks": IGNORE_TASKS, "limit": None, "eval_limit": None,
     "max_sample_tokens": 8192, "epochs": 3, "batch_size": 16, "learning_rate": 1e-4, "warmup_share": 0.03,

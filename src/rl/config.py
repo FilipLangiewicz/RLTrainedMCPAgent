@@ -9,6 +9,17 @@ import yaml
 
 from src.models import check_config
 
+# The tasks whose full sample is longer than the limit of at least one model (design Decision 3). The source is a
+# measurement on 2026-12-03 with the tokenizers of the pinned weights, after the change of return_fields:
+# Qwen3.5 and Gemma 4 E4B at 8192 tokens, Bielik 1.5B at 8192 tokens, Bielik 4.5B at 7168 tokens.
+IGNORE_TASKS = [
+    "train-0004", "train-0031", "train-0068", "train-0071", "train-0188", "train-0189", "train-0191", "train-0231",
+    "train-0311", "train-0348", "train-0391", "train-0428", "train-0431", "train-0466", "train-0468", "train-0508",
+    "train-0511", "train-0586", "train-0590", "train-0591", "train-0628", "train-0631", "train-0669", "train-0671",
+    "train-0724", "train-0748", "train-0788", "train-0789", "train-0791", "train-0831", "train-0868", "train-0871",
+    "train-0885", "train-0924", "train-0948", "train-0950", "train-0951", "train-0964",
+    "validation-028", "validation-044", "validation-071", "validation-108",
+]
 MODEL_DEFAULTS = {"backend": "transformers", "family": None, "path": None, "adapters": [], "revision": None,
                   "thinking": False, "dtype": "float16", "max_new_tokens": 1024}
 AGENT_DEFAULTS = {"prompt": "v3", "max_steps": 25, "loop_limit": 3, "error_limit": 5}
@@ -25,6 +36,9 @@ RL_DEFAULTS = {
     "max_sample_tokens": 8192, "max_context_tokens": None, "max_oom_per_step": 2, "logprob_chunk": 256,
     "save_every": 25, "keep_checkpoints": 2, "eval_every": 25, "eval_tasks": 40, "deadline_hours": 10.0,
     "memory_check": True, "loss_scale": 1024.0,
+    # idm-pro-049: RL skips the long train tasks of SFT, the reward checks query answers strictly, and the
+    # validation has its own context limit. None for eval_tasks means all tasks of the split.
+    "ignore_tasks": IGNORE_TASKS, "strict_answers": False, "eval_max_context_tokens": None, "eval_at_start": False,
 }
 SECTIONS = {"model": MODEL_DEFAULTS, "agent": AGENT_DEFAULTS, "engine": ENGINE_DEFAULTS, "rl": RL_DEFAULTS}
 # These keys can change between the jobs of one run.
@@ -67,6 +81,9 @@ def resolve(raw: dict) -> dict:
         engine["patch"] = model["family"] == "gemma4"
     if rl["max_context_tokens"] is None:
         rl["max_context_tokens"] = rl["max_sample_tokens"]
+    if rl["eval_max_context_tokens"] is None:
+        rl["eval_max_context_tokens"] = rl["max_context_tokens"]
+    rl["ignore_tasks"] = list(rl["ignore_tasks"] or [])
     for key, allowed in (("mode", ("train", "measure")), ("reward", ("binary", "partial")), ("loss_type", ("dapo",))):
         if rl[key] not in allowed:
             raise ConfigError(f"rl.{key} must be one of {', '.join(allowed)}, not '{rl[key]}'")

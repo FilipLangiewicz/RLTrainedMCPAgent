@@ -202,7 +202,7 @@ class ScriptedEngine:
     def __init__(self, outputs):
         self.outputs = outputs
 
-    def model_for_rollout(self, lane, temperature=None):
+    def model_for_rollout(self, lane, temperature=None, max_context=None):
         return ScriptedModel(self.outputs)
 
 
@@ -863,3 +863,153 @@ def test_sft_error_in_a_step(tmp_path, monkeypatch):
     status = json.loads((tmp_path / "out" / "status.json").read_text())
     assert status["status"] == "error" and "broken step" in status["error"] and status["step"] == 1
     assert made[0].saved == [1]
+
+
+# idm-pro-049: the strict answer check, the task filter, the validation at step 0 and the start check
+
+def query_tasks(tasks, kind):
+    return [t for t in tasks if t.category == "query" and t.expected_answer.type == kind]
+
+
+def test_strict_check_accepts_all_reference_answers(train_tasks, validation_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    for task in [t for t in train_tasks + validation_tasks if t.category == "query"]:
+        ok, reason = strict_answer_check(task, task.reference_answer, load_board(board_path(task.board)))
+        assert ok, f"{task.id}: {reason}"
+
+
+@pytest.mark.parametrize("kind, good, bad", [
+    ("number", "Jest {v} zadań z labelem p1.", "Jest {v} albo {w} zadań."),
+    ("time", "Zalogowano {v}h.", "Zalogowano {v}h albo {w}h."),
+    ("value", "Ma priorytet {v}.", "Ma priorytet {v} albo {w}."),
+])
+def test_strict_check_rejects_a_list(train_tasks, kind, good, bad):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import check_answer, strict_answer_check
+
+    task = query_tasks(train_tasks, kind)[0]
+    board = load_board(board_path(task.board))
+    value = task.expected_answer.value
+    v = value // 3600 if kind == "time" else value
+    w = "Lowest" if kind == "value" else v + 1
+    assert strict_answer_check(task, good.format(v=v), board)[0]
+    assert check_answer(task.expected_answer.model_dump(), bad.format(v=v, w=w), board)[0]
+    assert not strict_answer_check(task, bad.format(v=v, w=w), board)[0]
+
+
+def test_strict_check_value_needs_a_complete_word_group(train_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    task = next(t for t in query_tasks(train_tasks, "value") if t.expected_answer.value == "High")
+    board = load_board(board_path(task.board))
+    assert not strict_answer_check(task, "Priorytet Highest.", board)[0]
+
+
+def test_strict_check_person(train_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    task = query_tasks(train_tasks, "person")[0]
+    board = load_board(board_path(task.board))
+    name = task.expected_answer.value
+    other = next(p.display_name for p in board.persons if p.display_name not in (name, task.author)
+                 and p.display_name.split()[0] != name.split()[0])
+    assert strict_answer_check(task, f"Osoba: {name}. Pyta {task.author}.", board)[0]
+    assert not strict_answer_check(task, f"{name} albo {other}", board)[0]
+    assert not strict_answer_check(task, f"{name} albo {other.split()[0]}", board)[0]
+
+
+def test_strict_reward_only_with_the_option(train_tasks):
+    task = query_tasks(train_tasks, "number")[0]
+    value = task.expected_answer.value
+    prompt = load_prompt("system", "v3")
+    answer = f"Jest {value} albo {value + 1}."
+    loose = run_one(ScriptedModel([answer]), task, 0, prompt, AGENT, "binary")
+    strict = run_one(ScriptedModel([answer]), task, 0, prompt, AGENT, "binary", strict=True)
+    assert loose.reward == 1.0 and loose.strict_reject and loose.grade == "correct"
+    assert strict.reward == 0.0 and strict.strict_reject and strict.grade == "correct"
+    assert group_stats([loose, strict])["strict_rejects"] == 2
+
+
+def test_config_of_idm_pro_049():
+    rl = resolve({"model": MODEL})["rl"]
+    assert rl["ignore_tasks"] == IGNORE_TASKS and rl["strict_answers"] is False
+    assert rl["eval_max_context_tokens"] == rl["max_context_tokens"] == 8192
+    rl = resolve({"model": MODEL, "rl": {"eval_max_context_tokens": 32768, "ignore_tasks": None}})["rl"]
+    assert rl["eval_max_context_tokens"] == 32768 and rl["ignore_tasks"] == []
+
+
+def test_validation_context_limit_is_separate():
+    engine = FakeEngine(max_context=20)
+    engine.context_ceiling = 100
+    messages = [{"role": "system", "content": "s" * 30}, {"role": "user", "content": "u"}]
+    with pytest.raises(ContextLimit):
+        engine.model_for_rollout(0).generate(messages, [])
+    assert engine.model_for_rollout(0, 0.0, 100).generate(messages, []).text == "ok"
+    assert engine.model_for_rollout(0, 0.0, 500).max_context == 100
+
+
+class ValidatingLoop(FakeLoop):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.validated = []
+
+    def validate(self):
+        self.validated.append(self.step)
+        return {"score": 0.5}
+
+
+def test_validation_at_step_0_and_at_the_end(tmp_path):
+    cfg = resolve({"model": MODEL, "rl": {"steps": 5, "save_every": 2, "eval_every": 2, "eval_at_start": True,
+                                          "deadline_hours": 100}})
+    loop = ValidatingLoop(cfg, Records(tmp_path), Clock(), [])
+    assert loop.run() == "complete"
+    assert loop.validated == [0, 2, 4, 5] and loop.best_step == 0
+
+
+def test_lora_cover_and_start_check():
+    from src.rl.train import StartCheckError, lora_cover, start_check
+
+    class Lora(torch.nn.Module):
+        def __init__(self, n):
+            super().__init__()
+            self.base_layer = torch.nn.Linear(n, n, bias=False)
+            self.lora_A = torch.nn.ModuleDict({"default": torch.nn.Linear(n, 1, bias=False)})
+
+    class Net(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.q_proj = Lora(4)
+            self.gate = torch.nn.Linear(4, 4, bias=False)
+            self.vision_proj = torch.nn.Linear(8, 8, bias=False)
+            self.lm_head = torch.nn.Linear(4, 9, bias=False)
+
+        def get_output_embeddings(self):
+            return self.lm_head
+
+    assert lora_cover(Net(), r".*(vision|audio|visual).*") == 0.5
+
+    class Tok:
+        unk_token_id = 0
+
+        def convert_tokens_to_ids(self, token):
+            return {"<|im_end|>": 7}.get(token, 0)
+
+        def convert_ids_to_tokens(self, i):
+            return {7: "<|im_end|>"}.get(i, "?")
+
+    full = Net()
+    full.gate = Lora(4)
+    policy = SimpleNamespace(family=FAMILIES["bielik"], tokenizer=Tok(), model=full, stop=[2, 7])
+    assert start_check(policy, [7])["lora_cover"] == 1.0
+    with pytest.raises(StartCheckError, match="stop ids"):
+        start_check(SimpleNamespace(**{**vars(policy), "stop": [2]}))
+    with pytest.raises(StartCheckError, match="LoRA cover"):
+        start_check(SimpleNamespace(**{**vars(policy), "model": Net()}))

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.environment import Board, diff, fold
+from src.environment import PRIORITIES, STATUSES, Board, diff, fold
 
 REFUSAL_MARKER = "odmowa:"
 QUOTES = "\"'„”“«»`"
@@ -167,6 +167,55 @@ def check_answer(expected: dict, answer: str, board: Board) -> tuple[bool, str]:
         ok = str(value).casefold() in answer.casefold()
         return ok, f"the answer {'contains' if ok else 'does not contain'} '{value}'"
     raise ValueError(f"unknown answer type '{kind}'")
+
+
+def _without_keys(answer: str) -> str:
+    return KEY_RE.sub(" ", answer)
+
+
+# A number that is not a part of a word: the 1 of the label "p1" does not count.
+LONE_NUMBER_RE = re.compile(r"(?<![\w.,])\d+(?![\w]|[.,]\d)")
+STATUS_PRIORITY_VALUES = (*STATUSES, *PRIORITIES)
+
+
+def _phrase_re(phrase: str) -> re.Pattern:
+    return re.compile(r"(?<!\w)" + r"\s+".join(map(re.escape, phrase.split())) + r"(?!\w)", re.IGNORECASE)
+
+
+def strict_answer_check(task, answer: str | None, board: Board) -> tuple[bool, str]:
+    """The strict check of a query answer for the RL reward: the answer gives one value, not a list of candidates.
+
+    Only the RL reward uses it. The evaluation keeps check_answer, so that the scores stay comparable.
+    A task that is not a query, and the answer type keys, always pass.
+    """
+    if task.category != "query" or task.expected_answer is None:
+        return True, "not a query task"
+    kind, value = task.expected_answer.type, task.expected_answer.value
+    text = _without_keys(answer or "")
+    if kind == "number":
+        found = sorted({int(n) for n in LONE_NUMBER_RE.findall(text)})
+        return found == [int(value)], f"numbers in the answer: {found}"
+    if kind == "time":
+        found = sorted(set(find_times(text)))
+        return found == [int(value)], f"times in the answer: {found}"
+    if kind == "person":
+        allowed = {fold(value), fold(task.author)}
+        # The words of the allowed names go out first, so that a similar name ("Lech" for "Lenart") does not count.
+        parts = [part for name in (value, task.author) for part in name.split()]
+        rest = " ".join(w for w in re.findall(r"\w+", text) if not any(_word_matches(p, w) for p in parts))
+        words = set(fold(rest).split())
+        # A last name alone counts only in its exact form: a case form is too near to common words ("Zając", "zajmuje").
+        others = [p.display_name for p in board.persons if fold(p.display_name) not in allowed
+                  and (_contains_name(rest, p.display_name) or _contains_name(rest, p.display_name.split()[0])
+                       or fold(p.display_name.split()[-1]) in words)]
+        return not others, f"other persons in the answer: {others}" if others else "one person"
+    if kind == "value":
+        if not _phrase_re(str(value)).search(text):
+            return False, f"'{value}' is not a complete word group in the answer"
+        rest = _phrase_re(str(value)).sub(" ", text)
+        others = [v for v in STATUS_PRIORITY_VALUES if v.casefold() != str(value).casefold() and _phrase_re(v).search(rest)]
+        return not others, f"other values in the answer: {others}" if others else "one value"
+    return True, "the type keys has no strict check"
 
 
 # Grade

@@ -1,0 +1,19 @@
+model:
+  family: gemma4
+  path: /kaggle/input/idm-pro-gemma-4-e4b/transformers/base/1
+  adapters:
+  - /kaggle/input/idm-pro-gemma-4-e4b/transformers/sft-v1/1
+rl:
+  steps: 2
+  epochs: 1
+  tasks_per_step: 2
+  group: 4
+  max_sample_tokens: 8192
+  strict_answers: true
+  eval_tasks: 4
+  eval_every: 2
+  eval_at_start: true
+  eval_max_context_tokens: 32768
+  save_every: 1
+  keep_checkpoints: 2
+  deadline_hours: 0.5
