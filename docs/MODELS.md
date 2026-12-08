@@ -41,6 +41,30 @@ The estimate is for local use with a Q4 quantization, a context of 32k tokens, a
 
 The benchmark values come from the model cards. Each family uses a different benchmark setup. Thus compare the values only in one family.
 
+## SFT adapters
+
+The LoRA adapters of SFT v1 are frozen in the private Kaggle Models of the account `combainsidm`. Each model has the variation `transformers/sft-v1`, version 1, next to the variation `transformers/base`. The three other accounts can read them.
+
+| Model | Kaggle Model variation | Source in the training output | Epoch | Validation | Test |
+|---|---|---|---|---|---|
+| Bielik 1.5B | `combainsidm/idm-pro-bielik-1-5b-v3/transformers/sft-v1/1` | `sft-bielik-1-5b-v1/best` (job 98) | 3 | 0.817 | 0.540 |
+| Bielik 4.5B | `combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1` | `sft-bielik-4-5b-v1/best` (job 102) | 3 | 0.858 | 0.670 |
+| Gemma 4 E2B | `combainsidm/idm-pro-gemma-4-e2b/transformers/sft-v1/1` | `sft-gemma-4-e2b-v1/best` (job 96) | 1 | 0.783 | 0.560 |
+| Gemma 4 E4B | `combainsidm/idm-pro-gemma-4-e4b/transformers/sft-v1/1` | `sft-gemma-4-e4b-v1/best` (job 106) | 1 | 0.900 | 0.690 |
+| Qwen3.5-2B | `combainsidm/idm-pro-qwen3-5-2b/transformers/sft-v1/1` | `sft-qwen3-5-2b-v1/checkpoints/step-61/adapter` (job 104) | 1 | 0.917 | 0.580 |
+| Qwen3.5-4B | `combainsidm/idm-pro-qwen3-5-4b/transformers/sft-v1/1` | `sft-qwen3-5-4b-v1/checkpoints/step-61/adapter` (job 108) | 1 | 0.917 | 0.705 |
+
+- Each variation has `adapter_config.json`, `adapter_model.safetensors`, `base_model.json` and `manifest.json`. The manifest has the source kernel, the epoch, the scores and the SHA-256 of each file.
+- For Qwen3.5, do not use `best/` of the training output. The run selected it with the validation score before the fix of the end tokens.
+- A job attaches the base weights and the adapter with `model_sources` and needs no internet:
+
+```yaml
+model:
+  path: /kaggle/input/idm-pro-qwen3-5-4b/transformers/base/1
+  adapters:
+    - /kaggle/input/idm-pro-qwen3-5-4b/transformers/sft-v1/1
+```
+
 ## Config of a run
 
 The config of a run is the file `jobs/runs/<folder>/<codename>.yaml`. `metrics.json` records the full config, the model data (`backend`, `family`, `path`, `revision`, `thinking`) and the version and the SHA-256 of the system prompt.
