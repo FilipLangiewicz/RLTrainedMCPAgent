@@ -1,6 +1,11 @@
 """SFT run: a LoRA adapter from the reference solutions of the train tasks (issue idm-pro-037).
 
 Usage: python -m src.rl.sft <config.yaml> --output <folder> [--resume <folder>]
+       python -m src.rl.sft <config.yaml> --output <folder> --score-only
+
+With --score-only, the run gives only the validation score of the SFT procedure for model.adapters. The last adapter
+stays a separate LoRA adapter, as in the SFT validation. The loader merges the other adapters into the base weights,
+as in an RL run.
 
 The output folder gets only small files: run.json, metrics.jsonl, status.json, and the adapters in checkpoints/,
 best/ and final/. The run never ends with an error code, so that Kaggle keeps the output.
@@ -70,7 +75,7 @@ class SampleLengthError(RuntimeError):
 
 # Config
 
-def resolve(raw: dict) -> dict:
+def resolve(raw: dict, score_only: bool = False) -> dict:
     """Add the defaults and check the keys. An unknown key stops the run, because a typo must not give a silent default."""
     raw = copy.deepcopy(raw or {})
     raw.pop("codename", None)
@@ -91,8 +96,10 @@ def resolve(raw: dict) -> dict:
         raise ConfigError("an SFT run needs model.backend: transformers")
     if model["thinking"]:
         raise ConfigError("model.thinking must be false: the reference solutions have no thinking text")
-    if model["adapters"]:
+    if model["adapters"] and not score_only:
         raise ConfigError("model.adapters is not allowed: an SFT run starts from the base weights")
+    if score_only and not model["adapters"]:
+        raise ConfigError("--score-only needs model.adapters")
     check_config({k: v for k, v in model.items() if k != "adapters"})
     if "test" in (sft["split"], sft["eval_split"]):
         raise ConfigError("the split test is not allowed in an SFT run")
@@ -103,8 +110,8 @@ def resolve(raw: dict) -> dict:
     return cfg
 
 
-def load(path: str | Path) -> dict:
-    return resolve(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+def load(path: str | Path, score_only: bool = False) -> dict:
+    return resolve(yaml.safe_load(Path(path).read_text(encoding="utf-8")), score_only)
 
 
 def differences(a: dict, b: dict) -> list[str]:
@@ -501,24 +508,9 @@ class ModelLoop(SftLoop):
                 "samples": sum(s["samples"] for s in stats), "tokens": tokens, "oom": sum(s["oom"] for s in stats)}
 
     def eval_score(self):
-        from src.rl.engines import TransformersEngine
-
         if self.engine is None:
-            engine_cfg = {"model": self.cfg["model"],
-                          "rl": {"max_context_tokens": self.sft["eval_max_context_tokens"], "temperature": 0.0}}
-            self.engine = TransformersEngine(engine_cfg, self.policies)
-        jobs = [(t, i) for i, t in enumerate(self.val_tasks)]
-        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], "binary", temperature=0.0)
-        for p in self.policies:
-            p.free_memory()
-        stats = group_stats(rollouts)
-        by_category = {}
-        for r in rollouts:
-            by_category.setdefault(r.task.category, []).append(r.grade in GOOD)
-        return {"score": round(sum(r.grade in GOOD for r in rollouts) / max(len(rollouts), 1), 4),
-                "tasks": len(rollouts), "score_by_category": {c: round(sum(v) / len(v), 4) for c, v in by_category.items()},
-                "context_limit": stats["context_limit"], "engine_errors": stats["engine_errors"],
-                "stop_reasons": stats["stop_reasons"], **memory(self.devices)}
+            self.engine = score_engine(self.cfg, self.policies)
+        return score_tasks(self.engine, self.policies, self.cfg, self.val_tasks, self.prompt)[0]
 
     def _write_adapter(self, name: str, info: dict) -> None:
         import shutil
@@ -558,6 +550,54 @@ def check_resume(saved: dict, cfg: dict, where="the checkpoint") -> None:
     changed = differences(saved, cfg)
     if changed:
         raise ConfigError(f"the config differs from {where} in: {', '.join(changed)}")
+
+
+# Validation score
+
+def score_engine(cfg: dict, policies: list):
+    from src.rl.engines import TransformersEngine
+
+    engine_cfg = {"model": cfg["model"], "rl": {"max_context_tokens": cfg["sft"]["eval_max_context_tokens"],
+                                                "temperature": 0.0}}
+    return TransformersEngine(engine_cfg, policies)
+
+
+def score_tasks(engine, policies: list, cfg: dict, tasks: list, prompt) -> tuple[dict, list]:
+    """Greedy rollouts of the tasks and the score with the answer check of the evaluation. Return the rollouts too."""
+    jobs = [(t, i) for i, t in enumerate(tasks)]
+    rollouts = run_rollouts(engine, jobs, prompt, cfg["agent"], "binary", temperature=0.0)
+    for p in policies:
+        p.free_memory()
+    stats = group_stats(rollouts)
+    by_category = {}
+    for r in rollouts:
+        by_category.setdefault(r.task.category, []).append(r.grade in GOOD)
+    return {"score": round(sum(r.grade in GOOD for r in rollouts) / max(len(rollouts), 1), 4),
+            "tasks": len(rollouts), "score_by_category": {c: round(sum(v) / len(v), 4) for c, v in by_category.items()},
+            "context_limit": stats["context_limit"], "engine_errors": stats["engine_errors"],
+            "stop_reasons": stats["stop_reasons"], **memory([p.device for p in policies])}, rollouts
+
+
+def run_score_only(cfg: dict, records: Records, run: dict) -> None:
+    """The validation score of model.adapters with the procedure of the SFT validation."""
+    sft = cfg["sft"]
+    tasks = load_tasks(sft["eval_split"])
+    tasks = tasks[: sft["eval_limit"]] if sft["eval_limit"] else tasks
+    adapters = cfg["model"]["adapters"]
+    start = time.perf_counter()
+    policies = build_policies({**cfg, "model": {**cfg["model"], "adapters": adapters[:-1]}})
+    for p in policies:
+        p.load_adapter_folder(adapters[-1])
+    run["load_s"] = round(time.perf_counter() - start, 1)
+    records.write_json("run.json", run)
+    start = time.perf_counter()
+    result, rollouts = score_tasks(score_engine(cfg, policies), policies, cfg, tasks,
+                                   load_prompt("system", cfg["agent"]["prompt"]))
+    result.update(kind="eval_score", split=sft["eval_split"], adapters=adapters,
+                  time_s=round(time.perf_counter() - start, 1))
+    records.write_json("metrics.json", result)
+    records.append("results.jsonl", [r.row() for r in rollouts])
+    print("eval_score", json.dumps(result), flush=True)
 
 
 # Setup
@@ -613,17 +653,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("config")
     parser.add_argument("--output", required=True)
     parser.add_argument("--resume", help="a checkpoint folder or the output folder of an earlier job")
+    parser.add_argument("--score-only", action="store_true", help="only the validation score of model.adapters")
     args = parser.parse_args(argv)
     records = Records(Path(args.output))
     records.set_status(status="running", step=0)
     loop = None
     try:
-        cfg = load(args.config)
+        cfg = load(args.config, args.score_only)
         sft, model = cfg["sft"], cfg["model"]
         run = {"config": cfg, "git_commit": git_commit(), **versions(), "resume": args.resume,
                "start": datetime.now(UTC).isoformat(timespec="seconds")}
         run["start_time"] = time.time()
         records.write_json("run.json", run)
+        if args.score_only:
+            run_score_only(cfg, records, run)
+            records.set_status(status="complete", step=0)
+            return 0
         prompt = load_prompt("system", cfg["agent"]["prompt"])
         tasks, val_tasks = load_tasks(sft["split"]), load_tasks(sft["eval_split"])
         if not tasks:

@@ -1013,3 +1013,15 @@ def test_lora_cover_and_start_check():
         start_check(SimpleNamespace(**{**vars(policy), "stop": [2]}))
     with pytest.raises(StartCheckError, match="LoRA cover"):
         start_check(SimpleNamespace(**{**vars(policy), "model": Net()}))
+
+
+def test_sft_score_only_config(tmp_path):
+    with pytest.raises(ConfigError, match="needs model.adapters"):
+        sft_resolve({"model": MODEL}, score_only=True)
+    cfg = sft_resolve({"model": {**MODEL, "adapters": ["/a", "/b"]}}, score_only=True)
+    assert cfg["model"]["adapters"] == ["/a", "/b"] and cfg["sft"]["eval_max_context_tokens"] == 32768
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("model: {family: bielik, path: /m}\n")
+    assert sft_run.main([str(bad), "--output", str(tmp_path / "out"), "--score-only"]) == 0
+    status = json.loads((tmp_path / "out" / "status.json").read_text())
+    assert status["status"] == "error" and "adapters" in status["error"]
