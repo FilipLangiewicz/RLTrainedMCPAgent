@@ -39,10 +39,12 @@ RL_DEFAULTS = {
     # idm-pro-049: RL skips the long train tasks of SFT, the reward checks query answers strictly, and the
     # validation has its own context limit. None for eval_tasks means all tasks of the split.
     "ignore_tasks": IGNORE_TASKS, "strict_answers": False, "eval_max_context_tokens": None, "eval_at_start": False,
+    "skip_solved": False,
 }
 SECTIONS = {"model": MODEL_DEFAULTS, "agent": AGENT_DEFAULTS, "engine": ENGINE_DEFAULTS, "rl": RL_DEFAULTS}
 # These keys can change between the jobs of one run.
-RUN_LENGTH_KEYS = ("rl.steps", "rl.deadline_hours")
+# rl.skip_solved changes nothing in the first epoch, so a run can switch it on before its second epoch.
+RUN_LENGTH_KEYS = ("rl.steps", "rl.deadline_hours", "rl.epochs", "rl.skip_solved")
 ENGINES = ("vllm", "transformers")
 
 

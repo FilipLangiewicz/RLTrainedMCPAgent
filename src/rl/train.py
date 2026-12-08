@@ -128,19 +128,23 @@ def epoch_order(count: int, seed: int, epoch: int) -> list[int]:
     return order
 
 
-def next_tasks(count: int, seed: int, epochs: int, epoch: int, position: int, k: int) -> tuple[list[int], int, int] | None:
-    """The task indices of the next step and the new (epoch, position). None when all epochs are done."""
-    if epoch >= epochs:
-        return None
+def next_tasks(count: int, seed: int, epochs: int, epoch: int, position: int, k: int, order: list[int] | None = None,
+               skip=frozenset()) -> tuple[list[int], int, int, list[int]] | None:
+    """The task indices of the next step, the new (epoch, position) and the task order of the new epoch.
+
+    `order` is the order of `epoch`. A new epoch gets its order without the tasks in `skip`. The checkpoint keeps the
+    order of the current epoch, so that a resumed run takes the same tasks. None when all epochs are done.
+    """
     picks = []
     while len(picks) < k and epoch < epochs:
-        order = epoch_order(count, seed, epoch)
+        if order is None:
+            order = [i for i in epoch_order(count, seed, epoch) if i not in skip]
         take = order[position: position + k - len(picks)]
         picks += take
         position += len(take)
-        if position >= count:
-            epoch, position = epoch + 1, 0
-    return (picks, epoch, position) if picks else None
+        if position >= len(order):
+            epoch, position, order = epoch + 1, 0, None
+    return (picks, epoch, position, order) if picks else None
 
 
 # Update
@@ -370,6 +374,9 @@ class Loop:
         self.cfg, self.rl, self.records, self.clock = cfg, cfg["rl"], records, clock
         self.started = clock()
         self.step, self.epoch, self.position = 0, 0, 0
+        # The task order of the current epoch, and the indices of the tasks that a full group solved.
+        self.order: list[int] | None = None
+        self.solved: set[int] = set()
         self.best_score, self.best_step = None, None
         self.saved_step = 0
         self.task_count = 0
@@ -401,8 +408,17 @@ class Loop:
         future.result()
 
     def state(self) -> dict:
-        return {"step": self.step, "epoch": self.epoch, "position": self.position,
-                "best_score": self.best_score, "best_step": self.best_step}
+        return {"step": self.step, "epoch": self.epoch, "position": self.position, "order": self.order,
+                "solved": sorted(self.solved), "best_score": self.best_score, "best_step": self.best_step}
+
+    def record_solved(self, picks: list[int], rollouts: list) -> None:
+        """A task whose full group gets the reward 1 is solved. With rl.skip_solved, the next epochs skip it."""
+        groups: dict[int, list] = {}
+        for r in rollouts:
+            groups.setdefault(r.group, []).append(r.reward)
+        for g, rewards in groups.items():
+            if len(rewards) == self.rl["group"] and all(x == 1 for x in rewards):
+                self.solved.add(picks[g])
 
     def run(self) -> str:
         rl = self.rl
@@ -410,13 +426,15 @@ class Loop:
             # Step 0 gives the score of the start model. A large difference to its SFT score shows a setup error.
             self.run_validation()
 
-        def plan(epoch, position):
+        def plan(epoch, position, order):
             if self.step >= rl["steps"]:
                 return None
-            return next_tasks(self.task_count, rl["seed"], rl["epochs"], epoch, position, rl["tasks_per_step"])
+            skip = frozenset(self.solved) if rl["skip_solved"] else frozenset()
+            return next_tasks(self.task_count, rl["seed"], rl["epochs"], epoch, position, rl["tasks_per_step"],
+                              order, skip)
 
         overlap = self.cfg["engine"]["overlap"]
-        current = plan(self.epoch, self.position)
+        current = plan(self.epoch, self.position, self.order)
         pool = ThreadPoolExecutor(max_workers=1) if overlap else None
         pending = pool.submit(self.generate, current[0]) if overlap and current else None
         status = "complete"
@@ -424,17 +442,18 @@ class Loop:
             while current is not None:
                 rollouts, t_gen = pending.result() if overlap else self.generate(current[0])
                 pending = None
-                picks, epoch, position = current
+                picks, epoch, position, order = current
                 self.step += 1
-                nxt = plan(epoch, position)
+                self.record_solved(picks, rollouts)
+                nxt = plan(epoch, position, order)
                 if overlap and nxt and not self.past_deadline():
                     # vLLM samples step k + 1 while the trainer does the update of step k (design Decision 6).
                     pending = pool.submit(self.generate, nxt[0])
                 start = time.perf_counter()
                 row = {"kind": "step", "step": self.step, "epoch": self.epoch, "tasks": len(picks),
-                       **group_stats(rollouts)}
+                       **group_stats(rollouts), "solved_tasks": len(self.solved)}
                 row.update(self.update(rollouts))
-                self.epoch, self.position = epoch, position
+                self.epoch, self.position, self.order = epoch, position, order
                 self.publish()
                 row.update(generate_s=round(t_gen, 1), update_s=round(time.perf_counter() - start, 1),
                            elapsed_h=round((self.clock() - self.started) / 3600, 3), **memory(self.devices))
@@ -480,6 +499,18 @@ class Loop:
 
     def save_best(self) -> None:
         pass
+
+
+def solved_from_rollouts(checkpoint_folder: Path, tasks: list, group: int) -> set[int]:
+    """The solved tasks from rollouts.jsonl of the run of a checkpoint (for a checkpoint without this record)."""
+    file = Path(checkpoint_folder).parent.parent / "rollouts.jsonl"
+    index = {t.id: i for i, t in enumerate(tasks)}
+    rewards: dict[tuple, list] = {}
+    if file.exists():
+        for line in file.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            rewards.setdefault((row["step"], row["task_id"]), []).append(row["reward"])
+    return {index[t] for (_, t), r in rewards.items() if t in index and len(r) == group and all(x == 1 for x in r)}
 
 
 def validation_result(rollouts: list) -> dict:
@@ -588,6 +619,12 @@ class ModelLoop(Loop):
         self.main.load_adapter_folder(found / "adapter")
         self.updater.sync()
         self.step, self.epoch, self.position = state["step"], state["epoch"], state["position"]
+        self.order = state.get("order")
+        self.solved = set(state["solved"]) if "solved" in state else solved_from_rollouts(found, self.tasks,
+                                                                                         self.rl["group"])
+        if self.order is None and self.position:
+            # A checkpoint of the code before the order: its epoch has all tasks in the order of epoch_order().
+            self.order = epoch_order(self.task_count, self.rl["seed"], self.epoch)
         self.best_score, self.best_step = state.get("best_score"), state.get("best_step")
         self.saved_step = self.step
         self.updater.loss_scale = loaded["extra"].get("loss_scale", self.updater.loss_scale)

@@ -47,6 +47,7 @@ from src.rl.train import (
     Records,
     Updater,
     backward_part,
+    epoch_order,
     main,
     next_tasks,
     split_samples,
@@ -405,19 +406,32 @@ def test_next_tasks_and_resume_order():
     count, seed, k = 10, 3, 4
     one = []
     epoch = position = 0
+    order = None
     for _ in range(5):
-        picks, epoch, position = next_tasks(count, seed, 2, epoch, position, k)
+        picks, epoch, position, order = next_tasks(count, seed, 2, epoch, position, k, order)
         one.append(picks)
     # A second job continues from the state after step 2.
-    _, e, p = next_tasks(count, seed, 2, 0, 0, k)
-    _, e, p = next_tasks(count, seed, 2, e, p, k)
+    _, e, p, o = next_tasks(count, seed, 2, 0, 0, k)
+    _, e, p, o = next_tasks(count, seed, 2, e, p, k, o)
     two = []
     for _ in range(3):
-        picks, e, p = next_tasks(count, seed, 2, e, p, k)
+        picks, e, p, o = next_tasks(count, seed, 2, e, p, k, o)
         two.append(picks)
     assert two == one[2:]
     assert sorted(one[0] + one[1] + one[2][:2]) == list(range(10))
     assert next_tasks(count, seed, 2, 2, 0, k) is None
+
+
+def test_next_tasks_skip_solved_tasks_in_a_new_epoch():
+    count, seed, k = 10, 3, 4
+    skip = frozenset({0, 1, 2, 3, 4, 5})
+    first = epoch_order(count, seed, 0)
+    picks, epoch, position, order = next_tasks(count, seed, 3, 0, 8, k, first, skip)
+    # The rest of epoch 0 keeps its stored order. Epoch 1 has only the 4 tasks that are not solved.
+    assert picks[:2] == first[8:] and epoch == 1 and position == 2
+    assert sorted(order) == [6, 7, 8, 9] and picks[2:] == order[:2]
+    picks, epoch, position, order = next_tasks(count, seed, 3, epoch, position, k, order, skip)
+    assert len(picks) == 4 and epoch == 2 and position == 2
 
 
 class FakeLoop(Loop):
@@ -1055,3 +1069,34 @@ def test_group_stats_skip_a_group_without_reward(train_tasks):
     stats = group_stats(good + failed)
     assert stats["mean_reward"] == 0.5 and stats["valid_rollouts"] == 2 and stats["mixed_share"] == 0.5
     assert stats["engine_errors"] == 1 and stats["engine_error_example"] == "APIError: x"
+
+
+def test_record_solved_and_resume_from_old_rollouts(tmp_path, train_tasks):
+    cfg = resolve({"model": MODEL, "rl": {"group": 2}})
+    loop = FakeLoop(cfg, Records(tmp_path), Clock(), [])
+    task = train_tasks[0]
+    rollouts = [Rollout(task=task, group=0, reward=1.0), Rollout(task=task, group=0, reward=1.0),
+                Rollout(task=task, group=1, reward=1.0), Rollout(task=task, group=1, reward=0.0),
+                Rollout(task=task, group=2, reward=1.0), Rollout(task=task, group=2, reward=None)]
+    loop.record_solved([5, 7, 9], rollouts)
+    assert loop.solved == {5} and loop.state()["solved"] == [5]
+    from src.rl.train import solved_from_rollouts
+
+    run = tmp_path / "run"
+    (run / "checkpoints" / "step-2").mkdir(parents=True)
+    rows = [{"step": 1, "task_id": train_tasks[3].id, "reward": 1.0}] * 2 + [
+        {"step": 2, "task_id": train_tasks[4].id, "reward": r} for r in (1.0, 0.0)]
+    (run / "rollouts.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    assert solved_from_rollouts(run / "checkpoints" / "step-2", train_tasks[:10], 2) == {3}
+
+
+def test_skip_solved_in_the_loop(tmp_path):
+    cfg = resolve({"model": MODEL, "rl": {"steps": 100, "epochs": 3, "tasks_per_step": 10, "skip_solved": True,
+                                          "save_every": 100, "eval_every": 0, "deadline_hours": 1000}})
+    loop = FakeLoop(cfg, Records(tmp_path), Clock(), [])
+    # A resumed run in epoch 1 after 4 steps: 80 of the 100 tasks are solved.
+    loop.epoch, loop.position, loop.step, loop.order = 1, 0, 10, None
+    loop.solved = set(range(80))
+    assert loop.run() == "complete"
+    # Epochs 1 and 2 have only the 20 tasks that are not solved: 2 steps each.
+    assert loop.step == 14 and loop.epoch == 3
