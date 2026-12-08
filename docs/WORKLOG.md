@@ -963,3 +963,24 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Each variation has a `manifest.json` with the source kernel, the epoch, the scores and the SHA-256 of each file. A download from another account gave the same SHA-256 for Qwen3.5-2B.
 - The three other accounts can read the new variations, because the models were already shared with them.
 - `docs/MODELS.md` has the table of the adapters and the config of a job that uses them.
+
+## 2026-12-08: RL settings of idm-pro-049 and the first RL jobs
+
+Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
+
+- `src/verifier.py`: `strict_answer_check` checks a `query` answer strictly. Only the RL reward uses it:
+  - `number`: exactly one distinct number. A number in an issue key or in a word (`p1`) does not count.
+  - `time`: exactly one distinct time.
+  - `person`: no other person of the board. The author of the task does not count.
+  - `value`: the expected value is a complete word group, and no other status or priority occurs.
+  - `keys`: no change.
+- The strict check accepts all reference answers of the train and the validation tasks. A test checks this.
+- `src/rl/config.py`: new keys `rl.strict_answers`, `rl.ignore_tasks` (default: the 38 long train tasks of SFT), `rl.eval_max_context_tokens` and `rl.eval_at_start`. `rl.eval_tasks: null` gives all validation tasks.
+- The validation records `score` (the answer check of the evaluation, it selects `best/`), `score_strict`, `strict_rejects` and the score of each category. It runs at step 0, every 25 steps and after the last step.
+- The vLLM server gets the higher limit of the train rollouts and the validation as `--max-model-len`. Each rollout has its own limit.
+- A start check writes the stop ids and the LoRA cover into `run.json`. It stops the run in two cases:
+  - the end of a turn is not a stop id;
+  - the cover is below the value of the family (Bielik 0.99, Gemma 4 0.97, Qwen3.5 0.70).
+- The RL deadline counts from the start of the process, as in SFT. A resumed run copies `best/` of the earlier job.
+- Jobs 155 to 165: one job for each model, two models on each account (`combainsidm`: Qwen3.5, `gpla77`: Gemma 4, `jankombajn`: Bielik). Each job runs a smoke test of 2 steps first, then one hour of RL (Qwen3.5-4B: 1.5 hours).
+- Job 167 (`pandrzej`): Gemma 4 E2B with the engine vLLM. The transformers engine samples one rollout at a time in each copy, so a step of Gemma 4 takes a long time.
