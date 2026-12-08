@@ -1045,3 +1045,13 @@ def test_merged_weights_keep_no_index_of_the_base(tmp_path):
     names = sorted(f.name for f in (tmp_path / "merged").iterdir())
     assert names == ["config.json", "model.safetensors", "tokenizer.json"]
     assert json.loads((tmp_path / "merged" / "config.json").read_text()) == {"merged": True}
+
+
+def test_group_stats_skip_a_group_without_reward(train_tasks):
+    task = first(train_tasks, "query")
+    good = [Rollout(task=task, group=0, reward=r) for r in (1.0, 0.0)]
+    # The engine failed in one rollout of group 1, so the loop removed the reward of the full group.
+    failed = [Rollout(task=task, group=1, reward=None, engine_error="APIError: x"), Rollout(task=task, group=1, reward=None)]
+    stats = group_stats(good + failed)
+    assert stats["mean_reward"] == 0.5 and stats["valid_rollouts"] == 2 and stats["mixed_share"] == 0.5
+    assert stats["engine_errors"] == 1 and stats["engine_error_example"] == "APIError: x"

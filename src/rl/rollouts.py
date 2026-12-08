@@ -145,10 +145,15 @@ def group_stats(rollouts: list[Rollout]) -> dict:
     for r in rollouts:
         groups.setdefault(r.group, []).append(r)
     n = len(groups) or 1
-    valid = [r for r in rollouts if r.valid]
+
+    def counted(r):
+        # A group with a failure of the engine has no reward for any of its rollouts (see ModelLoop.generate).
+        return r.valid and r.reward is not None
+
+    valid = [r for r in rollouts if counted(r)]
 
     def mixed(g, key):
-        values = {getattr(r, key) for r in g if r.valid}
+        values = {getattr(r, key) for r in g if counted(r)}
         return len(values) > 1
 
     def mean(values):
@@ -165,13 +170,14 @@ def group_stats(rollouts: list[Rollout]) -> dict:
         "rollouts": len(rollouts), "valid_rollouts": len(valid), "groups": len(groups),
         "context_limit": sum(r.context_limit for r in rollouts),
         "engine_errors": sum(r.engine_error is not None for r in rollouts),
+        "engine_error_example": next((r.engine_error for r in rollouts if r.engine_error), None),
         "strict_rejects": sum(r.strict_reject for r in rollouts),
         "mean_reward": mean(r.reward for r in valid),
         "mean_partial_reward": mean(r.partial for r in valid),
         "success": mean(r.grade in GOOD and r.reward == 1.0 for r in valid),
         "mixed_share": round(sum(mixed(g, "reward") for g in groups.values()) / n, 4),
-        "all_zero_share": round(sum(all((r.reward or 0) <= 0 for r in g if r.valid) for g in groups.values()) / n, 4),
-        "all_one_share": round(sum(all(r.reward == 1 for r in g if r.valid) for g in groups.values()) / n, 4),
+        "all_zero_share": round(sum(all(r.reward <= 0 for r in g if counted(r)) for g in groups.values()) / n, 4),
+        "all_one_share": round(sum(all(r.reward == 1 for r in g if counted(r)) for g in groups.values()) / n, 4),
         "reward_by_category": by_category,
         "rollout_time_s": {"mean": mean(times), "median": times[len(times) // 2] if times else None,
                            "max": times[-1] if times else None},
