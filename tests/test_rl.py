@@ -1025,3 +1025,23 @@ def test_sft_score_only_config(tmp_path):
     assert sft_run.main([str(bad), "--output", str(tmp_path / "out"), "--score-only"]) == 0
     status = json.loads((tmp_path / "out" / "status.json").read_text())
     assert status["status"] == "error" and "adapters" in status["error"]
+
+
+def test_merged_weights_keep_no_index_of_the_base(tmp_path):
+    from src.rl.policy import Policy
+
+    base = tmp_path / "base"
+    base.mkdir()
+    for name in ("config.json", "tokenizer.json", "model.safetensors.index.json", "model-00001-of-00002.safetensors"):
+        (base / name).write_text("{}")
+
+    def save_pretrained(folder):
+        folder.mkdir(parents=True)
+        (folder / "config.json").write_text('{"merged": true}')
+        (folder / "model.safetensors").write_text("weights")
+
+    policy = SimpleNamespace(path=str(base), base=SimpleNamespace(save_pretrained=save_pretrained))
+    Policy.save_merged(policy, tmp_path / "merged")
+    names = sorted(f.name for f in (tmp_path / "merged").iterdir())
+    assert names == ["config.json", "model.safetensors", "tokenizer.json"]
+    assert json.loads((tmp_path / "merged" / "config.json").read_text()) == {"merged": True}
