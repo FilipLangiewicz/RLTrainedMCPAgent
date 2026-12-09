@@ -4,6 +4,9 @@ Job 161 gave a mean difference of 0.09 and a maximum of 20, but Gemma 4 E4B gave
 validation tasks with the transformers engine. Then it computes the log-probabilities again on both copies, in the
 train mode and in the eval mode. It also counts values that are not finite in the outputs of the decoder layers.
 No model trains in this job.
+
+Version 1 found no difference in a new process. Version 2 first does the steps of an RL run before step 1:
+the memory check on both copies and a greedy validation of 8 tasks with a context limit of 32768 tokens.
 """
 import json
 import subprocess
@@ -59,7 +62,13 @@ def main() -> None:
         for name, module in copy.model.named_modules():
             if name.endswith(tuple(f"layers.{i}" for i in range(64))) and "vision" not in name and "audio" not in name:
                 module.register_forward_hook(hook(name))
-    engine = TransformersEngine(cfg, copies)
+    from src.rl.train import memory_check
+
+    report["memory_check"] = [memory_check(c, rl["max_sample_tokens"]) for c in copies]
+    engine = TransformersEngine({**cfg, "rl": {**rl, "eval_max_context_tokens": 32768}}, copies)
+    greedy = run_rollouts(engine, [(t, i) for i, t in enumerate(load_tasks("validation")[8:16])],
+                          load_prompt("system", "v3"), cfg["agent"], "binary", temperature=0.0, max_context=32768)
+    report["greedy_grades"] = [r.grade for r in greedy]
     tasks = load_tasks("validation")[:8]
     jobs = [(t, i) for i, t in enumerate(tasks)]
     rollouts = run_rollouts(engine, jobs, load_prompt("system", "v3"), cfg["agent"], "binary")
