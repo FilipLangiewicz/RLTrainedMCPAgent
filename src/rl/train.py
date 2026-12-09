@@ -10,6 +10,7 @@ import argparse
 import gc
 import json
 import math
+import os
 import platform
 import random
 import shutil
@@ -463,10 +464,14 @@ class Loop:
                 print("step", json.dumps({k: row.get(k) for k in ("step", "mean_reward", "mixed_share", "loss",
                                                                   "grad_norm", "samples", "update")}), flush=True)
                 self.records.set_status(status="running", step=self.step)
-                if rl["eval_every"] and self.step % rl["eval_every"] == 0:
-                    self.run_validation()
+                # The save comes before the validation, so that an error in the validation loses no update.
                 if self.step % rl["save_every"] == 0:
                     self.save_checkpoint()
+                if rl["eval_every"] and self.step % rl["eval_every"] == 0:
+                    self.run_validation()
+                    if self.saved_step == self.step:
+                        # The checkpoint gets the new best score of this validation.
+                        self.save_checkpoint()
                 if nxt is not None and self.past_deadline():
                     status = "deadline"
                     break
@@ -593,7 +598,8 @@ class ModelLoop(Loop):
     def save_checkpoint(self):
         checkpoint.save(self.records.output, self.step, self.main.save_adapter, self.optimizer, self.scheduler,
                         {**self.state(), "config": self.cfg}, self.rl["keep_checkpoints"],
-                        {"loss_scale": self.updater.loss_scale, "good_steps": self.updater.good_steps})
+                        {"loss_scale": self.updater.loss_scale, "good_steps": self.updater.good_steps},
+                        keep_adapter_every=self.rl["eval_every"])
         self.saved_step = self.step
 
     def save_final(self):
@@ -723,7 +729,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     records = Records(Path(args.output))
     records.set_status(status="running", step=0)
-    started = time.time()
+    # A job that starts the run again after an error gives its own start time, so the deadline does not move.
+    started = float(os.environ.get("RL_JOB_START") or time.time())
     engine, loop = None, None
     try:
         cfg = load(args.config)

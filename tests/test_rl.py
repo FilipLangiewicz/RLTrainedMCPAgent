@@ -93,7 +93,7 @@ def test_config_test_split():
 
 def test_config_run_length_keys():
     a = resolve({"model": MODEL})
-    b = resolve({"model": MODEL, "rl": {"steps": 5, "deadline_hours": 1}})
+    b = resolve({"model": MODEL, "rl": {"steps": 5, "deadline_hours": 1, "save_every": 1, "keep_checkpoints": 3}})
     c = resolve({"model": MODEL, "rl": {"learning_rate": 2e-5}})
     assert config_hash(a) == config_hash(b) and differences(a, b) == []
     assert differences(a, c) == ["rl.learning_rate"]
@@ -370,6 +370,18 @@ def test_context_limit_rollout_leaves_the_loss(train_tasks):
 
 
 # Checkpoints
+
+def test_checkpoint_keeps_adapters_of_validation_steps(tmp_path):
+    layer = torch.nn.Linear(3, 2)
+    opt = torch.optim.AdamW(layer.parameters(), lr=0.1)
+    for step in range(1, 8):
+        checkpoint.save(tmp_path, step, lambda f: f.mkdir(), opt, None, {"epoch": 0, "position": step}, keep=2,
+                        keep_adapter_every=3)
+    folders = sorted((tmp_path / "checkpoints").glob("step-*"), key=checkpoint.step_of)
+    assert [f.name for f in folders] == ["step-3", "step-6", "step-7"]
+    assert [(f / "optimizer.pt").exists() for f in folders] == [False, True, True]
+    assert checkpoint.find(tmp_path).name == "step-7"
+
 
 def test_checkpoint_write_and_read(tmp_path):
     torch.manual_seed(0)

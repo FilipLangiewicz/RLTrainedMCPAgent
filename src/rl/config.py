@@ -44,7 +44,9 @@ RL_DEFAULTS = {
 SECTIONS = {"model": MODEL_DEFAULTS, "agent": AGENT_DEFAULTS, "engine": ENGINE_DEFAULTS, "rl": RL_DEFAULTS}
 # These keys can change between the jobs of one run.
 # rl.skip_solved changes nothing in the first epoch, so a run can switch it on before its second epoch.
-RUN_LENGTH_KEYS = ("rl.steps", "rl.deadline_hours", "rl.epochs", "rl.skip_solved")
+# The checkpoint keys change only the saves, not the training.
+RUN_LENGTH_KEYS = ("rl.steps", "rl.deadline_hours", "rl.epochs", "rl.skip_solved", "rl.save_every",
+                   "rl.keep_checkpoints")
 ENGINES = ("vllm", "transformers")
 
 
