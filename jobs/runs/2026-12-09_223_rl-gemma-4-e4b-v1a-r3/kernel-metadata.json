@@ -1,0 +1,20 @@
+{
+  "id": "jankombajn/rltrainedmcpagent-rl-gemma-4-e4b-v1a-r3",
+  "title": "rltrainedmcpagent-rl-gemma-4-e4b-v1a-r3",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "gpla77/rltrainedmcpagent-relay-rl-gemma-4-e4b-v1a-r2"
+  ],
+  "model_sources": [
+    "combainsidm/idm-pro-gemma-4-e4b/transformers/base/1",
+    "combainsidm/idm-pro-gemma-4-e4b/transformers/sft-v1/1"
+  ]
+}
