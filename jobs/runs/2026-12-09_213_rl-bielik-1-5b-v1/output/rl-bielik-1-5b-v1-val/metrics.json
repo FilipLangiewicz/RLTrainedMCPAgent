@@ -1,0 +1,31 @@
+{
+  "score": 0.8583,
+  "tasks": 120,
+  "score_by_category": {
+    "query": 0.7778,
+    "update": 0.7222,
+    "log": 0.9333,
+    "create": 1.0,
+    "sprint": 0.9333,
+    "bulk": 0.8333,
+    "workflow": 0.75,
+    "refusal": 0.9333
+  },
+  "context_limit": 0,
+  "engine_errors": 0,
+  "stop_reasons": {
+    "answer": 112,
+    "loop_same": 8
+  },
+  "gpu0_peak_gb": 4.91,
+  "gpu1_peak_gb": 4.1,
+  "vmhwm_gb": 7.33,
+  "vmrss_gb": 4.4,
+  "kind": "eval_score",
+  "split": "validation",
+  "adapters": [
+    "/kaggle/input/models/combainsidm/idm-pro-bielik-1-5b-v3/transformers/sft-v1/1",
+    "/kaggle/input/notebooks/jankombajn/rltrainedmcpagent-rl-bielik-1-5b-v1a-r3/rl-bielik-1-5b-v1a-r3/best"
+  ],
+  "time_s": 1913.6
+}
