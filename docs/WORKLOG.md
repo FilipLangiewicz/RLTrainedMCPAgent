@@ -1041,3 +1041,18 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
   | Qwen3.5-2B | 83 | 0.917 | 0.917 (0) |
 
 - In epoch 2, `rl.skip_solved` raises the share of groups with mixed rewards of Bielik 1.5B from about 0.3 to 0.5 to 0.75.
+
+## 2026-12-09: Results of RL for Bielik 1.5B
+
+- The RL run of Bielik 1.5B is complete: 188 steps in 3 epochs (121, 39 and 28 steps), jobs 181, 195 and 211. The last validation score is 0.833. The best score is 0.850 at step 150.
+- Job 213 measured the adapter `best/` (step 150) with the same procedures as SFT:
+
+  | Measurement | SFT (`sft-v1`) | After RL | Change |
+  |---|---|---|---|
+  | Validation (120 tasks, SFT procedure) | 0.817 | 0.858 | +5 tasks |
+  | Test (200 tasks, `src.evaluate`) | 0.540 | 0.545 | +1 task |
+
+- On the test, RL gave 9 new correct tasks and lost 8 other tasks. Thus the change on the test is in the range of noise.
+- By category on the test: `update` +4, `log` +1, `bulk` +1, `sprint` -3, `workflow` -2. The share of `loop_same` stops went from 25 to 28 tasks.
+- The validation selected the step of `best/`, so the gain on the validation is partly a selection effect. The test result is the correct measure.
+- Job 207 (Bielik 4.5B, part 3) waited in the Kaggle queue for more than 2.5 h. Job 215 does the same part on `mikoajrowicki`. The config of job 207 has a new name, so job 207 stops after the setup if it starts.
