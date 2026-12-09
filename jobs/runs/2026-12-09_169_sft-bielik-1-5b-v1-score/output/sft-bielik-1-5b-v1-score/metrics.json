@@ -1,0 +1,30 @@
+{
+  "score": 0.8167,
+  "tasks": 120,
+  "score_by_category": {
+    "query": 0.7222,
+    "update": 0.7222,
+    "log": 0.8667,
+    "create": 1.0,
+    "sprint": 0.8,
+    "bulk": 0.8333,
+    "workflow": 0.75,
+    "refusal": 0.8667
+  },
+  "context_limit": 0,
+  "engine_errors": 0,
+  "stop_reasons": {
+    "answer": 110,
+    "loop_same": 10
+  },
+  "gpu0_peak_gb": 4.08,
+  "gpu1_peak_gb": 4.09,
+  "vmhwm_gb": 7.2,
+  "vmrss_gb": 3.83,
+  "kind": "eval_score",
+  "split": "validation",
+  "adapters": [
+    "/kaggle/input/models/combainsidm/idm-pro-bielik-1-5b-v3/transformers/sft-v1/1"
+  ],
+  "time_s": 1712.6
+}
