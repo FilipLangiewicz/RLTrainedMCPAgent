@@ -1018,3 +1018,26 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
   - After an error, `run.py` starts the run again from its own last checkpoint, up to 4 attempts. The deadline counts from the start of the job (`RL_JOB_START`), so a new attempt does not move it.
 - Job 189 continues Gemma 4 E4B from step 1 with these changes.
 - Weekly GPU quota at 09:15 UTC: `combainsidm` 23.8 h, `gpla77` 19.2 h, `jankombajn` 20.5 h, `pandrzej` 20.3 h of 30 h. The refresh is on 2026-12-12 at 00:00 UTC. The deadline of each new job must end before the quota, because a stop by the quota can lose the output.
+
+## 2026-12-09: Selection of `learning_rate` and the results of part 2
+
+- Two variants with `learning_rate` 3e-5 (all other settings the same) ran next to the main runs with 1e-5:
+
+  | Model | Variant | Step 25 | Step 50 | Step 75 | Step 100 | Step 125 | Step 150 |
+  |---|---|---|---|---|---|---|---|
+  | Qwen3.5-2B | 1e-5 (job 175) | 0.900 | 0.900 | 0.892 | | | |
+  | Qwen3.5-2B | 3e-5 (job 185) | 0.850 | 0.850 | 0.867 | | | |
+  | Bielik 1.5B | 1e-5 (job 181) | 0.825 | 0.825 | 0.842 | 0.842 | 0.833 | 0.850 |
+  | Bielik 1.5B | 3e-5 (job 183) | 0.825 | 0.825 | 0.850 | 0.842 | 0.817 | 0.833 |
+
+- Decision: all runs keep `learning_rate` 1e-5. The higher value makes Qwen3.5-2B worse by 3 to 8 tasks of 120. For Bielik 1.5B it gives the same best score with more change.
+- Results of part 2 (validation, 120 tasks; step 0 is the start model):
+
+  | Model | Last step | Step 0 | Best (step) |
+  |---|---|---|---|
+  | Bielik 1.5B | 161 | 0.808 | 0.850 (150) |
+  | Bielik 4.5B | 100 | 0.858 | 0.858 (0) |
+  | Gemma 4 E2B (vLLM) | 100 | 0.833 | 0.867 (100) |
+  | Qwen3.5-2B | 83 | 0.917 | 0.917 (0) |
+
+- In epoch 2, `rl.skip_solved` raises the share of groups with mixed rewards of Bielik 1.5B from about 0.3 to 0.5 to 0.75.
