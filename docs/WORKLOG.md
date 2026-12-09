@@ -984,3 +984,25 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - The RL deadline counts from the start of the process, as in SFT. A resumed run copies `best/` of the earlier job.
 - Jobs 155 to 165: one job for each model, two models on each account (`combainsidm`: Qwen3.5, `gpla77`: Gemma 4, `jankombajn`: Bielik). Each job runs a smoke test of 2 steps first, then one hour of RL (Qwen3.5-4B: 1.5 hours).
 - Job 167 (`pandrzej`): Gemma 4 E2B with the engine vLLM. The transformers engine samples one rollout at a time in each copy, so a step of Gemma 4 takes a long time.
+
+## 2026-12-09: First RL jobs, fixes and the Gemma 4 E2B engine
+
+- Fix: the merged weights for vLLM got the weight index of the base folder. The index names files that the folder does not have, so vLLM stopped (Qwen3.5, Bielik 4.5B). Commit `6008dab`.
+- Fix: a group without a reward (a failure of the engine) stopped the run with a TypeError in the group statistics (job 165, step 3). Commit `484dee6`.
+- New: `rl.skip_solved` and the task order of the epoch in the checkpoint (commit `a6ad0de`). `rl.epochs` and `rl.skip_solved` can change between the jobs of a run. The continuations use `rl.epochs: 3` and `rl.skip_solved: true`. Epoch 1 stays the same.
+- The validation at step 0 gives the SFT validation score for all models. This shows a correct start:
+
+  | Model | Step 0 | SFT | Minutes for a step | Groups with mixed rewards |
+  |---|---|---|---|---|
+  | Bielik 1.5B | 0.808 | 0.817 | 3 to 5 | 13% (2 steps) |
+  | Bielik 4.5B | 0.858 | 0.858 | 6 to 7 | 20% |
+  | Gemma 4 E2B (transformers) | 0.783 | 0.783 | 18 | 50% |
+  | Gemma 4 E2B (vLLM) | 0.833 | 0.783 | 7 to 9 | 42% |
+  | Gemma 4 E4B | 0.900 | 0.900 | 22 | 38% (1 step) |
+  | Qwen3.5-2B | 0.917 | 0.917 | 15 | 53% |
+
+- The start check passed for all models. LoRA cover: Bielik 1.0, Gemma 4 0.978 and 0.979, Qwen3.5 0.724 (2B) and 0.717 (4B).
+- Gemma 4 E2B with the transformers engine has a problem. The log-probabilities of the sampler (`generate`) and of the trainer differ by 0.04 to 0.09 on average and by up to 22.
+- With vLLM as the sampler and the same trainer, the difference is 0.0004 to 0.0018. Thus `generate` of transformers gives wrong log-probabilities for Gemma 4 E2B, and the trainer is correct. Gemma 4 E4B gives 0.0003 with `generate`.
+- Decision: Gemma 4 E2B continues with the engine vLLM (variant `rl-gemma-4-e2b-v1b`). A step is also 2 times faster.
+- Open question: the greedy validation of Gemma 4 E2B with vLLM gives 0.833, but the SFT validation with transformers gives 0.783. The evaluation uses `generate`. Job 177 checks the cause.
