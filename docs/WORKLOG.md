@@ -1006,3 +1006,15 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - With vLLM as the sampler and the same trainer, the difference is 0.0004 to 0.0018. Thus `generate` of transformers gives wrong log-probabilities for Gemma 4 E2B, and the trainer is correct. Gemma 4 E4B gives 0.0003 with `generate`.
 - Decision: Gemma 4 E2B continues with the engine vLLM (variant `rl-gemma-4-e2b-v1b`). A step is also 2 times faster.
 - Open question: the greedy validation of Gemma 4 E2B with vLLM gives 0.833, but the SFT validation with transformers gives 0.783. The evaluation uses `generate`. Job 177 checks the cause.
+
+## 2026-12-09: Checkpoint after each step
+
+- Job 171 (Gemma 4 E4B, part 2) stopped at step 17 with a CUDA error (illegal memory access) in the backward pass. The save after the error also failed. The last checkpoint was step 1, so 15 steps (about 8 h of GPU time) were lost.
+- Fix (commit `f9875c7`):
+  - An RL job saves a checkpoint after each step (`rl.save_every: 1`). A save takes some seconds, and a step takes 3 to 25 minutes.
+  - An old checkpoint keeps its adapter only at a validation step. The other old checkpoints are removed, so the output stays small.
+  - The save comes before the validation.
+  - `rl.save_every` and `rl.keep_checkpoints` are run-length keys, so a resumed run can change them.
+  - After an error, `run.py` starts the run again from its own last checkpoint, up to 4 attempts. The deadline counts from the start of the job (`RL_JOB_START`), so a new attempt does not move it.
+- Job 189 continues Gemma 4 E4B from step 1 with these changes.
+- Weekly GPU quota at 09:15 UTC: `combainsidm` 23.8 h, `gpla77` 19.2 h, `jankombajn` 20.5 h, `pandrzej` 20.3 h of 30 h. The refresh is on 2026-12-12 at 00:00 UTC. The deadline of each new job must end before the quota, because a stop by the quota can lose the output.
