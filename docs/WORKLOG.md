@@ -1056,3 +1056,19 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - By category on the test: `update` +4, `log` +1, `bulk` +1, `sprint` -3, `workflow` -2. The share of `loop_same` stops went from 25 to 28 tasks.
 - The validation selected the step of `best/`, so the gain on the validation is partly a selection effect. The test result is the correct measure.
 - Job 207 (Bielik 4.5B, part 3) waited in the Kaggle queue for more than 2.5 h. Job 215 does the same part on `mikoajrowicki`. The config of job 207 has a new name, so job 207 stops after the setup if it starts.
+
+## 2026-12-10: End of three RL runs
+
+- Three RL runs are complete after 3 epochs:
+
+  | Model | Steps | Step 0 | Best (step) | Last step | Solved tasks |
+  |---|---|---|---|---|---|
+  | Gemma 4 E2B (vLLM) | 196 | 0.833 | 0.900 (196) | 0.900 | 787 of 962 |
+  | Qwen3.5-2B | 190 | 0.917 | 0.942 (175) | 0.908 | 824 of 962 |
+  | Bielik 4.5B | 161 | 0.858 | 0.858 (0) | 0.842 | 865 of 962 |
+
+- RL did not raise the validation score of Bielik 4.5B. Its `best/` is the start model. Thus job 243 measures `final/` (step 161), and the SFT test (job 114) is the result of `best/`.
+- Jobs 241, 243 and 245 measure the three models with the procedures of SFT (validation and test).
+- Open runs: Qwen3.5-4B is at step 105 (best 0.958 at step 25), Gemma 4 E4B is at step 27 (0.908 at step 25, step 0 had 0.900).
+- The account `nataliachoszczyk` now runs RL jobs (jobs 237 and 239).
+- No job ran from 01:00 to 09:00 on 2026-12-10, because the control session stopped.
