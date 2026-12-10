@@ -1090,3 +1090,28 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - A possible cause of the loss: with `rl.skip_solved`, epochs 2 and 3 use only the tasks that the model did not solve. The model solves most refusal tasks in epoch 1, so the later epochs train almost only on tasks that need tool calls.
 - The mean number of steps went from 3.5 to 4.1. The time of the test went from 2970 s to 3701 s.
 - Job 237 (Gemma 4 E4B, part 6) stayed in the Kaggle queue of `nataliachoszczyk` for more than one hour. Job 247 runs the same part on `nchoszczyk`. The config of job 237 has a new name, so job 237 stops after the setup if it starts.
+
+## 2026-12-10: Results of RL for Qwen3.5-2B and Bielik 4.5B
+
+- Job 245 measured the adapter `best/` of Qwen3.5-2B (step 175). Job 243 measured the adapter `final/` of Bielik 4.5B (step 161), because its `best/` is the start model. Both jobs used the procedures of SFT:
+
+  | Measurement | Qwen3.5-2B SFT | Qwen3.5-2B RL | Bielik 4.5B SFT | Bielik 4.5B RL |
+  |---|---|---|---|---|
+  | Validation (120 tasks) | 0.917 | 0.933 | 0.858 | 0.842 |
+  | Test (200 tasks) | 0.580 | 0.660 | 0.670 | 0.705 |
+  | Test, `easy` (72) | 0.861 | 0.889 | 0.889 | 0.917 |
+  | Test, `multi_step` (103) | 0.330 | 0.456 | 0.476 | 0.524 |
+  | Test, `refusal` (25) | 0.800 | 0.840 | 0.840 | 0.840 |
+  | New correct tasks / lost tasks | | 18 / 2 | | 9 / 2 |
+  | Sign test | | p < 0.001 | | p = 0.065 |
+
+- Qwen3.5-2B has the largest gain of RL up to now: +16 tasks on the test. Most of the gain is in `multi_step` (+13 tasks).
+- Bielik 4.5B: the validation score went down by 2 tasks, but the test score went up by 7 tasks. Thus the validation set of 120 tasks is too small to select the step of a model with this precision.
+- RL also decreased the `loop_same` stops: Qwen3.5-2B from 29 to 21 tasks, Bielik 4.5B from 23 to 16 tasks.
+- The mean number of steps in a task went up by about 0.6 for the two models. The time of the test went up by 20% to 30%.
+- Summary of the test after RL up to now (SFT in brackets):
+  - Bielik 1.5B: 0.545 (0.540)
+  - Gemma 4 E2B: 0.605 (0.560)
+  - Qwen3.5-2B: 0.660 (0.580)
+  - Bielik 4.5B: 0.705 (0.670)
+- Job 239 (Qwen3.5-4B, part 5) stayed in the Kaggle queue of `nataliachoszczyk` for more than 3 h. Job 249 runs the same part on `nchoszczyk`.
