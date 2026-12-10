@@ -1,0 +1,20 @@
+{
+  "id": "nataliachoszczyk/rltrainedmcpagent-rl-bielik-4-5b-v1",
+  "title": "rltrainedmcpagent-rl-bielik-4-5b-v1",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "mikoajrowicki/rltrainedmcpagent-rl-bielik-4-5b-v1a-r3"
+  ],
+  "model_sources": [
+    "combainsidm/idm-pro-bielik-4-5b-v3/transformers/base/1",
+    "combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1"
+  ]
+}
