@@ -1115,3 +1115,18 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
   - Qwen3.5-2B: 0.660 (0.580)
   - Bielik 4.5B: 0.705 (0.670)
 - Job 239 (Qwen3.5-4B, part 5) stayed in the Kaggle queue of `nataliachoszczyk` for more than 3 h. Job 249 runs the same part on `nchoszczyk`.
+
+## 2026-12-10: Reports of the RL test runs
+
+- Job 251 (CPU) wrote a digest of the tool calls of the four RL test runs (jobs 213, 241, 243 and 245). `trajectories.jsonl` stayed on Kaggle.
+- Add four reports to `data/results/rl/`, with the hand-written `Why` cells and the section "What SFT and RL must teach":
+  - `report-rl-bielik-1-5b-v1-test.md` (idm-pro-053)
+  - `report-rl-gemma-4-e2b-v1b-test.md` (idm-pro-051)
+  - `report-rl-bielik-4-5b-v1-test.md` (idm-pro-054)
+  - `report-rl-qwen3-5-2b-v1a-test.md` (idm-pro-055)
+- The errors that stay after RL are similar in all four models:
+  - a JQL without the label of the request, so a list, a count or a bulk change takes wrong issues;
+  - the same empty search of an inflected Polish word until the loop rule;
+  - a label update that removes the old labels;
+  - a comment text in the worklog, or a comment with extra words.
+- Gemma 4 E2B: of the 5 incorrect refusal tasks, 2 ambiguous requests moved the first search result to Done. The other 3 tasks failed for different causes, for example a text before the word ODMOWA.
