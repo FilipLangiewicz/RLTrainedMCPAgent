@@ -5,7 +5,7 @@ model:
   thinking: false
   adapters:
   - /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1
-  - output:rl-bielik-4-5b-v1a-r3/best
+  - output:rl-bielik-4-5b-v1a-r3/final
   dtype: float16
   max_new_tokens: 1024
 agent:

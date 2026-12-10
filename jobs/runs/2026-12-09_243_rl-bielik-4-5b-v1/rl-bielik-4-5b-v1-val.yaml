@@ -3,4 +3,4 @@ model:
   path: /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/base/1
   adapters:
   - /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1
-  - output:rl-bielik-4-5b-v1a-r3/best
+  - output:rl-bielik-4-5b-v1a-r3/final

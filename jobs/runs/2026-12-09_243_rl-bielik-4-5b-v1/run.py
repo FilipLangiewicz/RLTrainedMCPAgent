@@ -1,4 +1,4 @@
-"""Reported results of the RL run rl-bielik-4-5b-v1a-r3 (idm-pro-049, point 6): the adapters sft-v1 and best/ of RL.
+"""Reported results of the RL run rl-bielik-4-5b-v1a-r3 (idm-pro-049, point 6): the adapters sft-v1 and final/ of RL (step 161). best/ is step 0, the start model, so its test result is the SFT test.
 
 1. Validation: src.rl.sft --score-only, the procedure of the SFT validation score (120 tasks, greedy).
 2. Test: src.evaluate on the 200 test tasks, as for the baseline and SFT."""
