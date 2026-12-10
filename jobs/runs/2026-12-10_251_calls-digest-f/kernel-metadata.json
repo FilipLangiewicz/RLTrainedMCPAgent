@@ -1,0 +1,19 @@
+{
+  "id": "mikoajrowicki/rltrainedmcpagent-calls-digest-f",
+  "title": "rltrainedmcpagent-calls-digest-f",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "mikoajrowicki/rltrainedmcpagent-rl-bielik-1-5b-v1",
+    "bigdatamazur/rltrainedmcpagent-rl-gemma-4-e2b-v1b",
+    "nchoszczyk/rltrainedmcpagent-rl-bielik-4-5b-v1",
+    "bigdatamazur/rltrainedmcpagent-rl-qwen3-5-2b-v1a"
+  ],
+  "model_sources": []
+}
