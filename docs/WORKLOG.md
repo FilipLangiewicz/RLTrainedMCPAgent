@@ -1072,3 +1072,21 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - Open runs: Qwen3.5-4B is at step 105 (best 0.958 at step 25), Gemma 4 E4B is at step 27 (0.908 at step 25, step 0 had 0.900).
 - The account `nataliachoszczyk` now runs RL jobs (jobs 237 and 239).
 - No job ran from 01:00 to 09:00 on 2026-12-10, because the control session stopped.
+
+## 2026-12-10: Results of RL for Gemma 4 E2B
+
+- Job 241 measured the adapter `best/` of Gemma 4 E2B (step 196) with the same procedures as SFT:
+
+  | Measurement | SFT (`sft-v1`) | After RL | Change |
+  |---|---|---|---|
+  | Validation (120 tasks, SFT procedure) | 0.783 | 0.825 | +5 tasks |
+  | Test (200 tasks, `src.evaluate`) | 0.560 | 0.605 | +9 tasks |
+  | Test, `easy` (72 tasks) | 0.819 | 0.861 | +3 tasks |
+  | Test, `multi_step` (103 tasks) | 0.282 | 0.379 | +10 tasks |
+  | Test, `refusal` (25 tasks) | 0.960 | 0.800 | -4 tasks |
+
+- On the test, RL gave 18 new correct tasks and lost 9 other tasks. The sign test gives p = 0.12. Thus the gain is probable, but not certain.
+- The gain is in `update` (+5), `query` (+4), `create` (+3) and `workflow` (+3). The loss is mostly in `refusal` (-4).
+- A possible cause of the loss: with `rl.skip_solved`, epochs 2 and 3 use only the tasks that the model did not solve. The model solves most refusal tasks in epoch 1, so the later epochs train almost only on tasks that need tool calls.
+- The mean number of steps went from 3.5 to 4.1. The time of the test went from 2970 s to 3701 s.
+- Job 237 (Gemma 4 E4B, part 6) stayed in the Kaggle queue of `nataliachoszczyk` for more than one hour. Job 247 runs the same part on `nchoszczyk`. The config of job 237 has a new name, so job 237 stops after the setup if it starts.
