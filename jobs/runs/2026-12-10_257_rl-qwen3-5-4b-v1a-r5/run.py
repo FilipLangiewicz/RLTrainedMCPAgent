@@ -1,6 +1,6 @@
 """RL run rl-qwen3-5-4b-v1a-r5: it continues rl-qwen3-5-4b-v1a-r4 (job 249) from its last checkpoint (the public output of nchoszczyk/rltrainedmcpagent-rl-qwen3-5-4b-v1a-r4).
 
-The config is the same, except the deadline of 10 h."""
+The config is the same, except the deadline of 6.8 h: the account has 7.7 h of GPU quota until the weekly reset."""
 import json
 import os
 import subprocess
