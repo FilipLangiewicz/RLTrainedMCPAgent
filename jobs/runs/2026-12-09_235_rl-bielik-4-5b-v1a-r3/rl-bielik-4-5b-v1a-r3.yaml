@@ -19,5 +19,5 @@ rl:
   eval_max_context_tokens: 32768
   save_every: 1
   keep_checkpoints: 2
-  deadline_hours: 3.0
+  deadline_hours: 3.9
   skip_solved: true

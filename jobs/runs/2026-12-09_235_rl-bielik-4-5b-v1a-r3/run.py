@@ -1,6 +1,6 @@
 """RL run rl-bielik-4-5b-v1a-r3: it continues rl-bielik-4-5b-v1a-r2c (job 215) from its last checkpoint (the public output of mikoajrowicki/rltrainedmcpagent-rl-bielik-4-5b-v1a-r2c).
 
-The config is the same, except the deadline of 3 h."""
+The config is the same, except the deadline of 3.9 h."""
 import json
 import os
 import subprocess
