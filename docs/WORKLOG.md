@@ -963,3 +963,13 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Each variation has a `manifest.json` with the source kernel, the epoch, the scores and the SHA-256 of each file. A download from another account gave the same SHA-256 for Qwen3.5-2B.
 - The three other accounts can read the new variations, because the models were already shared with them.
 - `docs/MODELS.md` has the table of the adapters and the config of a job that uses them.
+
+## 2026-12-11: Plan of the adapter to real Jira (idm-pro-058) and selection of the tasks (idm-pro-062)
+
+- Add the OpenSpec change `e3-remote-environment` on the branch `83-e3-real-jira`. The code follows after the review of the plan.
+- The old Jira site does not exist any more. The plan uses a new Jira Cloud Free site with at most 10 users.
+- Each test board has 7 or 8 persons, and no person is on two boards. Thus one site can hold only one board.
+- Selection for real Jira: all 40 test tasks of the board `test-data`. The board has 7 persons, and its tasks have the same mix of categories as the full test set.
+- On the simulator, the scores of `test-data` are nearest to the scores on all 200 tasks. The mean absolute difference over 17 reports is 0.031. The other boards have 0.036 to 0.082.
+- No task of `test-data` uses a JQL with dates, and no answer depends on the author of a worklog or a comment.
+- Task test-149 assigns the issues of the inactive person to another person. Jira cannot assign an issue to a person without access. Thus the reset adds this person to the access group for a short time.
