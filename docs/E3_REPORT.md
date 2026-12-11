@@ -2,9 +2,7 @@
 
 ## Goal
 
-After SFT, the six local models had a test score of 0.540 to 0.705. The main errors were the search for an issue without its key and the tasks with more than one operation. In E3, we train each SFT model further with RL: the model does train tasks, and a program gives a reward for a correct result. Then we measure it again on the same frozen test set of 200 tasks. The prompt, the greedy generation and the limits are the same as in E1 and E2.
-
-Gemma 4 E4B is not complete. Its rows show "in progress". The test on real Jira will have its own report.
+After SFT, the six local models had a test score of 0.540 to 0.705. The main errors were the search for an issue without its key and the tasks with more than one operation. In E3, we train each SFT model further with RL: the model does train tasks, and a program gives a reward for a correct result. Then we measure it again on the same frozen test set of 200 tasks. The prompt, the greedy generation and the limits are the same as in E1 and E2. Greedy generation always takes the token with the highest probability, so the result does not depend on random samples.
 
 ## Method
 
@@ -20,13 +18,13 @@ flowchart LR
     B --> X["Test<br/>(200 tasks)"]
 ```
 
-RL starts from the model after SFT. The weights of the SFT adapter are merged into the base weights, and RL trains a new LoRA adapter on these weights. The RL code is our own code in `src/rl/`.
+RL starts from the model after SFT. The weights of the SFT adapter are merged into the base weights, and RL trains a new LoRA adapter on these weights. At the start, the new adapter changes nothing. For the test, the evaluation merges the SFT adapter and then the RL adapter into the base weights.
 
 1. Each step takes 8 train tasks. The model does each task 8 times in the agent loop and the simulator, with temperature 1.0.
 2. The verifier compares the final board and the answer with the expected result. The reward is 1 for a correct task and 0 for an incorrect task.
 3. A write on the board in a refusal task gives -0.2. The reward checks the answers to questions strictly: a list of candidates gets 0.
 4. The advantage of a sample is its reward minus the mean reward of its group of 8 (Dr. GRPO). A group with equal rewards gives no signal, so the update skips it.
-5. The loss uses only the tokens of the model turns, not the prompt and not the tool results. It clips the ratio of the probabilities to 0.8 and 1.28 (DAPO). It has no KL term.
+5. The loss uses only the tokens of the model turns, not the prompt and not the tool results. For each token, the ratio compares its probability after the update with its probability in the sample. The loss clips this ratio to 0.8 and 1.28 (DAPO), so one update cannot change a token too much. The upper limit is higher than in PPO (1.2), so a rare token of a correct sample can grow faster. The loss has no KL term, which pulls the model back to the SFT model. Only the clip and the small `learning_rate` keep the changes small.
 6. At step 0 and every 25 steps, the run measures the score on the validation set with greedy generation. The step with the best score gives the final adapter. The test set has no part in this choice.
 
 | Setting | Value |
