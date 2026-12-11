@@ -12,7 +12,7 @@ The model gets 1 point for a task with the grade `correct` or `correct_refusal`.
 - "After RL" is the model after SFT and RL. The RL adapter is the adapter `best/`: the step with the highest validation score during RL. The test tasks have no part in this choice.
 - For Bielik 4.5B, the best validation score is the score at step 0, before RL. Thus its test uses the adapter `final/` of the last step.
 - The RL settings are the same for all models: GRPO with the DAPO loss, a group of 8 samples for each task and 3 epochs on 962 train tasks.
-- The reward is 1 for a correct task and 0 for an incorrect task. A new LoRA adapter (rank 16, `learning_rate` 1e-5) learns on the weights with the merged SFT adapter.
+- The reward is 1 for a correct task and 0 for an incorrect task. A write on the board in a refusal task gives -0.2. A new LoRA adapter (rank 16, `learning_rate` 1e-5) learns on the weights with the merged SFT adapter.
 - Gemma 4 E2B uses the variant `v1b`: the same method, with the engine vLLM for the samples. The other models use the variant `v1a`.
 
 ## Score before SFT, after SFT and after RL
