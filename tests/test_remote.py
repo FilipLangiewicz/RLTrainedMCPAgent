@@ -26,6 +26,8 @@ from src.environment import (
 from src.evaluate import run_evaluation
 from src.models import FAMILIES, ScriptedModel
 from src.remote import (
+    AGENT_ACCOUNT_ID,
+    AGENT_NAME,
     SPRINT_SCHEMA,
     Client,
     Remote,
@@ -70,10 +72,14 @@ class FakeSite:
         self.properties: dict[str, dict] = {}
         self.statuses = {name: category for name, (category, _, _) in STATUSES.items()}
         self.types = list(TYPES)
-        self.me = persons[0]
+        # The agent account is not a person of the board.
+        self.me = Person(account_id=AGENT_ACCOUNT_ID, display_name=AGENT_NAME, email="agent@example.org", active=True)
+        self.admin = False
         self.calls: list[tuple[str, str]] = []
         self.routes = [
-            ("GET", r"/rest/api/2/myself", self.myself),
+            ("GET", r"/rest/api/3/myself", self.myself),
+            ("GET", r"/rest/api/3/mypermissions", lambda q, b: (200, {"permissions": {"ADMINISTER": {
+                "havePermission": self.admin}}})),
             ("GET", r"/rest/api/2/field", lambda q, b: (200, [{"id": SPRINT_FIELD, "name": "Sprint",
                                                                 "schema": {"custom": SPRINT_SCHEMA}},
                                                                {"id": "summary", "name": "Summary", "schema": {}}])),
@@ -135,7 +141,7 @@ class FakeSite:
         return self.board.person(account_id)
 
     def user(self, account_id):
-        p = self.person(account_id)
+        p = self.me if account_id == self.me.account_id else self.person(account_id)
         return {"accountId": p.account_id, "displayName": p.display_name, "emailAddress": p.email,
                 "active": True, "accountType": "atlassian"} if p else None
 
@@ -363,7 +369,14 @@ TASKS = [t for t in load_tasks("test") if t.board == "test-data"]
 
 def make_site(**kwargs) -> tuple[FakeSite, Remote]:
     site = FakeSite(BOARD, **kwargs)
-    return site, Remote(site.client(), BOARD, access_group=GROUP)
+    return site, Remote(site.client(), BOARD)
+
+
+def remove_access(site: FakeSite) -> None:
+    """An admin removes the access of the inactive persons after the load."""
+    names = {p.display_name for p in BOARD.persons if not p.active}
+    for p in site.board.persons:
+        p.active = p.active and p.display_name not in names
 
 
 @pytest.fixture(scope="module")
@@ -371,6 +384,7 @@ def loaded():
     """A fake site after the load of test-data. Each test that changes it must reset it."""
     site, remote = make_site()
     remote.load()
+    remove_access(site)
     return site, remote
 
 
@@ -442,8 +456,8 @@ def test_fake_close_moves_open_issues_out_of_the_sprint():
 def test_fake_refuses_a_person_without_access():
     site, _ = make_site()
     client = site.client()
+    remove_access(site)
     edyta = next(p for p in site.board.persons if p.display_name == "Edyta Wilk")
-    client.request("DELETE", "/rest/api/2/group/user", params={"groupname": GROUP, "accountId": edyta.account_id})
     with pytest.raises(RemoteError, match="cannot be assigned"):
         client.request("POST", "/rest/api/2/issue", {"fields": {
             "project": {"key": "DATA"}, "summary": "a", "issuetype": {"name": "Task"},
@@ -503,6 +517,16 @@ def test_snapshot_after_the_load_is_equal_to_the_board(loaded):
     assert snap.sprint_name(snap.find_issue(cancelled.key).sprint) == BOARD.sprint_name(cancelled.sprint)
 
 
+@pytest.mark.parametrize("change", [lambda s: setattr(s, "admin", True),
+                                    lambda s: setattr(s, "me", s.board.persons[1])])
+def test_wrong_account_stops_before_a_change(change):
+    site, remote = make_site()
+    change(site)
+    with pytest.raises(RemoteError, match="admin permission|not the token"):
+        remote.load()
+    assert all(method == "GET" for method, _ in site.calls)
+
+
 def test_load_needs_an_empty_project(loaded):
     _site, remote = loaded
     with pytest.raises(RemoteError, match="empty project"):
@@ -518,11 +542,16 @@ def test_load_stops_on_a_wrong_key():
 
 # Grade from two snapshots and reset (tasks 2.3 and 3.2).
 
-@pytest.mark.parametrize("task", TASKS, ids=[t.id for t in TASKS])
+# The reset cannot give the issues of the inactive person back: only an admin can give the access (task test-149).
+RESETTABLE = [t for t in TASKS if t.id != "test-149"]
+
+
+@pytest.mark.parametrize("task", RESETTABLE, ids=[t.id for t in RESETTABLE])
 def test_reference_solution_gets_the_grade_of_the_simulator(task):
     # A new site for each task: the reference calls of a create task name the new key DATA-41.
     site, remote = make_site()
     remote.load()
+    remove_access(site)
     before = remote.snapshot()
     results = apply_calls(site.board, [c.model_dump() for c in task.calls])
     assert all(not r.is_error for r in results), [r.text for r in results if r.is_error]
@@ -539,7 +568,6 @@ def test_reset_after_a_broken_task(loaded):
     calls = [
         {"name": "jira_update_issue", "arguments": {"issue_key": "DATA-5", "fields": json.dumps(
             {"summary": "Inny tytuł", "priority": {"name": "Lowest"}, "labels": [], "assignee": "Marek Sobczak"})}},
-        {"name": "jira_update_issue", "arguments": {"issue_key": "DATA-30", "fields": '{"assignee": "Igor Kwiatkowski"}'}},
         {"name": "jira_transition_issue", "arguments": {"issue_key": "DATA-6", "transition_id": "51"}},
         {"name": "jira_move_issues_to_backlog", "arguments": {"issue_keys": "DATA-7,DATA-8"}},
         {"name": "jira_add_comment", "arguments": {"issue_key": "DATA-5", "body": "Nowy komentarz"}},
@@ -551,8 +579,16 @@ def test_reset_after_a_broken_task(loaded):
     remote.reset()
     assert compare(BOARD, remote.snapshot()) == []
     assert site.issue("DATA-41") is None
-    edyta = next(p for p in site.board.persons if p.display_name == "Edyta Wilk")
-    assert site.issue("DATA-30").assignee == edyta.account_id and not edyta.active
+
+
+def test_reset_stops_on_an_issue_of_the_inactive_person():
+    site, remote = make_site()
+    remote.load()
+    remove_access(site)
+    task = next(t for t in TASKS if t.id == "test-149")
+    assert not any(r.is_error for r in apply_calls(site.board, [c.model_dump() for c in task.calls]))
+    with pytest.raises(RemoteError, match="DATA-30: the board assigns it to Edyta Wilk, who has no access"):
+        remote.reset()
 
 
 def test_reset_fails_on_a_difference_that_stays(loaded):
@@ -583,22 +619,15 @@ def test_check_of_a_loaded_project_gives_no_difference(loaded):
                                              active=True)), "person Marek Sobczak: 2 users"),
     (lambda s: setattr(s.board.persons[-1], "active", True), "person Edyta Wilk can get issues"),
     (lambda s: setattr(s.board.persons[2], "active", False), "person Priya Raman cannot get issues"),
-    (lambda s: setattr(s, "me", s.board.persons[1]), "the account of the token is 'Igor Kwiatkowski'"),
     (lambda s: setattr(s.board.sprints[2], "goal", "Inny"), "sprints:"),
 ])
 def test_check_finds_each_difference(change, text):
     site, remote = make_site()
     remote.load()
+    remove_access(site)
     change(site)
     problems = remote.check()
     assert any(p.startswith(text) for p in problems), problems
-
-
-def test_check_stops_on_too_many_members_of_the_group():
-    site, remote = make_site()
-    remote.load()
-    site.board.persons.append(Person(account_id="extra", display_name="Gość", email="g@example.org", active=True))
-    assert any("has 7 members, more than 6" in p for p in remote.check())
 
 
 def test_second_run_stops_on_a_held_lock(loaded):
@@ -616,12 +645,13 @@ def test_second_run_stops_on_a_held_lock(loaded):
 def test_command_line_runs_each_operation(tmp_path, capsys):
     site, _ = make_site()
     client = site.client()
-    assert main(["load", "test-data", "--access-group", GROUP], client=client) == 0
-    assert main(["check", "test-data", "--access-group", GROUP, "--no-tools"], client=client) == 0
+    assert main(["load", "test-data"], client=client) == 0
+    remove_access(site)
+    assert main(["check", "test-data", "--no-tools"], client=client) == 0
     site.issue("DATA-3").labels = ["x"]
     assert main(["snapshot", "test-data", "--output", str(tmp_path / "s.json")], client=client) == 0
     assert "DATA-3 labels" in capsys.readouterr().out
-    assert main(["reset", "test-data", "--access-group", GROUP], client=client) == 0
+    assert main(["reset", "test-data"], client=client) == 0
     site.properties["run-lock"] = {"holder": "x"}
     assert main(["unlock", "test-data"], client=client) == 0
     assert site.properties == {}
@@ -672,7 +702,7 @@ def test_agent_loop_runs_over_stdio():
 
 # Evaluation on the remote environment (task 4.2).
 
-EVAL_IDS = ["test-127", "test-149", "test-157"]
+EVAL_IDS = ["test-127", "test-151", "test-157"]
 
 
 def reference_model():
@@ -690,12 +720,13 @@ def reference_model():
 def remote_config(**tasks):
     return {"codename": "remote-smoke", "model": {"backend": "scripted", "family": "qwen3.5"},
             "agent": {"prompt": "v3"}, "tasks": {"split": "test", **tasks},
-            "environment": {"kind": "remote", "board": "test-data", "access_group": GROUP}}
+            "environment": {"kind": "remote", "board": "test-data"}}
 
 
 def loaded_remote():
     site, remote = make_site()
     remote.load()
+    remove_access(site)
     remote.server_factory = lambda: build_server(site.board)
     return site, remote
 
@@ -712,7 +743,7 @@ def test_remote_run_grades_the_tasks_of_one_board(tmp_path):
     assert [r["task_id"] for r in results] == EVAL_IDS
     assert [r["grade"] for r in results] == ["correct", "correct", "correct_refusal"]
     assert all(r["environment"] == "remote" for r in results)
-    assert metrics["run"]["site"] == SITE and "secret-token" not in json.dumps(metrics)
+    assert SITE not in json.dumps(metrics) and "secret-token" not in json.dumps(metrics)
     assert site.properties == {} and compare(BOARD, remote.snapshot()) == []
 
 

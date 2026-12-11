@@ -15,7 +15,8 @@ Milestone E3 needs a test of the trained models on real Jira (issues idm-pro-058
   - `snapshot`: read the project into a `Board` object, so that the verifier can grade a task without a change.
 - The evaluation gets the config section `environment`. With `kind: remote`, each task does these steps: reset, snapshot, agent run with the real server, snapshot, grade. The evaluation uses only the tasks of the board of the environment.
 - A lock in a project property stops a second run on the same project.
-- The selection of the tasks for real Jira (idm-pro-062): all 40 test tasks of the board `test-data`. `docs/JIRA_MCP.md` gets the reasons, the setup of the site and the costs and risks.
+- Each operation first checks that the token is the token of the agent account, a normal user without the admin permission. Otherwise it stops before a change.
+- The selection of the tasks for real Jira (idm-pro-062): 20 of the 40 test tasks of the board `test-data`, with the mix of categories of the full test set. `docs/JIRA_MCP.md` gets the reasons, the setup of the site and the costs and risks.
 
 Out of scope:
 
@@ -41,5 +42,5 @@ Out of scope:
 - New code: `src/remote.py`. New tests: `tests/test_remote.py` with a fake of the REST API.
 - Changed code: `src/evaluate.py` (the section `environment`, the reset and the snapshots for each task).
 - No new package. The client uses `urllib` of the standard library. The real server runs in a separate environment (`uvx` or a separate venv), as `docs/JIRA_MCP.md` tells.
-- Secrets: the URL, the e-mail and the API token of the Jira account come only from environment variables (`.env` locally, Kaggle Secrets on Kaggle). No file of the repository has them.
+- Secrets: the URL, the user name and the API token of the agent account come only from environment variables. Locally, the code reads only these three keys from `.env`. On Kaggle, a private kernel gets them. No file of the repository has them.
 - Documentation: `docs/JIRA_MCP.md` (setup, selection of tasks, costs and risks), `docs/WORKLOG.md`.

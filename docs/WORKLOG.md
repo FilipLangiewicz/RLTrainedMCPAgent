@@ -994,3 +994,13 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The subtitles tell what the agent says and does: the instruction, the text of the model, each call, each result or error, and the answer. A template gives the Polish text of a call, in italics.
 - Playwright runs in a temporary environment of `uv` (`--with playwright==1.65.3`), so the lock and `.venv` do not change.
 - Add `tests/test_demo_video.py`. The test of the video uses the simulator and a local page. Without Playwright, it is skipped.
+
+## 2026-12-11: Rules of the new Jira site
+
+- The team has a new Jira Cloud Free site. The code, the tests and the jobs use only the token of the agent account, a normal user without the global admin permission.
+- Each operation of `src/remote.py` checks the account of the token before its first change. A wrong account or the admin permission stops the operation.
+- The code reads only the three variables of the agent account from `.env`. The other secrets of the file never enter the process.
+- The reset does not change the access of users any more. The agent cannot do it. A task that moves the issues of the inactive person makes the reset fail with a clear message.
+- `metrics.json` does not record the site address, because the repository is public.
+- Selection for real Jira: 20 of the 40 tasks of `test-data`, every second task of each category, without test-149. The mix of the categories and the difficulties is the same as in the full test set.
+- Setup of the site with the admin API from a local machine: the project `DATA` (team-managed Scrum), the statuses and the transition ids 11 to 51 of the simulator, and the agent in the role `Administrator` of the project. One old account was removed. The site has 9 accounts.

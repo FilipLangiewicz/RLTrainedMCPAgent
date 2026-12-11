@@ -12,7 +12,6 @@ The title card tells this. Playwright is not in the lock of the repository. Run 
 import argparse
 import asyncio
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -281,9 +280,7 @@ async def login(state_file: Path, site: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    from dotenv import load_dotenv
-
-    from src.remote import make_remote
+    from src.remote import agent_env, make_remote
 
     parser = argparse.ArgumentParser(description="Record a video of a recorded task on the real project.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -292,7 +289,6 @@ def main(argv: list[str] | None = None) -> None:
     rec = sub.add_parser("record", help="replay a trajectory and record the video")
     rec.add_argument("trajectory", type=Path, help="a JSON file with one trajectory of the evaluation")
     rec.add_argument("--board", default="test-data")
-    rec.add_argument("--access-group")
     rec.add_argument("--server", nargs="+", default=None)
     rec.add_argument("--title", required=True, help="for example: 'Qwen3.5-4B po RL, zadanie test-149, job 301'")
     rec.add_argument("--state", type=Path, default=STATE_FILE)
@@ -300,12 +296,11 @@ def main(argv: list[str] | None = None) -> None:
     rec.add_argument("--speed", type=float, default=1.0, help="factor of the time of each subtitle")
     rec.add_argument("--show-browser", action="store_true")
     args = parser.parse_args(argv)
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    site = os.environ.get("JIRA_URL", "").rstrip("/")
+    site = agent_env().get("JIRA_URL", "").rstrip("/")
     if args.command == "login":
         asyncio.run(login(args.state, site))
         return
-    remote = make_remote(args.board, args.access_group, args.server)
+    remote = make_remote(args.board, args.server)
     trajectory = json.loads(args.trajectory.read_text(encoding="utf-8"))
     remote.reset()
     agile = remote.agile_board()

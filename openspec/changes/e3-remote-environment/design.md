@@ -1,5 +1,18 @@
 # Design
 
+## Update of 2026-12-11: the new site
+
+The team got a Jira Cloud Free site with these rules. They replace the parts of the decisions below that do not agree.
+
+- The code, the tests and the Kaggle jobs use only the token of the agent account `CombAIns Assistant`. This account is a normal user without the global admin permission. Each operation checks this before its first change (spec "Only the agent account").
+- The agent account is not a person of the board. Thus the comments, worklogs and new issues of a task have the agent as the author. The verifier does not use the author.
+- Accounts (9 of 10): the admin, the agent, and 7 accounts of the project mailbox with the names of the 7 persons of `test-data`. The admin of the site renames or invites the persona accounts by hand.
+- The admin of the site makes the project, the workflow and the role of the agent one time, by hand or with the admin API from a local machine. The code never uses the admin token.
+- The agent cannot change the access of a user. Thus the reset cannot give back an issue of the inactive person (Decision 7), and the test set for real Jira does not have test-149.
+- Selection: 20 of the 40 tasks, not 40. A run on real Jira is sequential, and 20 tasks halve its time. The rule: every second task of each category, in the order of the ids, without test-149. For the categories with 5 tasks, the selection takes 2 or 3 tasks, so that the total is 20: query 121, 123, 125; update 127, 129, 131; log 133, 137; create 138, 142; sprint 143, 145, 147; bulk 148, 151; workflow 152, 154; refusal 156, 158, 160. This gives 7 `easy`, 10 `multi_step` and 3 `refusal` tasks, the same mix as the full test set.
+- On Kaggle, a private kernel gets the three variables of the agent account. A script outside the repository makes the kernel code with the token at the push and deletes it after the push.
+- `metrics.json` does not record the site address, because the repository is public.
+
 ## Context
 
 See `proposal.md` for the reasons. The parts that the change can use:
@@ -142,15 +155,13 @@ Limits that the 14 tools give: the model cannot delete an issue, a comment or a 
 
 Alternative: delete the project and load it again before each task. Rejected: a deleted project stays in the trash of the site for 60 days and keeps its key. Also, a load needs about 300 requests.
 
-### Decision 7: The inactive person through the access group
+### Decision 7: The inactive person without access
 
 The board has a former employee: Edyta Wilk. On the simulator, this person is the assignee of DATA-30 and DATA-40, but the search for assignable persons does not find this person. On Jira, a person without access to Jira has the same behavior (calls recorded on 2026-11-03).
 
-Problem: task test-149 moves the issues of Edyta Wilk to Igor Kwiatkowski. Jira assigns an issue only to a person with access. Thus the reset cannot give the issues back.
-
-Solution: the reset adds the person to the access group (`POST /rest/api/2/group/user`), assigns the issues and removes the person from the group (`DELETE /rest/api/2/group/user`). The config names the group, for example `jira-software-users-<site>`. With the person in the group, the site has 7 users with access, which is below the limit. The code changes only the group membership of the inactive person of the board.
-
-Fallback: if the site does not permit this change of a group, the person removes the access by hand after the load. Then the run skips test-149. The results record the reason.
+- The load assigns the issues while the person still has the access. Then an admin removes the access by hand.
+- Task test-149 moves the issues of Edyta Wilk to another person. Jira assigns an issue only to a person with access, and the agent cannot give the access. Thus the reset fails after this task, and the selection does not have test-149.
+- If a model moves DATA-30 or DATA-40 to another person in another task, the reset fails and the run stops. An admin then gives the access for one reset. No selected task expects a change of these two issues: DATA-30 is a task in the backlog, and DATA-40 is a story in a future sprint.
 
 ### Decision 8: The real tool server through stdio
 
@@ -169,7 +180,6 @@ The check starts the server one time, calls `list_tools` and compares the result
 environment:
   kind: remote
   board: test-data
-  access_group: jira-software-users-<site>
   server: [uvx, mcp-atlassian==0.23.1]
 tasks:
   split: test
@@ -185,7 +195,7 @@ check -> lock -> for each task: reset -> snapshot A -> agent run -> snapshot B -
 - The check before the first task compares the setup and the tools, not the content. The reset before each task compares the content. Thus a run with `--resume` can start after a stopped run that changed the project.
 - `evaluate_task` gets the environment as a parameter. For the simulator, nothing changes.
 - A failed check, lock or reset raises an exception that stops the run (spec "Stop on a broken environment"). `--resume` continues.
-- `metrics.json` records the section `environment` and the value of `JIRA_URL`. It never records the user name or the token.
+- `metrics.json` records the section `environment`. It never records the site address, the user name or the token.
 - The result line gets `"environment": "remote"`. The other fields do not change, so `write_report` works without a change.
 
 ### Decision 10: The lock in a project property

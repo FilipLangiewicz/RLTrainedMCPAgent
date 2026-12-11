@@ -15,7 +15,6 @@ import urllib.parse
 import urllib.request
 from base64 import b64encode
 from collections import Counter
-from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -37,6 +36,11 @@ from src.environment import (
 )
 
 ENV_URL, ENV_USER, ENV_TOKEN = "JIRA_URL", "JIRA_USERNAME", "JIRA_API_TOKEN"
+AGENT_KEYS = (ENV_URL, ENV_USER, ENV_TOKEN)
+# The only account that the code may use: a normal user without the admin permission.
+AGENT_ACCOUNT_ID = "712020:91a8e307-53f4-4856-88f5-7523318d0912"
+AGENT_NAME = "CombAIns Assistant"
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SERVER = ["uvx", "mcp-atlassian==0.23.1"]
 SPRINT_SCHEMA = "com.pyxis.greenhopper.jira:gh-sprint"
 LOCK_PROPERTY = "run-lock"
@@ -55,6 +59,30 @@ class RemoteError(RuntimeError):
 
 
 # Client (design Decision 3).
+
+def agent_env(env_file: Path = ROOT / ".env") -> dict[str, str]:
+    """The three variables of the agent account. The process environment wins over `.env`.
+
+    Only these three keys come from `.env`. The file can have other secrets, and they never enter the process.
+    """
+    values = {}
+    if env_file.exists():
+        from dotenv import dotenv_values
+
+        values = {k: v for k, v in dotenv_values(env_file).items() if k in AGENT_KEYS and v}
+    values.update({k: os.environ[k] for k in AGENT_KEYS if os.environ.get(k)})
+    return values
+
+
+def check_identity(client: "Client") -> None:
+    """Stop before any change if the token is not the token of the agent account, or if it has the admin permission."""
+    me = client.request("GET", "/rest/api/3/myself")
+    if me.get("accountId") != AGENT_ACCOUNT_ID or me.get("displayName") != AGENT_NAME:
+        raise RemoteError(f"the token is not the token of {AGENT_NAME}: the account is {me.get('displayName')!r}")
+    perms = client.request("GET", "/rest/api/3/mypermissions", params={"permissions": "ADMINISTER"})
+    if perms.get("permissions", {}).get("ADMINISTER", {}).get("havePermission") is not False:
+        raise RemoteError(f"the account {AGENT_NAME} has the admin permission; the code uses only a normal user")
+
 
 def urllib_transport(method: str, url: str, headers: dict, data: bytes | None, timeout: float):
     """Send one request. Return the status, the headers and the text of the answer."""
@@ -152,17 +180,22 @@ def _sprint_of(values: list[dict] | None) -> str | None:
 
 
 class Remote:
-    """The project of one board. `access_group` is the group that gives the access to Jira (design Decision 7)."""
+    """The project of one board. Each operation checks the identity of the token before its first request."""
 
-    def __init__(self, client: Client, board: Board, access_group: str | None = None, server_command=None,
-                 server_factory=None):
+    def __init__(self, client: Client, board: Board, server_command=None, server_factory=None, environ=None):
         self.client = client
         self.board = board
         self.key = board.project.key
-        self.access_group = access_group
         self.server_command = list(server_command or DEFAULT_SERVER)
         self.server_factory = server_factory
+        self.environ = environ
         self._cache: dict = {}
+        self._identity = False
+
+    def identity(self) -> None:
+        if not self._identity:
+            check_identity(self.client)
+            self._identity = True
 
     def get(self, path, **params):
         return self.client.request("GET", path, params=params or None)
@@ -244,6 +277,7 @@ class Remote:
 
     def snapshot(self) -> Board:
         """Read the project into a board in the format of the simulator."""
+        self.identity()
         ids = self.person_ids()
         active = self.assignable()
         persons = {ids[p.display_name]: Person(account_id=ids[p.display_name], display_name=p.display_name,
@@ -259,6 +293,10 @@ class Remote:
                                                     email=user.get("emailAddress", ""), active=user["accountId"] in active)
             return user["accountId"]
 
+        def author(item: dict) -> str:
+            # The agent account writes the comments and worklogs. It is not a person of the board.
+            return (item.get("author") or {}).get("accountId", "")
+
         issues = []
         for raw in self.search():
             f = raw["fields"]
@@ -267,9 +305,9 @@ class Remote:
                 issue_type=f["issuetype"]["name"], status=f["status"]["name"], priority=(f.get("priority") or {}).get("name"),
                 assignee=account(f.get("assignee")), reporter=account(f.get("reporter")), labels=f.get("labels") or [],
                 sprint=_sprint_of(f.get(sprint_field)), created=f.get("created") or _now(), updated=f.get("updated") or _now(),
-                comments=[Comment(id=str(c["id"]), author=account(c.get("author")) or "", body=c.get("body") or "",
+                comments=[Comment(id=str(c["id"]), author=author(c), body=c.get("body") or "",
                                   created=c.get("created") or _now()) for c in self._all(raw, "comment", "comment")],
-                worklogs=[Worklog(id=str(w["id"]), author=account(w.get("author")) or "",
+                worklogs=[Worklog(id=str(w["id"]), author=author(w),
                                   time_spent_seconds=int(w.get("timeSpentSeconds", 0)), comment=w.get("comment") or "",
                                   started=w.get("started") or _now()) for w in self._all(raw, "worklog", "worklog")],
             ))
@@ -289,10 +327,8 @@ class Remote:
 
     def check_setup(self, load: bool = False) -> list[str]:
         """With `load`, the inactive person still has the access, because the load assigns issues to this person."""
+        self.identity()
         problems = []
-        me = self.get("/rest/api/2/myself")
-        if me.get("displayName") != self.board.user.display_name:
-            problems.append(f"the account of the token is {me.get('displayName')!r}, not {self.board.user.display_name!r}")
         try:
             project = self.get(f"/rest/api/2/project/{self.key}")
         except RemoteError as e:
@@ -311,7 +347,8 @@ class Remote:
             elif categories[name] != category:
                 problems.append(f"status {name} has the category {categories[name]}, not {category}")
         board = self.agile_board()
-        if board is None or board.get("type") != "scrum":
+        # A team-managed Scrum project gives the board type "simple".
+        if board is None or board.get("type") not in ("scrum", "simple"):
             problems.append(f"the project {self.key} needs exactly one scrum board")
         users = self.users()
         problems += [f"person {name}: {len(u)} users with this name on the site" for name, u in users.items() if len(u) != 1]
@@ -320,11 +357,6 @@ class Remote:
             ids = [u["accountId"] for u in users[p.display_name]]
             if len(ids) == 1 and (p.active or not load) and (ids[0] in assignable) != p.active:
                 problems.append(f"person {p.display_name} {'cannot' if p.active else 'can'} get issues")
-        if self.access_group:
-            members = self.group_members()
-            limit = len(self.board.persons) if load else sum(p.active for p in self.board.persons)
-            if len(members) > limit:
-                problems.append(f"the group {self.access_group} has {len(members)} members, more than {limit}")
         return problems
 
     def check_transitions(self) -> list[str]:
@@ -346,30 +378,6 @@ class Remote:
             problems += asyncio.run(check_tools(self.server()))
         return problems
 
-    # Access group (design Decision 7).
-
-    def group_members(self) -> list[dict]:
-        page = self.get("/rest/api/2/group/member", groupname=self.access_group, maxResults=50)
-        return [u for u in page.get("values", []) if u.get("accountType", "atlassian") == "atlassian"]
-
-    def set_access(self, account_id: str, access: bool) -> None:
-        if not self.access_group:
-            raise RemoteError("the config has no access_group, so the access of a person cannot change")
-        if access:
-            self.client.request("POST", "/rest/api/2/group/user", {"accountId": account_id},
-                                params={"groupname": self.access_group})
-        else:
-            self.client.request("DELETE", "/rest/api/2/group/user",
-                                params={"groupname": self.access_group, "accountId": account_id})
-
-    @contextmanager
-    def access(self, account_id: str):
-        self.set_access(account_id, True)
-        try:
-            yield
-        finally:
-            self.set_access(account_id, False)
-
     # Operations on issues.
 
     def transition(self, key: str, status: str) -> None:
@@ -387,13 +395,12 @@ class Remote:
         else:
             self.client.request("POST", f"/rest/agile/1.0/sprint/{sprint_id}/issue", {"issues": keys})
 
-    def set_assignee(self, key: str, account_id: str | None, active: bool) -> None:
-        body = {"fields": {"assignee": {"accountId": account_id} if account_id else None}}
-        if account_id and not active:
-            with self.access(account_id):
-                self.client.request("PUT", f"/rest/api/2/issue/{key}", body)
-        else:
-            self.client.request("PUT", f"/rest/api/2/issue/{key}", body)
+    def set_assignee(self, key: str, person: Person | None) -> None:
+        if person is not None and not person.active:
+            raise RemoteError(f"{key}: the board assigns it to {person.display_name}, who has no access to Jira. "
+                              "Only an admin can give the access for this reset (design Decision 7)")
+        body = {"fields": {"assignee": {"accountId": person.account_id} if person else None}}
+        self.client.request("PUT", f"/rest/api/2/issue/{key}", body)
 
     def add_comment(self, key: str, body: str) -> None:
         self.client.request("POST", f"/rest/api/2/issue/{key}/comment", {"body": body})
@@ -406,6 +413,7 @@ class Remote:
     # Load (design Decision 5).
 
     def load(self) -> None:
+        self.identity()
         if self.search() or self.site_sprints():
             raise RemoteError(f"the load needs an empty project, but {self.key} has issues or sprints")
         problems = self.check_setup(load=True)
@@ -413,10 +421,6 @@ class Remote:
             raise RemoteError("the check failed: " + "; ".join(problems))
         ids = self.person_ids()
         board = self.board
-        assignable = self.assignable()
-        for p in board.persons:
-            if not p.active and ids[p.display_name] not in assignable:
-                self.set_access(ids[p.display_name], True)
         for issue in sorted(board.issues, key=lambda i: key_number(i.key)):
             fields = {"project": {"key": self.key}, "summary": issue.summary, "issuetype": {"name": issue.issue_type},
                       "priority": {"name": issue.priority}, "labels": issue.labels,
@@ -457,11 +461,9 @@ class Remote:
                 self.add_comment(issue.key, c.body)
             for w in issue.worklogs:
                 self.add_worklog(issue.key, w)
-        for p in board.persons:
-            if not p.active and self.access_group:
-                self.set_access(ids[p.display_name], False)
         self._cache.pop("agile_board", None)
-        problems = compare(board, self.snapshot())
+        # The inactive persons still have the access. An admin removes it by hand after the load.
+        problems = [p for p in compare(board, self.snapshot()) if not p.startswith("persons:")]
         if problems:
             raise RemoteError("the project differs from the board after the load: " + "; ".join(problems))
 
@@ -474,6 +476,7 @@ class Remote:
     # Reset (design Decision 6).
 
     def reset(self) -> None:
+        self.identity()
         snap = self.snapshot()
         target = self.board
         site = {i.key: i for i in snap.issues}
@@ -503,8 +506,7 @@ class Remote:
                 self.client.request("PUT", f"/rest/api/2/issue/{t.key}", {"fields": fields})
             assignee = target.display_name(t.assignee)
             if snap.display_name(s.assignee) != assignee:
-                person = names.get(assignee)
-                self.set_assignee(t.key, person.account_id if person else None, person.active if person else True)
+                self.set_assignee(t.key, names.get(assignee))
             if s.status != t.status:
                 self.transition(t.key, t.status)
             want = target.sprint_name(t.sprint)
@@ -536,6 +538,7 @@ class Remote:
     # Lock (design Decision 10).
 
     def lock(self, holder: str) -> None:
+        self.identity()
         path = f"/rest/api/2/project/{self.key}/properties/{LOCK_PROPERTY}"
         try:
             held = self.get(path)
@@ -549,6 +552,7 @@ class Remote:
         self.client.request("PUT", path, {"holder": holder, "since": _now()})
 
     def unlock(self) -> None:
+        self.identity()
         try:
             self.client.request("DELETE", f"/rest/api/2/project/{self.key}/properties/{LOCK_PROPERTY}")
         except RemoteError as e:
@@ -558,7 +562,7 @@ class Remote:
     # Tool server (design Decision 8).
 
     def server(self):
-        return self.server_factory() if self.server_factory else server_parameters(self.server_command)
+        return self.server_factory() if self.server_factory else server_parameters(self.server_command, self.environ)
 
 
 def server_parameters(command: list[str], environ=None):
@@ -567,11 +571,11 @@ def server_parameters(command: list[str], environ=None):
 
     from src.tools import TOOL_NAMES
 
-    environ = os.environ if environ is None else environ
-    missing = [k for k in (ENV_URL, ENV_USER, ENV_TOKEN) if not environ.get(k)]
+    environ = agent_env() if environ is None else environ
+    missing = [k for k in AGENT_KEYS if not environ.get(k)]
     if missing:
         raise RemoteError(f"set the environment variables {', '.join(missing)}")
-    env = {k: environ[k] for k in (ENV_URL, ENV_USER, ENV_TOKEN)}
+    env = {k: environ[k] for k in AGENT_KEYS}
     # TZ gives dates with CET, as on the simulator.
     env |= {"TOOLSETS": "all", "ENABLED_TOOLS": ",".join(TOOL_NAMES), "READ_ONLY_MODE": "false", "TZ": "Europe/Warsaw"}
     return StdioServerParameters(command=command[0], args=list(command[1:]), env=env)
@@ -608,33 +612,32 @@ async def check_tools(server, expected: list[dict] | None = None) -> list[str]:
 
 # Command line.
 
-def make_remote(board_name: str, access_group: str | None = None, server=None, data_dir=None, client=None) -> Remote:
+def make_remote(board_name: str, server=None, data_dir=None, client=None) -> Remote:
+    """The remote environment of a board. Only the three variables of the agent account come from `.env`."""
     from src.tasks import DATA_DIR, board_path
 
     board = load_board(board_path(board_name, data_dir or DATA_DIR))
-    return Remote(client or Client.from_env(), board, access_group, server)
+    environ = agent_env()
+    return Remote(client or Client.from_env(environ), board, server, environ=environ)
 
 
 def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     parser = argparse.ArgumentParser(description="Operations on the real project of a board.")
     parser.add_argument("operation", choices=("check", "load", "reset", "snapshot", "unlock"))
     parser.add_argument("board", help="name of a board file in data/environments/, for example test-data")
-    parser.add_argument("--access-group", help="the group that gives the access to Jira")
     parser.add_argument("--server", nargs="+", default=DEFAULT_SERVER, help="command of the real tool server")
     parser.add_argument("--no-tools", action="store_true", help="check: do not start the tool server")
     parser.add_argument("--output", type=Path, help="snapshot: write the board file here")
     args = parser.parse_args(argv)
-    if client is None:
-        from dotenv import load_dotenv
-
-        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    remote = make_remote(args.board, args.access_group, args.server, client=client)
+    remote = make_remote(args.board, args.server, client=client)
     if args.operation == "check":
         problems = remote.check(tools=not args.no_tools)
         print("\n".join(problems) or "no difference")
         return 1 if problems else 0
     if args.operation == "load":
         remote.load()
+        inactive = [p.display_name for p in remote.board.persons if not p.active]
+        print(f"An admin must now remove the access to Jira of: {', '.join(inactive)}")
     elif args.operation == "reset":
         remote.reset()
     elif args.operation == "unlock":

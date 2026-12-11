@@ -17,7 +17,7 @@ The evaluation SHALL load a new copy of the initial board for each task. It SHAL
 ## ADDED Requirements
 
 ### Requirement: Selection of the environment
-The config SHALL have an optional section `environment`. Without this section, the evaluation SHALL use the simulator as before. With `kind: remote`, the section SHALL name the board and the command of the real tool server. Then the evaluation SHALL run only the tasks of this board, and `metrics.json` SHALL record the section and the site address without credentials.
+The config SHALL have an optional section `environment`. Without this section, the evaluation SHALL use the simulator as before. With `kind: remote`, the section SHALL name the board and the command of the real tool server. Then the evaluation SHALL run only the tasks of this board, and `metrics.json` SHALL record the section without the site address and without credentials.
 
 #### Scenario: Old config
 - **WHEN** a config has no section `environment`
@@ -25,7 +25,7 @@ The config SHALL have an optional section `environment`. Without this section, t
 
 #### Scenario: Tasks of one board
 - **WHEN** the config has `kind: remote` with the board `test-data` and the split `test`
-- **THEN** the evaluation runs only the 40 test tasks of the board `test-data`
+- **THEN** the evaluation runs only test tasks of the board `test-data`
 
 ### Requirement: Stop on a broken environment
 With the remote environment, the evaluation SHALL do the check before the first task. If the check, the lock or a reset fails, the evaluation SHALL stop and keep the results of the complete tasks. A later run with `--resume` SHALL continue with the other tasks.

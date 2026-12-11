@@ -323,8 +323,7 @@ def run_evaluation(cfg: dict, output_dir: Path, shard: tuple[int, int] = (0, 1),
     if environment.get("kind") == "remote":
         from src.remote import RemoteError, make_remote
 
-        remote = remote or make_remote(environment["board"], environment.get("access_group"),
-                                       environment.get("server"), data_dir)
+        remote = remote or make_remote(environment["board"], environment.get("server"), data_dir)
         tasks = [t for t in tasks if t.board == environment["board"]]
         # The check and the lock come before the model loads, so a broken site costs no GPU time. The reset before
         # each task compares the content, so a project that a stopped run changed is not an error here.
@@ -357,8 +356,6 @@ def run_evaluation(cfg: dict, output_dir: Path, shard: tuple[int, int] = (0, 1),
         "wall_time_s": round((datetime.now(UTC) - started).total_seconds(), 3),
         "shards": [f"{i}/{n}"],
     }
-    if remote is not None:
-        run["site"] = remote.client.url
     return _write_metrics(output_dir, results, run)
 
 

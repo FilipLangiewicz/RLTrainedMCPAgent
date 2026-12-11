@@ -7,7 +7,7 @@ The remote environment puts one board into a real project of a project managemen
 ## ADDED Requirements
 
 ### Requirement: Credentials from the environment variables
-The remote environment SHALL read the site address, the user name and the API token only from environment variables. It SHALL never write the token into a file, a log, a result or an error message. If a variable is not set, it SHALL stop before the first request.
+The remote environment SHALL read the site address, the user name and the API token of the agent account only from environment variables. From `.env`, it SHALL read only these three keys. It SHALL never write the token into a file, a log, a result or an error message. If a variable is not set, it SHALL stop before the first request.
 
 #### Scenario: Missing token
 - **WHEN** the variable of the API token is not set
@@ -18,6 +18,18 @@ The remote environment SHALL read the site address, the user name and the API to
 - **WHEN** a request fails with an HTTP error
 - **THEN** the error message has the method, the path and the status code
 - **AND** the error message does not have the token
+
+### Requirement: Only the agent account
+Before its first change, each operation SHALL check the account of the token. The account id and the display name SHALL be the values of the agent account. The account SHALL not have the global admin permission. Otherwise the operation SHALL stop before a change.
+
+#### Scenario: Admin token
+- **WHEN** the token has the global admin permission
+- **THEN** the operation stops with an error
+- **AND** the site gets only read requests
+
+#### Scenario: Token of another account
+- **WHEN** the token belongs to another account
+- **THEN** the operation stops with an error that names the account
 
 ### Requirement: Same comparison form for the board and the project
 The remote environment SHALL compare a board and a project in one comparison form. The form SHALL not have ids, dates, e-mails or authors. It SHALL have these parts:
@@ -44,7 +56,7 @@ The check SHALL compare the project with the board and stop with a list of all d
 - the statuses with their categories, and a transition to each status;
 - the sprints.
 
-The account of the API token SHALL be the first active person of the board.
+The agent account is not a person of the board.
 
 #### Scenario: Inactive person can be assigned
 - **WHEN** the inactive person of the board is in the result of the search for assignable persons
@@ -94,12 +106,12 @@ The reset SHALL give the project the comparison form of the board again. It SHAL
 - **THEN** the reset fails and lists the difference
 
 ### Requirement: Inactive person
-The inactive person of the board SHALL have no access to the project during a task. The reset can need to assign an issue to this person again. Then it SHALL add the person to the access group, assign the issue and remove the person from the group. The remote environment SHALL never create, invite or delete a user.
+The inactive person of the board SHALL have no access to the project during a task. An admin removes this access by hand after the load. If the reset must assign an issue to this person again, it SHALL fail with a message that names the issue and the person. The remote environment SHALL never create, invite or delete a user, and never change the access of a user.
 
 #### Scenario: Issues of a former employee
-- **WHEN** a task assigned the issues of the inactive person to another person
-- **THEN** after the reset the issues have the inactive person as the assignee again
-- **AND** the inactive person is not in the access group
+- **WHEN** a task assigned an issue of the inactive person to another person
+- **THEN** the reset fails with a message that names the issue and the inactive person
+- **AND** the run stops
 
 ### Requirement: Snapshot for the verifier
 The snapshot SHALL read the project into a board in the format of the simulator. Issue keys, person names, sprint names, statuses and the other values of the comparison form SHALL be the values of the project. An issue SHALL have the active or future sprint of the project as its sprint. If it has only closed sprints, it SHALL have the last closed sprint.
