@@ -205,3 +205,104 @@ The code shows these facts:
 - `labels` in `fields` replaces the full list of labels.
 - The docstring of `utils/toolsets.py` tells "95 tools". The code has 98 tools (63 Jira and 35 Confluence).
 - The documentation tells that the default of `TOOLSETS` changes in v0.22.0. The code of 0.23.1 still enables all toolsets by default.
+
+## Test on real Jira
+
+The test on real Jira uses the remote environment of `src/remote.py` (OpenSpec change `e3-remote-environment`). The model uses the 14 tools of the real server. The code loads the board into the project, resets the project before each task, and reads the project for the verifier.
+
+### Selection of the tasks
+
+The test on real Jira uses all 40 test tasks of the board `test-data` (test-121 to test-160).
+
+- Jira Cloud Free has at most 10 users. Each test board has 7 or 8 persons, and no person is on two boards. Thus one site can hold only one board.
+- `test-data` has 7 persons. Its 40 tasks have the same mix of categories as the full test set: 6 query, 6 update, 5 log, 5 create, 5 sprint, 4 bulk, 4 workflow and 5 refusal tasks.
+- On the simulator, the scores of `test-data` are nearest to the scores on all 200 tasks. The mean absolute difference over 17 reports of the baselines, SFT and RL is 0.031. The other boards have 0.036 to 0.082.
+- No task of `test-data` uses a JQL with dates. No answer depends on the author of a worklog or a comment. The API cannot copy these values.
+- The fallback board is `test-ops`.
+
+### Accounts
+
+| Person of the board | Account | Access to Jira |
+|---|---|---|
+| Joanna Kurek | admin of the site, owner of the API token | yes |
+| Igor Kwiatkowski, Priya Raman, Marek Sobczak, Monika Grabowska, Łukasz Ostrowski | invited users | yes |
+| Edyta Wilk | invited user, the former employee of the board | no, after the load |
+
+All accounts use addresses of one mailbox of the project, with a plus part, for example `<mailbox>+priya@<domain>`. No person of the team uses a private account on the site.
+
+### Set up the site
+
+The goal is a free site with the project `DATA` and the 7 accounts. A person does these steps one time.
+
+Do not start a trial, do not select a paid plan, and do not invite more than 6 users. A site with more than 10 users gets a trial of the Standard plan automatically.
+
+1. Make a mailbox for the project.
+2. Make an Atlassian account with the address `<mailbox>+joanna@<domain>` and the display name `Joanna Kurek`.
+3. With this account, open https://www.atlassian.com/software/jira/free and make a site with the Free plan.
+4. Create a team-managed Scrum project with the key `DATA` and the name `JayWalk - dane i raporty`.
+5. Set the Jira language of the account to English: send `PUT /rest/api/3/mypreferences/locale` with `{"locale": "en_US"}`.
+6. In the project settings, add the issue types `Bug` and `Story`. The type `Task` exists.
+7. In the workflow, make these statuses. Permit a transition from each status to each other status.
+
+   | Status | Category |
+   |---|---|
+   | `Backlog` | To Do |
+   | `In Progress` | In Progress |
+   | `In review` | In Progress |
+   | `Cancelled` | In Progress |
+   | `Done` | Done |
+
+8. Invite the other 6 persons of the table "Accounts" with their mailbox addresses.
+9. For each invitation, accept it and set the display name of the board. The name must be the same, with the Polish letters.
+10. In the admin page of the site, find the group that gives the access to Jira, for example `jira-software-users-<site>`. Write it down.
+11. Make an API token for the account of Joanna Kurek with an expiry of 30 days (see "Make an API token").
+12. Put `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` into `.env`.
+
+### Load and check the project
+
+The goal is the project with the content of the board. Do these steps in the root folder of the repository.
+
+1. Check the setup without the tool server: `python -m src.remote check test-data --access-group <group> --no-tools`. Before the load, the check shows that the issues are not in the project.
+2. Load the board: `python -m src.remote load test-data --access-group <group>`. The load needs an empty project.
+3. Check the project and the tools: `python -m src.remote check test-data --access-group <group>`. The command must show `no difference`.
+
+Other commands:
+
+| Command | Use |
+|---|---|
+| `python -m src.remote reset test-data --access-group <group>` | Give the project the state of the board again. |
+| `python -m src.remote snapshot test-data --output <file>` | Write the state of the project as a board file and show the differences. |
+| `python -m src.remote unlock test-data` | Free the lock that a stopped run left. |
+
+### Run the evaluation
+
+The config of a run has the section `environment`:
+
+```yaml
+environment:
+  kind: remote
+  board: test-data
+  access_group: <group>
+  server: [uvx, mcp-atlassian==0.23.1]
+tasks:
+  split: test
+```
+
+- The evaluation runs only the tasks of the board. It checks the setup and the tools, and it takes a lock of the project.
+- Before each task, it resets the project and compares it with the board. A failed reset stops the run. `--resume` continues.
+- `metrics.json` records the site address. It never records the user name or the token.
+- On Kaggle, the job needs `enable_internet: true` and `is_private: true`. The credentials come from Kaggle Secrets. The job installs `mcp-atlassian==0.23.1` into a separate venv and gives its command in `server`.
+- Only one run at a time can use the project.
+
+### Costs and risks
+
+| Item | Cost or risk | Mitigation |
+|---|---|---|
+| Jira Cloud Free with 7 users, one mailbox | 0 USD | |
+| Setup by a person | about 1.5 h, one time | |
+| GPU on Kaggle | about 15 to 50 min for each variant of a model | One job for each model: base, SFT and RL. |
+| More than 10 users | Atlassian starts a trial of the Standard plan | 7 accounts. The code never makes, invites or deletes a user. The check stops if the access group has too many members. |
+| Task test-149 gives the issues of Edyta Wilk to another person | Jira cannot assign an issue to a person without access | The reset adds the person to the access group, assigns the issues and removes the person again. If the site does not permit it, the run skips test-149 with `tasks.ids`. |
+| The model moves DATA-1 to DATA-4 (closed sprint) to the backlog | The sprint field keeps the closed sprint, so the verifier does not see the change | No task of `test-data` expects a change of these issues. |
+| The model sees other ids, dates and e-mails than on the simulator | none for the grade | The comparison and the verifier do not use these values. |
+| The token gives full access to the account | A leak gives access to the site | A separate account, an expiry of 30 days, the token only in `.env` and Kaggle Secrets. |

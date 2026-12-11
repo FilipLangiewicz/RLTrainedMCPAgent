@@ -46,7 +46,7 @@ No task of this list needs a Jira site or a model. All tests use the fake site o
   - a remote run on the fake site with a scripted model and an in-process server grades 3 tasks correctly;
   - a failed reset stops the run and keeps the complete results;
   - `--resume` continues after the stop.
-- [ ] 4.3 Add the section "Test on real Jira" to `docs/JIRA_MCP.md`. It has these parts:
+- [x] 4.3 Add the section "Test on real Jira" to `docs/JIRA_MCP.md`. It has these parts:
   - the selection of the 40 tasks and the reasons;
   - the setup of the site and the accounts as a numbered procedure;
   - the costs and the risks;
@@ -56,5 +56,5 @@ No task of this list needs a Jira site or a model. All tests use the fake site o
 
 ## 5. Integration
 
-- [ ] 5.1 Run all tests: `uv run --no-project python -m pytest`. Verify that all tests pass and that no simulator test changed.
-- [ ] 5.2 Run `openspec validate e3-remote-environment` and verify that it gives no error.
+- [x] 5.1 Run all tests: `uv run --no-project python -m pytest`. Verify that all tests pass and that no simulator test changed.
+- [x] 5.2 Run `openspec validate e3-remote-environment` and verify that it gives no error.

@@ -973,3 +973,16 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - On the simulator, the scores of `test-data` are nearest to the scores on all 200 tasks. The mean absolute difference over 17 reports is 0.031. The other boards have 0.036 to 0.082.
 - No task of `test-data` uses a JQL with dates, and no answer depends on the author of a worklog or a comment.
 - Task test-149 assigns the issues of the inactive person to another person. Jira cannot assign an issue to a person without access. Thus the reset adds this person to the access group for a short time.
+
+## 2026-12-11: Adapter to real Jira (idm-pro-059 to idm-pro-061)
+
+- Add `src/remote.py` from the OpenSpec change `e3-remote-environment`:
+  - a REST client on `urllib`, with a retry after the status 429 and 5xx, and no token in an error message;
+  - the comparison form of a board and a project, and the snapshot of a project as a `Board`;
+  - the load of a board into an empty project, the reset to the board and the check of the setup and the tools;
+  - the lock of a project and the command line `python -m src.remote {check,load,reset,snapshot,unlock}`.
+- The evaluation gets the config section `environment` with `kind: remote`. It resets the project before each task and grades the task from two snapshots. A failed reset stops the run.
+- Add `tests/test_remote.py` with a fake of the REST API. No test needs a Jira site or a model.
+- On the fake site, the 40 reference solutions of `test-data` get the grade of the simulator from two snapshots. After each task, the reset gives the board again.
+- `docs/JIRA_MCP.md` has the selection of the tasks, the setup of the site, the commands, and the costs and risks.
+- The test on real Jira waits for a new Jira site.
