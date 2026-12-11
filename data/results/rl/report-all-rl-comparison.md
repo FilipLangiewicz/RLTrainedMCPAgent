@@ -23,17 +23,18 @@ The model gets 1 point for a task with the grade `correct` or `correct_refusal`.
 
 ![Score before SFT, after SFT and after RL](figures/1-before-after.png)
 
-| Model | Before SFT | After SFT | After RL | Change by RL | Solved only after RL | Solved only after SFT | p |
-|---|---|---|---|---|---|---|---|
-| Bielik 1.5B | 0.050 | 0.540 | 0.545 | +0.005 | 9 | 8 | 1.0e+00 |
-| Bielik 4.5B | 0.120 | 0.670 | 0.705 | +0.035 | 9 | 2 | 6.5e-02 |
-| Qwen3.5-2B | 0.135 | 0.580 | 0.660 | +0.080 | 18 | 2 | 4.0e-04 |
-| Qwen3.5-4B | 0.440 | 0.705 | 0.770 | +0.065 | 16 | 3 | 4.4e-03 |
-| Gemma 4 E2B | 0.305 | 0.560 | 0.605 | +0.045 | 18 | 9 | 1.2e-01 |
-| Gemma 4 E4B | 0.325 | 0.690 | in progress | | | | |
+| Model | Before SFT | After SFT | After RL | Change by RL | GPU hours of RL | Solved only after RL | Solved only after SFT | p |
+|---|---|---|---|---|---|---|---|---|
+| Bielik 1.5B | 0.050 | 0.540 | 0.545 | +0.005 | 14.2 | 9 | 8 | 1.0e+00 |
+| Bielik 4.5B | 0.120 | 0.670 | 0.705 | +0.035 | 22.8 | 9 | 2 | 6.5e-02 |
+| Qwen3.5-2B | 0.135 | 0.580 | 0.660 | +0.080 | 27.4 | 18 | 2 | 4.0e-04 |
+| Qwen3.5-4B | 0.440 | 0.705 | 0.770 | +0.065 | 50.8 | 16 | 3 | 4.4e-03 |
+| Gemma 4 E2B | 0.305 | 0.560 | 0.605 | +0.045 | 27.0 | 18 | 9 | 1.2e-01 |
+| Gemma 4 E4B | 0.325 | 0.690 | in progress | | 46.6 (not complete) | | | |
 
 - "Solved only after RL" counts the tasks that the model solves after RL, but not after SFT. "Solved only after SFT" counts the reverse.
 - The column `p` is the result of a paired test (McNemar, exact, two-sided) on these two counts.
+- "GPU hours of RL" is the time of all jobs of the selected RL run on 2 T4 GPUs. It does not include the evaluation and the variants that the team did not select.
 - RL improves the score of all five complete models. The change is +0.005 to +0.080, much smaller than the change by SFT (+0.255 to +0.550).
 - For Qwen3.5-2B and Qwen3.5-4B, the change is above the noise (p < 0.005). For Bielik 4.5B (p = 0.065) and Gemma 4 E2B (p = 0.12), it is near the limit. For Bielik 1.5B, it is noise.
 
