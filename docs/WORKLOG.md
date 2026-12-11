@@ -1162,3 +1162,4 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - Add `data/results/rl/report-all-rl-comparison.md` in the form of `report-all-sft-comparison.md`. The rows of Gemma 4 E4B show "in progress". When the RL run of Gemma 4 E4B is complete, add its jobs to `RL_RUNS`, run the script again and update the text.
 - The figures use the colors of the SFT figures for "Before SFT" and "After SFT", and a third color for "After RL".
 - A check against `results_sft.csv`, the `metrics.json` files and the tables of the RL reports found no difference.
+- The RL comparison now has the same sections as the SFT comparison, with the section "Errors after RL". The script counts these errors for the SFT runs and the RL runs with one rule. Four of five columns give the same SFT values as `report-all-sft-comparison.md`. The column "Issue found, wrong change" differs by 1 to 3 tasks, because the SFT report used another rule.

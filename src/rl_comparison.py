@@ -10,6 +10,7 @@ Usage: python -m src.rl_comparison
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -87,6 +88,43 @@ RL_RUNS = {
                                           ("2026-12-11_261_rl-gemma-4-e4b-v1a-r7", "rl-gemma-4-e4b-v1a-r7")]),
 }
 STAGES = [("before", "Before SFT", BEFORE), ("sft", "After SFT", AFTER), ("rl", "After RL", RL_COLOR)]
+# The digests of the tool calls of the SFT test run and of the RL test run (jobs 112, 140, 142, 144, 152, 251, 269).
+DIGESTS = {
+    "Bielik 1.5B": ("2026-12-03_112_calls-digest-sft/output/calls-digest/calls-sft-bielik-1-5b-v1-test.jsonl",
+                    "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-bielik-1-5b-v1-test.jsonl"),
+    "Bielik 4.5B": ("2026-12-05_140_calls-digest-a/output/calls-digest/calls-sft-bielik-4-5b-v1-test.jsonl",
+                    "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-bielik-4-5b-v1-test.jsonl"),
+    "Qwen3.5-2B": ("2026-12-05_144_calls-digest-c/output/calls-digest/calls-sft-qwen3-5-2b-v1-fix-test.jsonl",
+                   "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-qwen3-5-2b-v1a-test.jsonl"),
+    "Qwen3.5-4B": ("2026-12-05_152_calls-digest-d/output/calls-digest/calls-sft-qwen3-5-4b-v1-e1-test.jsonl",
+                   "2026-12-11_269_calls-digest-g/output/calls-digest/calls-rl-qwen3-5-4b-v1a-test.jsonl"),
+    "Gemma 4 E2B": ("2026-12-05_140_calls-digest-a/output/calls-digest/calls-sft-gemma-4-e2b-v1-test.jsonl",
+                    "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-gemma-4-e2b-v1b-test.jsonl"),
+    "Gemma 4 E4B": ("2026-12-05_142_calls-digest-b/output/calls-digest/calls-sft-gemma-4-e4b-v1-test.jsonl", None),
+}
+TASKS = Path("data/tasks/test/queries.json")
+ISSUE_KEY = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
+
+
+def error_counts(results: dict[str, dict], digest: str) -> dict:
+    """The counts of the table "Errors" of the SFT comparison, with one rule for all runs.
+
+    A digest cuts each tool result after 1500 characters, so the rule looks for text, not for valid JSON.
+    """
+    keys = {t["id"]: bool(ISSUE_KEY.search(t["instruction"])) for t in json.loads(TASKS.read_text(encoding="utf-8"))}
+    calls = {}
+    for line in (RUNS / digest).read_text(encoding="utf-8").splitlines():
+        t = json.loads(line)
+        calls[t["task_id"]] = [c for c in t["calls"] if c["name"].endswith("search")]
+    if set(calls) != set(results) or len(keys) != len(results):
+        raise ValueError(f"{digest}: the digest does not have the tasks of the run")
+    failed = [i for i, r in results.items() if not keys[i] and r["grade"] not in PASS]
+    empty = [i for i in failed if calls[i] and all('"issues": []' in c["result"] for c in calls[i])]
+    found = [i for i in failed if i not in empty and any('"key"' in c["result"] for c in calls[i])]
+    return {"key_correct": sum(keys[i] and r["grade"] in PASS for i, r in results.items()),
+            "no_key_correct": sum(not keys[i] and r["grade"] in PASS for i, r in results.items()),
+            "all_searches_empty": len(empty), "issue_found_wrong": len(found),
+            "loop_stops": sum(r["stop_reason"] in ("loop_same", "loop_errors") for r in results.values())}
 
 
 def read_training(jobs: list[tuple[str, str]]) -> dict:
@@ -130,6 +168,7 @@ def build_row(name, baseline, sft, epoch, sft_val) -> dict:
            "rl_validation": ""}
     add_scores(row, "before", before)
     add_scores(row, "sft", after_sft)
+    row.update({f"sft_{k}": v for k, v in error_counts(after_sft, DIGESTS[name][0]).items()})
     if evaluation is None:
         return row
     after_rl = read_results(evaluation[0], evaluation[1])
@@ -147,6 +186,12 @@ def build_row(name, baseline, sft, epoch, sft_val) -> dict:
     gain = sum(after_rl[i]["grade"] in PASS and after_sft[i]["grade"] not in PASS for i in after_rl)
     loss = sum(after_sft[i]["grade"] in PASS and after_rl[i]["grade"] not in PASS for i in after_rl)
     row.update(solved_only_rl=gain, solved_only_sft=loss, mcnemar_p=f"{mcnemar(gain, loss):.1e}")
+    for t in TYPES:
+        row[f"solved_only_rl_{t}"] = sum(after_rl[i]["grade"] in PASS and after_sft[i]["grade"] not in PASS
+                                         for i in after_rl if after_rl[i]["difficulty"] == t)
+        row[f"solved_only_sft_{t}"] = sum(after_sft[i]["grade"] in PASS and after_rl[i]["grade"] not in PASS
+                                          for i in after_rl if after_rl[i]["difficulty"] == t)
+    row.update({f"rl_{k}": v for k, v in error_counts(after_rl, DIGESTS[name][1]).items()})
     return row
 
 
