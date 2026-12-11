@@ -1163,3 +1163,11 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - The figures use the colors of the SFT figures for "Before SFT" and "After SFT", and a third color for "After RL".
 - A check against `results_sft.csv`, the `metrics.json` files and the tables of the RL reports found no difference.
 - The RL comparison now has the same sections as the SFT comparison, with the section "Errors after RL". The script counts these errors for the SFT runs and the RL runs with one rule. Four of five columns give the same SFT values as `report-all-sft-comparison.md`. The column "Issue found, wrong change" differs by 1 to 3 tasks, because the SFT report used another rule.
+
+## 2026-12-11: Frozen RL adapters
+
+- The five LoRA adapters of RL v1 are now in the private Kaggle Models of `combainsidm`, variation `transformers/rl-v1`, version 1. Before, they were only in the outputs of the RL jobs on five accounts.
+- The sources are the adapters of the test runs: `best/` for Bielik 1.5B, Gemma 4 E2B, Qwen3.5-2B and Qwen3.5-4B, `final/` for Bielik 4.5B.
+- Each variation has a `manifest.json` with the source kernel, the step, the scores and the SHA-256 of each file. Job 273 on `jeronimoo` read all five variations and found the same SHA-256 for all 15 files.
+- The upload went one adapter at a time. The local copy of each adapter was deleted after its upload.
+- `docs/MODELS.md` has the table of the RL adapters and the config of a job that uses them.
