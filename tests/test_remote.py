@@ -745,7 +745,8 @@ def test_remote_run_grades_the_tasks_of_one_board(tmp_path):
     results = read_lines(tmp_path / "results.jsonl")
     assert [r["task_id"] for r in results] == EVAL_IDS
     assert [r["grade"] for r in results] == ["correct", "correct", "correct_refusal"]
-    assert all(r["environment"] == "remote" for r in results)
+    assert all(r["environment"] == "remote" and r["env_time_s"] > 0 for r in results)
+    assert metrics["total_env_time_s"] > 0
     assert SITE not in json.dumps(metrics) and "secret-token" not in json.dumps(metrics)
     assert site.properties == {} and compare(BOARD, remote.snapshot()) == []
 

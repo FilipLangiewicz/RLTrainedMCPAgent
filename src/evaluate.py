@@ -6,6 +6,7 @@ import platform
 import re
 import subprocess
 import sys
+import time
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -104,9 +105,11 @@ def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int |
         board = initial.copy_board()
         server = build_server(board)
     else:
+        start = time.perf_counter()
         remote.reset()
         initial = remote.snapshot()
         server = remote.server()
+        env_time = time.perf_counter() - start
     try:
         traj = run_task(model, server, task.instruction, prompt, max_steps, task.id, loop_limit, error_limit)
     except ModelStopped:
@@ -117,7 +120,12 @@ def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int |
         model.free_memory()
         result_grade, reason = "incorrect", f"error: {traj.error}"
     else:
-        final = board if remote is None else remote.snapshot()
+        if remote is None:
+            final = board
+        else:
+            start = time.perf_counter()
+            final = remote.snapshot()
+            env_time += time.perf_counter() - start
         g = grade(task, initial, final, traj.final_answer)
         result_grade, reason = g.grade, g.reason
     outputs = [m["content"] for m in traj.messages if m["role"] == "assistant" and isinstance(m.get("content"), str)]
@@ -134,7 +142,8 @@ def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int |
         "error": traj.error,
     }
     if remote is not None:
-        result["environment"] = "remote"
+        # The time of the reset and of the snapshots. time_s is the time of the agent run only.
+        result["environment"], result["env_time_s"] = "remote", round(env_time, 3)
     return result, traj.model_dump()
 
 
@@ -166,6 +175,7 @@ def compute_metrics(results: list[dict]) -> dict:
         "mean_output_tokens": mean("output_tokens"),
         "mean_time_s": mean("time_s"),
         "total_time_s": round(sum(r["time_s"] for r in results), 3),
+        "total_env_time_s": round(sum(r.get("env_time_s", 0.0) for r in results), 3),
         "total_input_tokens": sum(r["input_tokens"] for r in results),
         "total_cached_input_tokens": sum(r.get("cached_input_tokens", 0) for r in results),
         "total_output_tokens": sum(r["output_tokens"] for r in results),
