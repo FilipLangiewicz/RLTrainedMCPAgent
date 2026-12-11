@@ -778,3 +778,32 @@ def test_remote_run_stops_before_the_first_task_on_a_difference(tmp_path):
     with pytest.raises(RemoteError, match="In review"):
         run_evaluation(remote_config(ids=EVAL_IDS), tmp_path, model=reference_model(), remote=remote)
     assert not (tmp_path / "results.jsonl").exists() and site.properties == {}
+
+
+# Comparison of the simulator and real Jira.
+
+def test_comparison_row_uses_only_the_tasks_of_real_jira(tmp_path, monkeypatch):
+    import src.jira_comparison as jc
+
+    monkeypatch.setattr(jc, "RUNS", tmp_path)
+
+    def write(folder, codename, grades, env=None):
+        out = tmp_path / folder / "output" / codename
+        out.mkdir(parents=True)
+        lines = []
+        for task_id, result in grades.items():
+            line = {"task_id": task_id, "grade": result, "difficulty": "easy", "category": "update",
+                    "time_s": 2.0, "stop_reason": "answer"}
+            if env is not None:
+                line["env_time_s"] = env
+            lines.append(json.dumps(line))
+        (out / "results.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    sim = (("sim-base", "b"), ("sim-sft", "s"), ("sim-rl", "r"))
+    write("sim-rl", "r", {"test-1": "correct", "test-2": "incorrect", "test-3": "correct"})
+    write("jira", "jira-x-rl", {"test-1": "correct", "test-2": "correct"}, env=5.0)
+    row = jc.build_row("X", "jira", "x", sim, None)
+    assert row["rl_tasks"] == 2 and row["rl_sim_all"] == 0.5 and row["rl_jira_all"] == 1.0
+    assert row["rl_solved_only_jira"] == 1 and row["rl_solved_only_sim"] == 0
+    assert row["rl_jira_env_time_s"] == 5.0 and "base_tasks" not in row
+    assert jc.build_row("Y", "none", "y", sim, None) is None
