@@ -92,12 +92,23 @@ def _versions() -> dict:
 
 
 def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int | None = DEFAULT_LOOP_LIMIT,
-                  error_limit: int | None = DEFAULT_ERROR_LIMIT, data_dir: Path = DATA_DIR) -> tuple[dict, dict]:
-    """Do one task on a new copy of its board. Return the result line and the trajectory."""
-    initial = load_board(board_path(task.board, data_dir))
-    board = initial.copy_board()
+                  error_limit: int | None = DEFAULT_ERROR_LIMIT, data_dir: Path = DATA_DIR,
+                  remote=None) -> tuple[dict, dict]:
+    """Do one task on a new copy of its board. Return the result line and the trajectory.
+
+    With `remote`, the task runs on the real project. A failed reset or snapshot stops the run, because the next
+    tasks would not start from the board.
+    """
+    if remote is None:
+        initial = load_board(board_path(task.board, data_dir))
+        board = initial.copy_board()
+        server = build_server(board)
+    else:
+        remote.reset()
+        initial = remote.snapshot()
+        server = remote.server()
     try:
-        traj = run_task(model, build_server(board), task.instruction, prompt, max_steps, task.id, loop_limit, error_limit)
+        traj = run_task(model, server, task.instruction, prompt, max_steps, task.id, loop_limit, error_limit)
     except ModelStopped:
         raise
     except Exception as e:  # noqa: BLE001  A failure of one task must not stop the run.
@@ -106,7 +117,8 @@ def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int |
         model.free_memory()
         result_grade, reason = "incorrect", f"error: {traj.error}"
     else:
-        g = grade(task, initial, board, traj.final_answer)
+        final = board if remote is None else remote.snapshot()
+        g = grade(task, initial, final, traj.final_answer)
         result_grade, reason = g.grade, g.reason
     outputs = [m["content"] for m in traj.messages if m["role"] == "assistant" and isinstance(m.get("content"), str)]
     result = {
@@ -121,6 +133,8 @@ def evaluate_task(task, model, prompt: Prompt, max_steps: int, loop_limit: int |
         "cached_input_tokens": traj.cached_input_tokens, "cost_usd": round(traj.cost_usd, 6),
         "error": traj.error,
     }
+    if remote is not None:
+        result["environment"] = "remote"
     return result, traj.model_dump()
 
 
@@ -280,11 +294,13 @@ def _write_metrics(output_dir: Path, results: list[dict], run: dict) -> dict:
 
 
 def run_evaluation(cfg: dict, output_dir: Path, shard: tuple[int, int] = (0, 1), model=None,
-                   data_dir: Path = DATA_DIR, resume: bool = False) -> dict:
+                   data_dir: Path = DATA_DIR, resume: bool = False, remote=None) -> dict:
     """Run the agent on the tasks of shard `i` of `n`. Write results.jsonl, trajectories.jsonl and metrics.json.
 
     The checks of the model config and of the prompt file stop the run before the first task.
     With `resume`, the run keeps the results in the folder and does only the other tasks.
+    The section `environment` with `kind: remote` runs the tasks of one board on its real project. `remote` replaces
+    the real project in the tests.
     """
     i, n = shard
     agent_cfg = cfg.get("agent") or {}
@@ -301,23 +317,33 @@ def run_evaluation(cfg: dict, output_dir: Path, shard: tuple[int, int] = (0, 1),
     if cfg["tasks"].get("ids"):
         tasks = [t for t in tasks if t.id in cfg["tasks"]["ids"]]
     tasks = [t for pos, t in enumerate(tasks) if pos % n == i]
-    model = model or make_model(cfg["model"])
+    environment = cfg.get("environment") or {}
+    if environment.get("kind", "simulator") not in ("simulator", "remote"):
+        raise ValueError(f"unknown environment kind '{environment.get('kind')}'")
+    if environment.get("kind") == "remote":
+        from src.remote import RemoteError, make_remote
 
-    started = datetime.now(UTC)
-    results = _read_jsonl(output_dir / "results.jsonl") if resume and (output_dir / "results.jsonl").exists() else []
-    complete = {r["task_id"] for r in results}
-    mode = "a" if resume else "w"
-    with open(output_dir / "results.jsonl", mode, encoding="utf-8", newline="\n") as fr, \
-            open(output_dir / "trajectories.jsonl", mode, encoding="utf-8", newline="\n") as ft:
-        for task in (t for t in tasks if t.id not in complete):
-            result, traj = evaluate_task(task, model, prompt, max_steps, loop_limit, error_limit, data_dir)
-            results.append(result)
-            # Write each line at once, so that a stopped run keeps its results.
-            fr.write(json.dumps(result, ensure_ascii=False) + "\n")
-            ft.write(json.dumps(traj, ensure_ascii=False) + "\n")
-            fr.flush()
-            ft.flush()
-            print(f"{task.id} {result['grade']} steps={result['steps']} time={result['time_s']}s", flush=True)
+        remote = remote or make_remote(environment["board"], environment.get("access_group"),
+                                       environment.get("server"), data_dir)
+        tasks = [t for t in tasks if t.board == environment["board"]]
+        # The check and the lock come before the model loads, so a broken site costs no GPU time. The reset before
+        # each task compares the content, so a project that a stopped run changed is not an error here.
+        problems = remote.check(content=False, tools=True)
+        if problems:
+            raise RemoteError("the project differs from the board: " + "; ".join(problems))
+        remote.lock(cfg["codename"])
+    else:
+        remote = None
+    try:
+        model = model or make_model(cfg["model"])
+        started = datetime.now(UTC)
+        results = _run_tasks(tasks, model, prompt, max_steps, loop_limit, error_limit, data_dir, remote, output_dir,
+                             resume)
+        if remote is not None:
+            remote.reset()
+    finally:
+        if remote is not None:
+            remote.unlock()
 
     run = {
         "codename": cfg["codename"],
@@ -331,7 +357,29 @@ def run_evaluation(cfg: dict, output_dir: Path, shard: tuple[int, int] = (0, 1),
         "wall_time_s": round((datetime.now(UTC) - started).total_seconds(), 3),
         "shards": [f"{i}/{n}"],
     }
+    if remote is not None:
+        run["site"] = remote.client.url
     return _write_metrics(output_dir, results, run)
+
+
+def _run_tasks(tasks, model, prompt, max_steps, loop_limit, error_limit, data_dir, remote, output_dir: Path,
+               resume: bool) -> list[dict]:
+    """Do the tasks that are not in the results yet, and write each result line at once."""
+    results = _read_jsonl(output_dir / "results.jsonl") if resume and (output_dir / "results.jsonl").exists() else []
+    complete = {r["task_id"] for r in results}
+    mode = "a" if resume else "w"
+    with open(output_dir / "results.jsonl", mode, encoding="utf-8", newline="\n") as fr, \
+            open(output_dir / "trajectories.jsonl", mode, encoding="utf-8", newline="\n") as ft:
+        for task in (t for t in tasks if t.id not in complete):
+            result, traj = evaluate_task(task, model, prompt, max_steps, loop_limit, error_limit, data_dir, remote)
+            results.append(result)
+            # Write each line at once, so that a stopped run keeps its results.
+            fr.write(json.dumps(result, ensure_ascii=False) + "\n")
+            ft.write(json.dumps(traj, ensure_ascii=False) + "\n")
+            fr.flush()
+            ft.flush()
+            print(f"{task.id} {result['grade']} steps={result['steps']} time={result['time_s']}s", flush=True)
+    return results
 
 
 def merge(output_dirs: list[Path], output_dir: Path) -> dict:

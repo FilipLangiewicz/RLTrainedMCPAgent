@@ -36,12 +36,12 @@ No task of this list needs a Jira site or a model. All tests use the fake site o
 
 ## 4. Real server and evaluation (idm-pro-059)
 
-- [ ] 4.1 Add the parameters of the real server of design Decision 8 and the comparison of its tool list with `data/mcp_atlassian_tools.json`. Verify with these tests:
+- [x] 4.1 Add the parameters of the real server of design Decision 8 and the comparison of its tool list with `data/mcp_atlassian_tools.json`. Verify with these tests:
   - the environment of the server has the 14 tools, `TOOLSETS=all` and the credentials;
   - the comparison accepts another order of the default of `fields`;
   - the comparison fails on another description;
   - the agent loop runs over stdio with `python -m src.tools <board>` as the server and a scripted model.
-- [ ] 4.2 Add the section `environment` to `src/evaluate.py` (design Decision 9). It gives the filter by board, the check, the lock, the reset and the two snapshots for each task. It also gives the stop on a broken environment and the record in `metrics.json` without credentials. Verify with these tests:
+- [x] 4.2 Add the section `environment` to `src/evaluate.py` (design Decision 9). It gives the filter by board, the check, the lock, the reset and the two snapshots for each task. It also gives the stop on a broken environment and the record in `metrics.json` without credentials. Verify with these tests:
   - a config without the section gives the same results as before;
   - a remote run on the fake site with a scripted model and an in-process server grades 3 tasks correctly;
   - a failed reset stops the run and keeps the complete results;

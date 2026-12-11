@@ -182,6 +182,7 @@ check -> lock -> for each task: reset -> snapshot A -> agent run -> snapshot B -
       -> reset -> free the lock
 ```
 
+- The check before the first task compares the setup and the tools, not the content. The reset before each task compares the content. Thus a run with `--resume` can start after a stopped run that changed the project.
 - `evaluate_task` gets the environment as a parameter. For the simulator, nothing changes.
 - A failed check, lock or reset raises an exception that stops the run (spec "Stop on a broken environment"). `--resume` continues.
 - `metrics.json` records the section `environment` and the value of `JIRA_URL`. It never records the user name or the token.

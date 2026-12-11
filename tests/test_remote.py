@@ -1,11 +1,17 @@
 """Tests of the remote environment with a fake of the REST API of Jira Cloud. No test needs a Jira site."""
 
+import asyncio
+import copy
 import json
 import re
+import sys
 import urllib.parse
+from pathlib import Path
 
 import pytest
+from mcp import StdioServerParameters
 
+from src.agent import run_task
 from src.environment import (
     STATUSES,
     TYPES,
@@ -17,11 +23,24 @@ from src.environment import (
     key_number,
     load_board,
 )
-from src.remote import SPRINT_SCHEMA, Client, Remote, RemoteError, compare, main
+from src.evaluate import run_evaluation
+from src.models import FAMILIES, ScriptedModel
+from src.remote import (
+    SPRINT_SCHEMA,
+    Client,
+    Remote,
+    RemoteError,
+    check_tools,
+    compare,
+    main,
+    server_parameters,
+)
 from src.tasks import board_path, load_tasks
-from src.tools import apply_calls
+from src.tools import TOOL_DEFS, TOOL_NAMES, apply_calls, build_server
 from src.verifier import grade
 
+ROOT = Path(__file__).resolve().parents[1]
+QWEN = FAMILIES["qwen3.5"]
 SITE = "https://fake.atlassian.net"
 GROUP = "jira-software-users-fake"
 SPRINT_FIELD = "customfield_10020"
@@ -608,3 +627,119 @@ def test_command_line_runs_each_operation(tmp_path, capsys):
     assert site.properties == {}
     old = BOARD.find_issue("DATA-3").labels
     assert compare(BOARD, load_board(tmp_path / "s.json")) == [f"DATA-3 labels: {old!r} != ['x']"]
+
+
+# Real tool server (task 4.1).
+
+ENV = {"JIRA_URL": SITE, "JIRA_USERNAME": "joanna@example.org", "JIRA_API_TOKEN": "secret-token"}
+
+
+def test_server_gets_the_14_tools_and_the_credentials():
+    params = server_parameters(["uvx", "mcp-atlassian==0.23.1"], ENV)
+    assert params.command == "uvx" and params.args == ["mcp-atlassian==0.23.1"]
+    assert params.env["ENABLED_TOOLS"].split(",") == TOOL_NAMES and len(TOOL_NAMES) == 14
+    assert params.env["TOOLSETS"] == "all" and params.env["READ_ONLY_MODE"] == "false"
+    assert {k: params.env[k] for k in ENV} == ENV
+    with pytest.raises(RemoteError, match="JIRA_URL"):
+        server_parameters(["uvx"], {})
+
+
+def test_tool_check_accepts_another_order_of_the_fields_default():
+    expected = copy.deepcopy(TOOL_DEFS)
+    for tool in expected:
+        fields = tool["inputSchema"]["properties"].get("fields")
+        if isinstance(fields, dict) and isinstance(fields.get("default"), str):
+            fields["default"] = ",".join(reversed(fields["default"].split(",")))
+    assert asyncio.run(check_tools(build_server(BOARD.copy_board()), expected)) == []
+
+
+def test_tool_check_finds_another_description():
+    expected = copy.deepcopy(TOOL_DEFS)
+    expected[3]["description"] += " Changed."
+    assert asyncio.run(check_tools(build_server(BOARD.copy_board()), expected)) == [
+        f"tool {expected[3]['name']}: other description"]
+
+
+def test_agent_loop_runs_over_stdio():
+    server = StdioServerParameters(command=sys.executable, args=["-m", "src.tools", str(board_path("test-data"))],
+                                   cwd=str(ROOT))
+    model = ScriptedModel([QWEN.format_calls([{"name": "jira_get_issue", "arguments": {"issue_key": "DATA-5"}}]),
+                           "DATA-5 ma status In Progress."])
+    traj = run_task(model, server, "Jaki status ma DATA-5?")
+    assert traj.stop_reason == "answer" and traj.error is None
+    assert '"In Progress"' in traj.tool_calls[0].result and not traj.tool_calls[0].is_error
+
+
+# Evaluation on the remote environment (task 4.2).
+
+EVAL_IDS = ["test-127", "test-149", "test-157"]
+
+
+def reference_model():
+    by_instruction = {t.instruction: t for t in TASKS}
+
+    def output(messages, step):
+        task = by_instruction[messages[1]["content"]]
+        done = sum(m["role"] == "assistant" for m in messages)
+        if done < len(task.calls):
+            return QWEN.format_calls([task.calls[done].model_dump()])
+        return task.reference_answer
+    return ScriptedModel(output)
+
+
+def remote_config(**tasks):
+    return {"codename": "remote-smoke", "model": {"backend": "scripted", "family": "qwen3.5"},
+            "agent": {"prompt": "v3"}, "tasks": {"split": "test", **tasks},
+            "environment": {"kind": "remote", "board": "test-data", "access_group": GROUP}}
+
+
+def loaded_remote():
+    site, remote = make_site()
+    remote.load()
+    remote.server_factory = lambda: build_server(site.board)
+    return site, remote
+
+
+def read_lines(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_remote_run_grades_the_tasks_of_one_board(tmp_path):
+    site, remote = loaded_remote()
+    metrics = run_evaluation(remote_config(ids=EVAL_IDS + ["test-001"]), tmp_path, model=reference_model(),
+                             remote=remote)
+    results = read_lines(tmp_path / "results.jsonl")
+    assert [r["task_id"] for r in results] == EVAL_IDS
+    assert [r["grade"] for r in results] == ["correct", "correct", "correct_refusal"]
+    assert all(r["environment"] == "remote" for r in results)
+    assert metrics["run"]["site"] == SITE and "secret-token" not in json.dumps(metrics)
+    assert site.properties == {} and compare(BOARD, remote.snapshot()) == []
+
+
+def test_failed_reset_stops_the_run_and_resume_continues(tmp_path, monkeypatch):
+    site, remote = loaded_remote()
+    reset = remote.reset
+    calls = []
+
+    def broken_reset():
+        calls.append(1)
+        if len(calls) == 2:
+            raise RemoteError("the reset did not give the state of the board: DATA-5 labels")
+        reset()
+
+    monkeypatch.setattr(remote, "reset", broken_reset)
+    with pytest.raises(RemoteError, match="DATA-5 labels"):
+        run_evaluation(remote_config(ids=EVAL_IDS), tmp_path, model=reference_model(), remote=remote)
+    assert [r["task_id"] for r in read_lines(tmp_path / "results.jsonl")] == EVAL_IDS[:1]
+    assert site.properties == {}
+    monkeypatch.setattr(remote, "reset", reset)
+    run_evaluation(remote_config(ids=EVAL_IDS), tmp_path, model=reference_model(), remote=remote, resume=True)
+    assert [r["task_id"] for r in read_lines(tmp_path / "results.jsonl")] == EVAL_IDS
+
+
+def test_remote_run_stops_before_the_first_task_on_a_difference(tmp_path):
+    site, remote = loaded_remote()
+    site.statuses.pop("In review")
+    with pytest.raises(RemoteError, match="In review"):
+        run_evaluation(remote_config(ids=EVAL_IDS), tmp_path, model=reference_model(), remote=remote)
+    assert not (tmp_path / "results.jsonl").exists() and site.properties == {}
