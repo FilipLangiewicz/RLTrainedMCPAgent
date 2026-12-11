@@ -1153,3 +1153,4 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - The mean number of steps in a task went up from 4.23 to 4.53. The time of the test went up by 13%.
 - For Qwen3.5-4B, Qwen3.5-2B and Gemma 4 E2B, the best validation score came from epoch 2 or epoch 3. Thus Gemma 4 E4B also trains for 3 epochs (decision in idm-pro-052).
 - Gemma 4 E4B is at step 87 of 121 in epoch 1. CUDA errors in the backward pass stop one or two attempts in each part. The next attempt continues from the last checkpoint.
+- Add the report `data/results/rl/report-rl-qwen3-5-4b-v1a-test.md` (idm-pro-056), with the hand-written `Why` cells and the section "What SFT and RL must teach". The digest of job 269 gave the tool calls. Of the 46 incorrect tasks, most use a JQL without the label of the request, repeat an empty search, or add extra words to a comment.
