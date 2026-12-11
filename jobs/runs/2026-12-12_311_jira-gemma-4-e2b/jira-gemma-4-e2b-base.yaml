@@ -1,8 +1,8 @@
-# Test on real Jira (idm-pro-069). The settings are the settings of the test runs on the simulator.
+# Test on real Jira (idm-pro-064). The settings are the settings of the test runs on the simulator.
 model:
   backend: transformers
-  family: qwen3.5
-  slug: idm-pro-qwen3-5-4b  # run.py finds the variations base, sft-v1 and rl-v1 of this Kaggle Model.
+  family: gemma4
+  slug: idm-pro-gemma-4-e2b  # run.py finds the variations base, sft-v1 and rl-v1 of this Kaggle Model.
   adapters: []
   thinking: false
   dtype: float16

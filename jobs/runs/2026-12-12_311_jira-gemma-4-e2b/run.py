@@ -1,4 +1,4 @@
-"""Test of Qwen3.5-4B on real Jira: the base model, the adapter sft-v1 and the adapter rl-v1 on 20 test tasks.
+"""Test of Gemma 4 E2B on real Jira: the base model, the adapter sft-v1 and the adapter rl-v1 on 20 test tasks.
 
 The three variants run one after the other, because only one run at a time can use the project DATA. The push script
 puts the three variables of the agent account into a private copy of this file. This file in the repository has no
@@ -14,8 +14,8 @@ from pathlib import Path
 REPO = "https://github.com/FilipLangiewicz/RLTrainedMCPAgent.git"
 BRANCH = "83-e3-real-jira"
 CLONE = "/tmp/repo"  # Not in the output folder, so the clone is not an output.
-JOB = "2026-12-12_311_jira-qwen3-5-4b"
-CODENAMES = ["jira-qwen3-5-4b-base", "jira-qwen3-5-4b-sft", "jira-qwen3-5-4b-rl"]
+JOB = "2026-12-12_311_jira-gemma-4-e2b"
+CODENAMES = ["jira-gemma-4-e2b-base", "jira-gemma-4-e2b-sft", "jira-gemma-4-e2b-rl"]
 END = time.time() + float(os.environ.get("JOB_HOURS", "6")) * 3600
 
 missing = [k for k in ("JIRA_URL", "JIRA_USERNAME", "JIRA_API_TOKEN") if not os.environ.get(k)]
@@ -86,10 +86,15 @@ for codename in CODENAMES:
     cmd = [sys.executable, "-m", "src.evaluate", str(config_file(codename)), "--output", str(output)]
     if (output / "results.jsonl").exists():
         cmd.append("--resume")
-    result = subprocess.run(cmd, check=False, cwd=CLONE)
-    print(codename, "exit code", result.returncode, flush=True)
+    try:
+        code = subprocess.run(cmd, check=False, cwd=CLONE, timeout=max(60.0, END - time.time())).returncode
+    except subprocess.TimeoutExpired:
+        # The results of the complete tasks stay in results.jsonl. The next job continues with --resume.
+        code = "deadline"
+        subprocess.run([sys.executable, "-m", "src.remote", "unlock", "test-data"], check=False, cwd=CLONE)
+    print(codename, "exit code", code, flush=True)
     if (output / "trajectories.jsonl").exists():
         demo_files(output)
-    if result.returncode != 0:
+    if code != 0:
         break
 print("RESULT done", flush=True)
