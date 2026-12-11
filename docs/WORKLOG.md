@@ -1004,3 +1004,5 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - `metrics.json` does not record the site address, because the repository is public.
 - Selection for real Jira: 20 of the 40 tasks of `test-data`, every second task of each category, without test-149. The mix of the categories and the difficulties is the same as in the full test set.
 - Setup of the site with the admin API from a local machine: the project `DATA` (team-managed Scrum), the statuses and the transition ids 11 to 51 of the simulator, and the agent in the role `Administrator` of the project. One old account was removed. The site has 9 accounts.
+- The default assignee of the new project was the project lead. Thus a new issue got an assignee, but on the simulator it has none. The admin set it to `Unassigned`, and the check of `src/remote.py` now stops on another value.
+- The persona accounts: two accounts got the new names, four accounts are new, and the admin account is the persona Łukasz Ostrowski. The site has 8 accounts. The search for users shows a new name only some time after the change.

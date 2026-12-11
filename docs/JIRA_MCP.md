@@ -233,14 +233,16 @@ The test on real Jira uses 20 test tasks of the board `test-data`:
 
 ### Accounts
 
-The site has 9 of 10 accounts:
+The site has 8 of 10 accounts:
 
 | Account | Use | Access to Jira |
 |---|---|---|
-| admin | the setup by hand | yes |
 | agent `CombAIns Assistant` | the API token of the code, the tests and the jobs; a normal user, admin of the project `DATA` only | yes |
-| Joanna Kurek, Igor Kwiatkowski, Priya Raman, Marek Sobczak, Monika Grabowska, Łukasz Ostrowski | the active persons of the board | yes |
+| admin, with the name Łukasz Ostrowski | the setup by hand, and one active person of the board | yes |
+| Joanna Kurek, Igor Kwiatkowski, Priya Raman, Marek Sobczak, Monika Grabowska | the other active persons of the board | yes |
 | Edyta Wilk | the former employee of the board | no, after the load |
+
+The site did not accept a ninth invitation (an error of the invitation service). Thus the admin account is also a persona. Do not change the project `DATA` by hand during a run.
 
 - The persons use addresses of one mailbox of the project.
 - Each operation of the code first checks the account of the token: the account id and the name of the agent, and no global admin permission. Otherwise it stops before a change.
@@ -268,7 +270,9 @@ Do not start a trial, do not select a paid plan, and do not add more than 10 use
    The models learned these transition ids on the simulator.
 4. Make sure that the project has the issue types `Task`, `Bug` and `Story`, and that the sprints are on.
 5. Add the agent account to the role `Administrator` of the project.
-6. Put `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` of the agent account into `.env`.
+6. Set the default assignee of the project to `Unassigned`. On the simulator, a new issue has no assignee.
+7. Put `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` of the agent account into `.env`.
+8. Wait until the search for users shows the new names. Jira updates its index of users some minutes or an hour after a change of a name.
 
 ### Load and check the project
 

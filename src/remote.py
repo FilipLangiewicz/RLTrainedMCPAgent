@@ -333,6 +333,9 @@ class Remote:
             project = self.get(f"/rest/api/2/project/{self.key}")
         except RemoteError as e:
             return problems + [f"project {self.key}: {e}"]
+        # On the simulator, a new issue has no assignee. A project lead as the default assignee changes this.
+        if project.get("assigneeType", "UNASSIGNED") != "UNASSIGNED":
+            problems.append(f"the default assignee of {self.key} is {project['assigneeType']}, not UNASSIGNED")
         types = {t["name"] for t in project.get("issueTypes", [])}
         problems += [f"issue type {t} is not in the project" for t in TYPES if t not in types]
         priorities = {p["name"] for p in self.get("/rest/api/2/priority")}

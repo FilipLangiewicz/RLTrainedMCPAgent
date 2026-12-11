@@ -72,6 +72,7 @@ class FakeSite:
         self.properties: dict[str, dict] = {}
         self.statuses = {name: category for name, (category, _, _) in STATUSES.items()}
         self.types = list(TYPES)
+        self.assignee_type = "UNASSIGNED"
         # The agent account is not a person of the board.
         self.me = Person(account_id=AGENT_ACCOUNT_ID, display_name=AGENT_NAME, email="agent@example.org", active=True)
         self.admin = False
@@ -190,7 +191,8 @@ class FakeSite:
     def project(self, q, b, key):
         if key != self.board.project.key:
             return 404, {"errorMessages": ["No project could be found with key."]}
-        return 200, {"key": key, "name": self.board.project.name, "issueTypes": [{"name": t} for t in self.types]}
+        return 200, {"key": key, "name": self.board.project.name, "issueTypes": [{"name": t} for t in self.types],
+                     "assigneeType": self.assignee_type}
 
     def project_statuses(self, q, b, key):
         return 200, [{"name": t, "statuses": [{"name": n, "statusCategory": {"name": c}} for n, c in self.statuses.items()]}
@@ -615,6 +617,7 @@ def test_check_of_a_loaded_project_gives_no_difference(loaded):
     (lambda s: s.statuses.pop("In review"), "status In review is not in the workflow"),
     (lambda s: s.statuses.update({"Cancelled": "Done"}), "status Cancelled has the category Done"),
     (lambda s: s.types.remove("Bug"), "issue type Bug is not in the project"),
+    (lambda s: setattr(s, "assignee_type", "PROJECT_LEAD"), "the default assignee of DATA is PROJECT_LEAD"),
     (lambda s: s.board.persons.append(Person(account_id="dup", display_name="Marek Sobczak", email="d@example.org",
                                              active=True)), "person Marek Sobczak: 2 users"),
     (lambda s: setattr(s.board.persons[-1], "active", True), "person Edyta Wilk can get issues"),
