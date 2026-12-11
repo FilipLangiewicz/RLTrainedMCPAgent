@@ -986,3 +986,11 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - On the fake site, the 40 reference solutions of `test-data` get the grade of the simulator from two snapshots. After each task, the reset gives the board again.
 - `docs/JIRA_MCP.md` has the selection of the tasks, the setup of the site, the commands, and the costs and risks.
 - The test on real Jira waits for a new Jira site.
+
+## 2026-12-11: Demo video of a task on real Jira (idm-pro-075)
+
+- Decision: the demo video is a replay of a recorded run on real Jira, not a live run. A live run on Kaggle needs a login to the Jira web page in the job.
+- Add `src/demo_video.py`. It replays the calls of a trajectory through the real tool server and records the browser with Playwright.
+- The subtitles tell what the agent says and does: the instruction, the text of the model, each call, each result or error, and the answer. A template gives the Polish text of a call, in italics.
+- Playwright runs in a temporary environment of `uv` (`--with playwright==1.65.3`), so the lock and `.venv` do not change.
+- Add `tests/test_demo_video.py`. The test of the video uses the simulator and a local page. Without Playwright, it is skipped.

@@ -306,3 +306,15 @@ tasks:
 | The model moves DATA-1 to DATA-4 (closed sprint) to the backlog | The sprint field keeps the closed sprint, so the verifier does not see the change | No task of `test-data` expects a change of these issues. |
 | The model sees other ids, dates and e-mails than on the simulator | none for the grade | The comparison and the verifier do not use these values. |
 | The token gives full access to the account | A leak gives access to the site | A separate account, an expiry of 30 days, the token only in `.env` and Kaggle Secrets. |
+
+### Record a demo video
+
+The goal is a video of one task on real Jira with subtitles. `src/demo_video.py` replays the tool calls of a recorded run, in the same order, on the reset project. It records the browser with Playwright. Subtitles at the bottom show the instruction, the text of the model, each call, each result or error, and the answer. The title card tells that the video is a replay.
+
+Playwright is not in the lock. Run the module with `uv run --no-project --with playwright==1.65.3`. This does not change `.venv`.
+
+1. Get the trajectory of one task as a small JSON file from the output of an evaluation job. Do not download `trajectories.jsonl`.
+2. Log in to Jira one time: `uv run --no-project --with playwright==1.65.3 python -m src.demo_video login`. The login state goes into `.auth/`, which git ignores.
+3. Record the video: `uv run --no-project --with playwright==1.65.3 python -m src.demo_video record <trajectory.json> --access-group <group> --title "<model>, <task>, <job>" --output demo/<name>.mp4`.
+
+The command resets the project before and after the replay. A new issue of the replay can get another key than in the recorded run. The replay then uses the new key in the next calls.
