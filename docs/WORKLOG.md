@@ -1154,3 +1154,11 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - For Qwen3.5-4B, Qwen3.5-2B and Gemma 4 E2B, the best validation score came from epoch 2 or epoch 3. Thus Gemma 4 E4B also trains for 3 epochs (decision in idm-pro-052).
 - Gemma 4 E4B is at step 87 of 121 in epoch 1. CUDA errors in the backward pass stop one or two attempts in each part. The next attempt continues from the last checkpoint.
 - Add the report `data/results/rl/report-rl-qwen3-5-4b-v1a-test.md` (idm-pro-056), with the hand-written `Why` cells and the section "What SFT and RL must teach". The digest of job 269 gave the tool calls. Of the 46 incorrect tasks, most use a JQL without the label of the request, repeat an empty search, or add extra words to a comment.
+
+## 2026-12-11: Comparison before and after RL (draft)
+
+- Add `src/rl_comparison.py` (idm-pro-057). It makes `data/results/rl/results_rl.csv` and five figures in `data/results/rl/figures/`. The baseline runs and the SFT runs come from `src/sft_comparison.py`, so both comparisons use the same runs.
+- The script checks that the three runs of each model have the same 200 test tasks, that the last RL job is complete, and that the evaluation uses the adapter of the last RL job.
+- Add `data/results/rl/report-all-rl-comparison.md` in the form of `report-all-sft-comparison.md`. The rows of Gemma 4 E4B show "in progress". When the RL run of Gemma 4 E4B is complete, add its jobs to `RL_RUNS`, run the script again and update the text.
+- The figures use the colors of the SFT figures for "Before SFT" and "After SFT", and a third color for "After RL".
+- A check against `results_sft.csv`, the `metrics.json` files and the tables of the RL reports found no difference.
