@@ -22,12 +22,13 @@ The model gets 1 point for a task with the grade `correct` or `correct_refusal`.
 | Model | Before SFT | After SFT | After RL | Change by RL | GPU hours of RL | Solved only after RL | Solved only after SFT | p |
 |---|---|---|---|---|---|---|---|---|
 | Bielik 1.5B | 0.050 | 0.540 | 0.545 | +0.005 | 14.2 | 9 | 8 | 1.0e+00 |
-| Bielik 4.5B | 0.120 | 0.670 | 0.705 | +0.035 | 22.8 | 9 | 2 | 6.5e-02 |
+| Bielik 4.5B \* | 0.120 | 0.670 | 0.705 | +0.035 | 22.8 | 9 | 2 | 6.5e-02 |
 | Qwen3.5-2B | 0.135 | 0.580 | 0.660 | +0.080 | 27.4 | 18 | 2 | 4.0e-04 |
 | Qwen3.5-4B | 0.440 | 0.705 | 0.770 | +0.065 | 50.8 | 16 | 3 | 4.4e-03 |
 | Gemma 4 E2B | 0.305 | 0.560 | 0.605 | +0.045 | 27.0 | 18 | 9 | 1.2e-01 |
 | Gemma 4 E4B | 0.325 | 0.690 | in progress | | 46.6 (not complete) | | | |
 
+- \* The adapter `final/` (step 161). The validation did not select it: by the rule of the selection, the result of Bielik 4.5B is the SFT model (0.670).
 - "Solved only after RL" counts the tasks that the model solves after RL, but not after SFT. "Solved only after SFT" counts the reverse.
 - The column `p` is the result of a paired test (McNemar, exact, two-sided) on these two counts.
 - "GPU hours of RL" is the time of all jobs of the selected RL run on 2 T4 GPUs. It does not include the evaluation and the variants that the team did not select.
@@ -117,7 +118,8 @@ The counts come from the digests of the tool calls of the test runs (jobs 112, 1
 
 ## Main points
 
-- RL improves each of the five complete models on the same test set, but much less than SFT. The improvement is between +0.005 and +0.080.
+- RL improves the test score of each of the five complete models, but much less than SFT. The improvement is between +0.005 and +0.080.
+- For Bielik 4.5B, RL did not improve the validation score, so the selection rule keeps the SFT model (note \* above).
 - The Qwen models gain the most: Qwen3.5-2B +0.080 and Qwen3.5-4B +0.065. Both changes are above the noise.
 - The best model after RL up to now is Qwen3.5-4B (0.770). It is the only local model above 0.75.
 - The gain comes from `multi_step` tasks and from the tasks without an issue key. The search for an issue was the main error after SFT.
