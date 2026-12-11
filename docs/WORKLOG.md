@@ -1130,3 +1130,26 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
   - a label update that removes the old labels;
   - a comment text in the worklog, or a comment with extra words.
 - Gemma 4 E2B: of the 5 incorrect refusal tasks, 2 ambiguous requests moved the first search result to Done. The other 3 tasks failed for different causes, for example a text before the word ODMOWA.
+
+## 2026-12-11: Results of RL for Qwen3.5-4B
+
+- The RL run of Qwen3.5-4B is complete after 3 epochs (167 steps). The run had 7 parts: jobs 155, 187, 201, 231, 249, 257 and 263. Each part continued from the last checkpoint of the part before it.
+- The best validation score is 0.967 at step 150. The score at step 167 is the same, thus `best/` stays the adapter of step 150.
+- Job 265 measured the adapter `best/` with the procedures of SFT. The SFT values come from job 146:
+
+  | Measurement | SFT | RL |
+  |---|---|---|
+  | Validation (120 tasks) | 0.917 | 0.958 |
+  | Test (200 tasks) | 0.705 | 0.770 |
+  | Test, `easy` (72) | 0.931 | 0.931 |
+  | Test, `multi_step` (103) | 0.495 | 0.631 |
+  | Test, `refusal` (25) | 0.920 | 0.880 |
+  | New correct tasks / lost tasks | | 16 / 3 |
+  | Sign test | | p = 0.004 |
+
+- Most of the gain is in `multi_step` (+14 tasks). The categories with the largest gain are `bulk` (0.30 to 0.45) and `workflow` (0.40 to 0.55).
+- RL lost 2 `refusal` tasks and gained 1 `refusal` task.
+- The `loop_same` stops went down from 13 to 11 tasks, and the `max_steps` stops from 3 to 1 task.
+- The mean number of steps in a task went up from 4.23 to 4.53. The time of the test went up by 13%.
+- For Qwen3.5-4B, Qwen3.5-2B and Gemma 4 E2B, the best validation score came from epoch 2 or epoch 3. Thus Gemma 4 E4B also trains for 3 epochs (decision in idm-pro-052).
+- Gemma 4 E4B is at step 87 of 121 in epoch 1. CUDA errors in the backward pass stop one or two attempts in each part. The next attempt continues from the last checkpoint.
