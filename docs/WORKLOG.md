@@ -1163,3 +1163,9 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - The figures use the colors of the SFT figures for "Before SFT" and "After SFT", and a third color for "After RL".
 - A check against `results_sft.csv`, the `metrics.json` files and the tables of the RL reports found no difference.
 - The RL comparison now has the same sections as the SFT comparison, with the section "Errors after RL". The script counts these errors for the SFT runs and the RL runs with one rule. Four of five columns give the same SFT values as `report-all-sft-comparison.md`. The column "Issue found, wrong change" differs by 1 to 3 tasks, because the SFT report used another rule.
+
+## 2026-12-11: Report of the milestone E3 (draft)
+
+- Add `docs/E3_REPORT.md` in the form of `docs/E2_REPORT.md`: the goal, the RL method, the results before SFT, after SFT and after RL, the comparison with the external models, the validation and the main errors after RL.
+- The report uses the figures and the numbers of `data/results/rl/` (branch `79-rl-settings`). The rows of Gemma 4 E4B show "in progress".
+- The test on real Jira will have its own report.
