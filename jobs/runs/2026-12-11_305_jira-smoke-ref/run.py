@@ -22,8 +22,11 @@ head = subprocess.run(["git", "-C", CLONE, "rev-parse", "HEAD"], check=True, cap
 print("revision", head.stdout.strip(), flush=True)
 requirements = f"{CLONE}/requirements-kaggle.txt"
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-warn-conflicts", "-r", requirements], check=True)
-subprocess.run([sys.executable, "-m", "venv", "/tmp/mcpa"], check=True)
-subprocess.run(["/tmp/mcpa/bin/pip", "install", "-q", "mcp-atlassian==0.23.1"], check=True)
+# The Kaggle image has no ensurepip, so "python -m venv" fails. uv makes the separate venv of the server.
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)
+subprocess.run([sys.executable, "-m", "uv", "venv", "-q", "--python", sys.executable, "/tmp/mcpa"], check=True)
+subprocess.run([sys.executable, "-m", "uv", "pip", "install", "-q", "--python", "/tmp/mcpa/bin/python",
+                "mcp-atlassian==0.23.1"], check=True)
 sys.path.insert(0, CLONE)
 
 from src.remote import Client, check_identity
