@@ -1026,3 +1026,9 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - New file `docs/E3_REPORT_REAL_JIRA.md`: the goal, the method, the differences of the two systems, the results, the time and the errors.
 - New file `data/results/real_jira/report-all-real-jira-comparison.md`: the comparison of all models. The reports of all runs are in the same folder. Only the RL reports have the `Why` cells.
 - Gemma 4 E4B gets its run when its RL adapter is ready.
+
+## 2026-12-12: Archive of the change e3-remote-environment
+
+- The change `e3-remote-environment` is in `openspec/changes/archive/2026-12-12-e3-remote-environment/`. All 14 tasks are complete, and the test on real Jira passed.
+- Before the archive, the spec got three rules from the work on the site: the names of the transitions, the default assignee and no second POST after a broken connection.
+- New main spec `openspec/specs/remote-environment/spec.md`. The main spec `evaluation` has the remote environment.

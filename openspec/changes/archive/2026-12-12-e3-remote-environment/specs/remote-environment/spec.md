@@ -54,6 +54,8 @@ The check SHALL compare the project with the board and stop with a list of all d
 - the names of all persons, and which persons the project can assign;
 - the issue types and the priorities;
 - the statuses with their categories, and a transition to each status;
+- the name of each transition: it is the name of its target status, and each transition id goes to the status of the simulator;
+- the default assignee of a new issue: no assignee, as on the simulator;
 - the sprints.
 
 The agent account is not a person of the board.
@@ -65,6 +67,14 @@ The agent account is not a person of the board.
 #### Scenario: Missing status
 - **WHEN** the workflow of the project has no status `In review`
 - **THEN** the check fails and names the status that is not in the workflow
+
+#### Scenario: Wrong name of a transition
+- **WHEN** the transition 41 goes to `Cancelled`, but its name is "Done"
+- **THEN** the check fails and names the transition
+
+#### Scenario: Default assignee
+- **WHEN** a new issue of the project gets the project lead as its assignee
+- **THEN** the check fails and names the default assignee of the project
 
 #### Scenario: Project as the board
 - **WHEN** the project has the content of the board after the load
@@ -128,8 +138,13 @@ A run SHALL take a lock of the project before the first task and free it at the 
 - **THEN** the second run stops before the first task and names the holder of the lock
 
 ### Requirement: Limits of the site
-The remote environment SHALL repeat a request after a rate limit or a server error. It SHALL wait the time of the `Retry-After` header, or a time that doubles after each try. It SHALL try at most 5 times. Each request SHALL have a time limit.
+The remote environment SHALL repeat a request after a rate limit or a server error. It SHALL also repeat a request after a broken connection, but not a POST, because a POST can create a second issue. It SHALL wait the time of the `Retry-After` header, or a time that doubles after each try. It SHALL try at most 5 times. Each request SHALL have a time limit.
 
 #### Scenario: Rate limit
 - **WHEN** the site answers a request with the status 429 and `Retry-After: 2`
 - **THEN** the client waits 2 seconds and sends the request again
+
+#### Scenario: Broken connection during a create
+- **WHEN** the connection breaks during a POST request
+- **THEN** the client does not send the request again
+- **AND** the error has the method and the path
