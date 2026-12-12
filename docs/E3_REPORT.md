@@ -31,18 +31,18 @@ RL starts from the model after SFT. The weights of the SFT adapter are merged in
 |---|---|
 | Train tasks | 962, the same as in SFT |
 | Validation tasks | 120 |
-| Epochs | 3. Epochs 2 and 3 skip the tasks that a full group solved before. |
+| Epochs | 3 (Gemma 4 E4B: 1). Epochs 2 and 3 skip the tasks that a full group solved before. |
 | Samples in each step | 8 tasks × 8 samples = 64 |
 | Reward | 1 or 0, -0.2 for a write in a refusal task |
 | LoRA | new adapter, rank 16, alpha 32, the linear layers of the attention and the MLP blocks |
 | Learning rate | 1e-5, constant, AdamW |
 | Hardware | 2 × T4 GPU on Kaggle, `float16` |
 
-All six models use the same settings and the same train tasks. Two extra runs tested `learning_rate` 3e-5 on Bielik 1.5B and Qwen3.5-2B. The validation score did not improve, so all models kept 1e-5.
+All six models use the same settings and the same train tasks. The number of epochs is different for Gemma 4 E4B: its run stopped after epoch 1 (note \*\*). Two extra runs tested `learning_rate` 3e-5 on Bielik 1.5B and Qwen3.5-2B. The validation score did not improve, so all models kept 1e-5.
 
 The samples of Bielik and Qwen come from vLLM on one GPU, and the trainer uses the other GPU. Gemma 4 E2B also uses vLLM (variant `v1b`). Gemma 4 E4B does not fit into vLLM on one T4, so it uses `transformers` on both GPUs.
 
-A Kaggle job stops after 12 hours. Thus the run saves a checkpoint after each step, and the next job continues from it. One run took 4 to 11 jobs and 14 to 72 GPU hours (2 × T4), without the evaluation. The team stopped the run of Gemma 4 E4B after epoch 1 (note \*\*).
+A Kaggle job stops after 12 hours. Thus the run saves a checkpoint after each step, and the next job continues from it. One run took 4 to 11 jobs and 14 to 72 GPU hours (2 × T4), without the evaluation.
 
 ## Results
 
