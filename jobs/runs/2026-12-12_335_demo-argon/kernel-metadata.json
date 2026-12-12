@@ -1,0 +1,14 @@
+{
+  "id": "gpla77/rltrainedmcpagent-demo-argon",
+  "title": "rltrainedmcpagent-demo-argon",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["gpla77/new-benchmark-task-9ffc4"],
+  "model_sources": []
+}

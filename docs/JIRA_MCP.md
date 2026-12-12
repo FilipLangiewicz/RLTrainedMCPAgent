@@ -205,3 +205,134 @@ The code shows these facts:
 - `labels` in `fields` replaces the full list of labels.
 - The docstring of `utils/toolsets.py` tells "95 tools". The code has 98 tools (63 Jira and 35 Confluence).
 - The documentation tells that the default of `TOOLSETS` changes in v0.22.0. The code of 0.23.1 still enables all toolsets by default.
+
+## Test on real Jira
+
+The test on real Jira uses the remote environment of `src/remote.py` (OpenSpec change `e3-remote-environment`). The model uses the 14 tools of the real server. The code loads the board into the project, resets the project before each task, and reads the project for the verifier.
+
+### Selection of the tasks
+
+The test on real Jira uses 20 test tasks of the board `test-data`:
+
+| Category | Tasks |
+|---|---|
+| query | test-121, test-123, test-125 |
+| update | test-127, test-129, test-131 |
+| log | test-133, test-137 |
+| create | test-138, test-142 |
+| sprint | test-143, test-145, test-147 |
+| bulk | test-148, test-151 |
+| workflow | test-152, test-154 |
+| refusal | test-156, test-158, test-160 |
+
+- Jira Cloud Free has at most 10 users. Each test board has 7 or 8 persons, and no person is on two boards. Thus one site can hold only one board.
+- `test-data` has 7 persons. On the simulator, its scores are nearest to the scores on all 200 tasks: the mean absolute difference over 17 reports is 0.031. The other boards have 0.036 to 0.082.
+- No task of `test-data` uses a JQL with dates. No answer depends on the author of a worklog or a comment. The API cannot copy these values.
+- A run on real Jira is sequential. Thus the selection has 20 tasks, not 40. The rule: every second task of each category, in the order of the ids, without test-149. The selection has 7 `easy`, 10 `multi_step` and 3 `refusal` tasks, the same mix as the full test set.
+- The selection does not have test-149. This task moves the issues of the inactive person, and the agent cannot give them back (see "Accounts").
+
+### Accounts
+
+The site has 8 of 10 accounts:
+
+| Account | Use | Access to Jira |
+|---|---|---|
+| agent `CombAIns Assistant` | the API token of the code, the tests and the jobs; a normal user, admin of the project `DATA` only | yes |
+| admin, with the name Łukasz Ostrowski | the setup by hand, and one active person of the board | yes |
+| Joanna Kurek, Igor Kwiatkowski, Priya Raman, Marek Sobczak, Monika Grabowska | the other active persons of the board | yes |
+| Edyta Wilk | the former employee of the board | no, after the load |
+
+The site did not accept a ninth invitation (an error of the invitation service). Thus the admin account is also a persona. Do not change the project `DATA` by hand during a run.
+
+- The persons use addresses of one mailbox of the project.
+- Each operation of the code first checks the account of the token: the account id and the name of the agent, and no global admin permission. Otherwise it stops before a change.
+- The code reads only `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` from `.env`. Do not write a token or a user name into a file of the repository. The repository is public.
+- The agent cannot change the access of a user. If a task moves DATA-30 or DATA-40 to another person, the reset fails, and an admin must give Edyta Wilk the access for one reset.
+
+### Set up the site
+
+The goal is the project `DATA` with the workflow of the simulator. The admin does these steps one time.
+
+Do not start a trial, do not select a paid plan, and do not add more than 10 users. A site with more than 10 users gets a trial of the Standard plan automatically.
+
+1. Give the 7 persons of the table "Accounts" their names. Each account sets its own display name, with the Polish letters.
+2. Create a team-managed Scrum project with the key `DATA` and the name `JayWalk - dane i raporty`.
+3. Make the workflow of the project with these statuses and transitions. Each transition goes from all statuses.
+
+   | Transition id | Status | Category |
+   |---|---|---|
+   | 11 | `Backlog` | To Do |
+   | 21 | `In Progress` | In Progress |
+   | 31 | `In review` | In Progress |
+   | 41 | `Cancelled` | In Progress |
+   | 51 | `Done` | Done |
+
+   The models learned these transition ids on the simulator.
+4. Make sure that the project has the issue types `Task`, `Bug` and `Story`, and that the sprints are on.
+5. Add the agent account to the role `Administrator` of the project.
+6. Set the default assignee of the project to `Unassigned`. On the simulator, a new issue has no assignee.
+7. Put `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN` of the agent account into `.env`.
+8. Wait until the search for users shows the new names. Jira updates its index of users some minutes or an hour after a change of a name.
+
+### Load and check the project
+
+The goal is the project with the content of the board. Do these steps in the root folder of the repository.
+
+1. Load the board: `python -m src.remote load test-data`. The load needs an empty project.
+2. Remove the access to Jira of Edyta Wilk (admin, by hand).
+3. Check the project and the tools: `python -m src.remote check test-data`. The command must show `no difference`.
+
+Other commands:
+
+| Command | Use |
+|---|---|
+| `python -m src.remote reset test-data` | Give the project the state of the board again. |
+| `python -m src.remote snapshot test-data --output <file>` | Write the state of the project as a board file and show the differences. |
+| `python -m src.remote unlock test-data` | Free the lock that a stopped run left. |
+| `python -m src.remote check test-data --no-tools` | Check the project without the tool server. |
+
+### Run the evaluation
+
+The config of a run has the section `environment` and the ids of the selection:
+
+```yaml
+environment:
+  kind: remote
+  board: test-data
+  server: [uvx, mcp-atlassian==0.23.1]
+tasks:
+  split: test
+  ids: [test-121, test-123, ...]
+```
+
+- The evaluation runs only the tasks of the board. It checks the account, the setup and the tools, and it takes a lock of the project.
+- Before each task, it resets the project and compares it with the board. A failed reset stops the run. `--resume` continues.
+- `metrics.json` records the section `environment`. It never records the site address, the user name or the token.
+- On Kaggle, the job runs in a private kernel with `enable_internet: true`. A script outside the repository puts the three variables of the agent account into the kernel code at the push, and deletes this code after the push. The job installs `mcp-atlassian==0.23.1` into a separate venv and gives its command in `server`.
+- Only one run at a time can use the project.
+
+### Costs and risks
+
+| Item | Cost or risk | Mitigation |
+|---|---|---|
+| Jira Cloud Free with 9 users, one mailbox | 0 USD | |
+| GPU on Kaggle | about 15 to 25 min for each variant of a model with 20 tasks | One job for each model: base, SFT and RL. |
+| More than 10 users | Atlassian starts a trial of the Standard plan | 9 accounts. The code never makes, invites or deletes a user. |
+| A model moves DATA-30 or DATA-40 to another person | The reset fails and the run stops | No selected task expects it. An admin gives the access for one reset. |
+| A model moves DATA-1 to DATA-4 (closed sprint) to the backlog | The sprint field keeps the closed sprint, so the verifier does not see the change | No selected task expects a change of these issues. |
+| The model sees other ids, dates and e-mails than on the simulator | none for the grade | The comparison and the verifier do not use these values. |
+| A token in a public file | A leak gives access to the site | The code reads the token only from the environment. Before each commit, a search for the token and the user name must find nothing. |
+
+### Record a demo video
+
+The goal is a video of one task on real Jira with subtitles. `src/demo_video.py` replays the tool calls of a recorded run, in the same order, on the reset project. It records the browser with Playwright. Subtitles at the bottom show the instruction, the text of the model, each call, each result or error, and the answer. The title card tells that the video is a replay.
+
+Playwright is not in the lock. Run the module with `uv run --no-project --with playwright==1.65.3`. This does not change `.venv`.
+
+1. Get the trajectory of one task as a small JSON file from the output of an evaluation job, and put it into `demo/trajectories/`. Do not download `trajectories.jsonl`.
+2. Log in to Jira one time as the author of the task: `... python -m src.demo_video login --email <e-mail> --name "<display name>" --state .auth/<person>.json --code-file .auth/<person>-code.txt`. The password comes from the variable `JIRA_DEMO_PASSWORD`. If Jira sends a code to the mailbox, write the code into the code file. The login state goes into `.auth/`, which git ignores.
+3. Record the video: `... python -m src.demo_video record <trajectory.json> --title "<model>, <task>, <job>" --author "<display name>" --state .auth/<person>.json --verdict "<grade>" --output demo/<name>.mp4`. Add `--incorrect` if the grade is `incorrect`.
+
+The browser shows Jira as the author of the task sees it. The changes still come from the agent account. Each login can cause a captcha, so keep the login state and do not log in again. The browser uses the identity of a normal Chrome browser and waits between the steps.
+
+The command resets the project before and after the replay. A new issue of the replay can get another key than in the recorded run. The replay then uses the new key in the next calls.

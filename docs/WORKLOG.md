@@ -964,6 +964,95 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The three other accounts can read the new variations, because the models were already shared with them.
 - `docs/MODELS.md` has the table of the adapters and the config of a job that uses them.
 
+## 2026-12-11: Plan of the adapter to real Jira (idm-pro-058) and selection of the tasks (idm-pro-062)
+
+- Add the OpenSpec change `e3-remote-environment` on the branch `83-e3-real-jira`. The code follows after the review of the plan.
+- The old Jira site does not exist any more. The plan uses a new Jira Cloud Free site with at most 10 users.
+- Each test board has 7 or 8 persons, and no person is on two boards. Thus one site can hold only one board.
+- Selection for real Jira: all 40 test tasks of the board `test-data`. The board has 7 persons, and its tasks have the same mix of categories as the full test set.
+- On the simulator, the scores of `test-data` are nearest to the scores on all 200 tasks. The mean absolute difference over 17 reports is 0.031. The other boards have 0.036 to 0.082.
+- No task of `test-data` uses a JQL with dates, and no answer depends on the author of a worklog or a comment.
+- Task test-149 assigns the issues of the inactive person to another person. Jira cannot assign an issue to a person without access. Thus the reset adds this person to the access group for a short time.
+
+## 2026-12-11: Adapter to real Jira (idm-pro-059 to idm-pro-061)
+
+- Add `src/remote.py` from the OpenSpec change `e3-remote-environment`:
+  - a REST client on `urllib`, with a retry after the status 429 and 5xx, and no token in an error message;
+  - the comparison form of a board and a project, and the snapshot of a project as a `Board`;
+  - the load of a board into an empty project, the reset to the board and the check of the setup and the tools;
+  - the lock of a project and the command line `python -m src.remote {check,load,reset,snapshot,unlock}`.
+- The evaluation gets the config section `environment` with `kind: remote`. It resets the project before each task and grades the task from two snapshots. A failed reset stops the run.
+- Add `tests/test_remote.py` with a fake of the REST API. No test needs a Jira site or a model.
+- On the fake site, the 40 reference solutions of `test-data` get the grade of the simulator from two snapshots. After each task, the reset gives the board again.
+- `docs/JIRA_MCP.md` has the selection of the tasks, the setup of the site, the commands, and the costs and risks.
+- The test on real Jira waits for a new Jira site.
+
+## 2026-12-11: Demo video of a task on real Jira (idm-pro-075)
+
+- Decision: the demo video is a replay of a recorded run on real Jira, not a live run. A live run on Kaggle needs a login to the Jira web page in the job.
+- Add `src/demo_video.py`. It replays the calls of a trajectory through the real tool server and records the browser with Playwright.
+- The subtitles tell what the agent says and does: the instruction, the text of the model, each call, each result or error, and the answer. A template gives the Polish text of a call, in italics.
+- Playwright runs in a temporary environment of `uv` (`--with playwright==1.65.3`), so the lock and `.venv` do not change.
+- Add `tests/test_demo_video.py`. The test of the video uses the simulator and a local page. Without Playwright, it is skipped.
+
+## 2026-12-11: Rules of the new Jira site
+
+- The team has a new Jira Cloud Free site. The code, the tests and the jobs use only the token of the agent account, a normal user without the global admin permission.
+- Each operation of `src/remote.py` checks the account of the token before its first change. A wrong account or the admin permission stops the operation.
+- The code reads only the three variables of the agent account from `.env`. The other secrets of the file never enter the process.
+- The reset does not change the access of users any more. The agent cannot do it. A task that moves the issues of the inactive person makes the reset fail with a clear message.
+- `metrics.json` does not record the site address, because the repository is public.
+- Selection for real Jira: 20 of the 40 tasks of `test-data`, every second task of each category, without test-149. The mix of the categories and the difficulties is the same as in the full test set.
+- Setup of the site with the admin API from a local machine: the project `DATA` (team-managed Scrum), the statuses and the transition ids 11 to 51 of the simulator, and the agent in the role `Administrator` of the project. One old account was removed. The site has 9 accounts.
+- The default assignee of the new project was the project lead. Thus a new issue got an assignee, but on the simulator it has none. The admin set it to `Unassigned`, and the check of `src/remote.py` now stops on another value.
+- The persona accounts: two accounts got the new names, four accounts are new, and the admin account is the persona Łukasz Ostrowski. The site has 8 accounts. The search for users shows a new name only some time after the change.
+- A result line of a remote run now has `env_time_s`: the time of the reset and of the two snapshots. `time_s` stays the time of the agent run. `metrics.json` has the sum `total_env_time_s`.
+
+## 2026-12-12: Names of the transitions on real Jira
+
+- The transitions of the project `DATA` had the names of the workflow template: 11 "To Do" and 41 "Done", but 41 goes to `Cancelled`. A property `jira.i18n.title` replaced the names that the setup gave.
+- Thus a model that wants `Done` can select 41 and get `Cancelled`. Gemma 4 E2B did this in test-131.
+- The admin removed the property. Now the names are Backlog (11), In Progress (21), In review (31), Cancelled (41) and Done (51), as on the simulator.
+- The check of `src/remote.py` now stops if the name of a transition is not the name of its status, or if an id goes to another status than on the simulator.
+- Jobs 311 and 323 ran with the wrong names. Jobs 327 and 329 repeat the first two models. Job 325 started its tasks after the fix, so its result is valid.
+- The client of `src/remote.py` now tries a request again after a broken connection (job 315), except a POST. The job scripts try a stopped variant two more times with `--resume`.
+
+## 2026-12-12: Results on real Jira
+
+- Five models ran on real Jira: Gemma 4 E2B (job 327), Bielik 1.5B (329), Qwen3.5-2B (325), Qwen3.5-4B (319) and Bielik 4.5B (321). Each job ran the base model, `sft-v1` and `rl-v1` on the same 20 test tasks.
+- After RL, the scores on real Jira are 0.50 to 0.85. The mean score of the five models after SFT and after RL is the same as on the simulator.
+- 17 of 300 grades are different on the two systems. McNemar gives p ≥ 0.5 for all pairs of runs.
+- `status` in `fields` of `jira_update_issue` fails on the real server. The simulator accepts it. Bielik 4.5B after RL used the transition after the error.
+- New file `docs/E3_REPORT_REAL_JIRA.md`: the goal, the method, the differences of the two systems, the results, the time and the errors.
+- New file `data/results/real_jira/report-all-real-jira-comparison.md`: the comparison of all models. The reports of all runs are in the same folder. Only the RL reports have the `Why` cells.
+- Gemma 4 E4B gets its run when its RL adapter is ready.
+
+## 2026-12-12: Archive of the change e3-remote-environment
+
+- The change `e3-remote-environment` is in `openspec/changes/archive/2026-12-12-e3-remote-environment/`. All 14 tasks are complete, and the test on real Jira passed.
+- Before the archive, the spec got three rules from the work on the site: the names of the transitions, the default assignee and no second POST after a broken connection.
+- New main spec `openspec/specs/remote-environment/spec.md`. The main spec `evaluation` has the remote environment.
+
+## 2026-12-12: Demo videos on real Jira
+
+- The browser of a video shows Jira as the author of the task sees it. The changes still come from the agent account. The first subtitle names the author.
+- `src/demo_video.py login` can fill the login form. The password comes from the variable `JIRA_DEMO_PASSWORD`, and a code from the mailbox comes from a file. The login state stays in `.auth/`, which git ignores.
+- The browser uses the identity of a normal Chrome browser and waits between the steps of a login. A headless browser tells the site its type, and this can cause a captcha.
+- Fixes of the replay: the subtitle stays on the page after Jira changes the page, and a new issue key of the replay goes into the subtitles and the addresses of the pages.
+- Four videos in `demo/` (5.4 MB), with their recorded runs in `demo/trajectories/`: test-148 and test-152 of Qwen3.5-4B after RL, test-142 of Qwen3.5-2B after RL (incorrect) and test-131 of Bielik 4.5B after RL.
+- The E3 report tells that the agent works with its own account, and that a real deployment must work for the person who gives the task.
+
+## 2026-12-12: Reference models on real Jira (job 333)
+
+- Add `jobs/runs/2026-12-12_333_jira-reference/task.py`, a private benchmark task of Kaggle on `gpla77`. Only a benchmark task has the model proxy. The models and the settings are the same as in job 35.
+- The task starts the real tool server and checks the account of the token, as the Jira jobs of the local models do. One model runs at a time.
+- A reference report on a remote environment also gives the time of the resets and snapshots. Thus the time of the local models and of the reference models can be compared.
+- Result on real Jira, 20 tasks: Haiku 5.5 0.75, Sonnet 5.5 0.95, Opus 5.5 0.95, Gemini 4 Argon 0.95. A test of Haiku 5.5 on 3 tasks gave the same grades as on the simulator.
+- The cost was 3.72 USD of the free quota of the model proxy (10 USD for each day). The cost of the Claude models on real Jira is 2.9 to 4.5 times the cost on the simulator, because the service uses its cache much less.
+- `src/jira_comparison.py` also writes `results_real_jira_reference.csv` and the figure `3-local-and-reference.png`. The reports of the reference models are `report-out-jira-<model>.md` in `data/results/real_jira/`.
+- Kaggle keeps only the output of the last run of a benchmark task. Thus the task now writes small files `demo/<task>.json`. Job 335 got two tasks of the Argon run. A separate run of Haiku 5.5 on 3 tasks gave the files for its video.
+- Three new videos in `demo/`: test-142 and test-151 of Gemini 4 Argon, test-137 of Haiku 5.5 (incorrect, but Bielik 4.5B after RL solves it).
+- A video of Bielik 4.5B after RL on test-137, for a comparison with the video of Haiku 5.5 on the same task.
 ## 2026-12-08: RL settings of idm-pro-049 and the first RL jobs
 
 Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
@@ -1210,3 +1299,15 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 ## 2026-12-12: E3 report with Gemma 4 E4B
 
 - `docs/E3_REPORT.md` now has the RL result of Gemma 4 E4B: test 0.675 (SFT: 0.690), step 25, 72 GPU hours, with the note \*\* for the stop after epoch 1. The figures come from `src/rl_comparison.py` on branch `79-rl-settings`.
+
+## 2026-12-12: Gemma 4 E4B on real Jira (job 337)
+
+- Job 337 tested Gemma 4 E4B on the 20 tasks of `test-data` on real Jira: the base model, `sft-v1` and `rl-v1`, with `device: auto` as on the simulator. Each variant finished in one try, without errors.
+- Result on real Jira: base 0.30, `sft-v1` 0.75, `rl-v1` 0.75. On the simulator, the same 20 tasks give 0.35, 0.75 and 0.75. On real Jira, `rl-v1` gives the same grade as `sft-v1` in all 20 tasks.
+- The job ran on `combainsidm`. A copy on `gpla77` waited 40 minutes in the queue. The team deleted it, and Kaggle cancelled its session. `run.py` writes a claim into the project, so a second copy stops before it changes the project.
+- Add the reports `data/results/real_jira/report-jira-gemma-4-e4b-{base,sft,rl}.md`. The RL report has the hand-written `Why` cells.
+- `src/jira_comparison.py` now has Gemma 4 E4B. The figures are wider, because 6 models need more space for the labels.
+- The comparison and `docs/E3_REPORT_REAL_JIRA.md` now have all six models. The mean of 6 models after RL is 0.71 on the simulator and 0.72 on real Jira. 20 of 360 grades are different on the two systems, and McNemar gives p ≥ 0.5 for all 18 pairs.
+- Merge `main` into the branch `83-e3-real-jira` after the job, so the six Jira runs use the same code.
+- `results_real_jira.csv` now has all ten models, as `results_baseline.csv`: the column `group` is `local` or `external`. The reference models have no SFT and no RL, so their values are in the `base_` columns. The file `results_real_jira_reference.csv` is removed. All columns now also have the cost and the tokens.
+- The time figure and the time tables of the two reports of real Jira no longer show the reset and the snapshots. These steps belong to the test, not to the work for the user. The CSV file keeps their values.

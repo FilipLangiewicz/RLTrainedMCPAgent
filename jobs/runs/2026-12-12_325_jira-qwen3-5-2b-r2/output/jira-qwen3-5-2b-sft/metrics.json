@@ -1,0 +1,174 @@
+{
+  "n": 20,
+  "score": 0.6,
+  "correct": 0.45,
+  "correct_refusal": 0.15,
+  "by_difficulty": {
+    "easy": {
+      "n": 7,
+      "score": 0.8571,
+      "correct": 0.8571,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 10,
+      "score": 0.3,
+      "correct": 0.3,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    },
+    "sprint": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 3.45,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.05,
+  "mean_input_tokens": 19033.85,
+  "mean_output_tokens": 143.9,
+  "mean_time_s": 16.947,
+  "total_time_s": 338.945,
+  "total_env_time_s": 160.989,
+  "total_input_tokens": 380677,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 2878,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 3,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 3,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "jira-qwen3-5-2b-sft",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/sft-v1/1"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "qwen3.5",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/base/1/qwen3.5-2b"
+      },
+      "tasks": {
+        "ids": [
+          "test-121",
+          "test-123",
+          "test-125",
+          "test-127",
+          "test-129",
+          "test-131",
+          "test-133",
+          "test-137",
+          "test-138",
+          "test-142",
+          "test-143",
+          "test-145",
+          "test-147",
+          "test-148",
+          "test-151",
+          "test-152",
+          "test-154",
+          "test-156",
+          "test-158",
+          "test-160"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "qwen3.5",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/base/1/qwen3.5-2b",
+      "revision": null,
+      "thinking": false,
+      "adapters": [
+        "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/sft-v1/1"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "1fadee93237c6dfe542530adf809d621e015ed96",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-12T01:01:16+00:00",
+    "wall_time_s": 503.921,
+    "shards": [
+      "0/1"
+    ]
+  }
+}

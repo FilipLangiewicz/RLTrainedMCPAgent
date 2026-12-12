@@ -1,0 +1,173 @@
+{
+  "n": 20,
+  "score": 0.5,
+  "correct": 0.35,
+  "correct_refusal": 0.15,
+  "by_difficulty": {
+    "easy": {
+      "n": 7,
+      "score": 0.5714,
+      "correct": 0.5714,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 10,
+      "score": 0.3,
+      "correct": 0.3,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    },
+    "sprint": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.6667,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 3.4,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.05,
+  "mean_input_tokens": 18040.15,
+  "mean_output_tokens": 95.3,
+  "mean_time_s": 19.44,
+  "total_time_s": 388.808,
+  "total_input_tokens": 360803,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 1906,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 3,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 2,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "jira-gemma-4-e2b-sft",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/sft-v1/1"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "gemma4",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/base/1/gemma-4-e2b"
+      },
+      "tasks": {
+        "ids": [
+          "test-121",
+          "test-123",
+          "test-125",
+          "test-127",
+          "test-129",
+          "test-131",
+          "test-133",
+          "test-137",
+          "test-138",
+          "test-142",
+          "test-143",
+          "test-145",
+          "test-147",
+          "test-148",
+          "test-151",
+          "test-152",
+          "test-154",
+          "test-156",
+          "test-158",
+          "test-160"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "gemma4",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/base/1/gemma-4-e2b",
+      "revision": null,
+      "thinking": false,
+      "adapters": [
+        "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/sft-v1/1"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "f650796b1bf45290f599d49f00336cbbb487dc57",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-11T23:24:16+00:00",
+    "wall_time_s": 463.572,
+    "shards": [
+      "0/1"
+    ]
+  }
+}

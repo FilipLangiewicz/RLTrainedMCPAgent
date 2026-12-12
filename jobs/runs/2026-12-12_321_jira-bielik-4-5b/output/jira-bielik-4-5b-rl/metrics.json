@@ -1,0 +1,176 @@
+{
+  "n": 20,
+  "score": 0.8,
+  "correct": 0.7,
+  "correct_refusal": 0.1,
+  "by_difficulty": {
+    "easy": {
+      "n": 7,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 10,
+      "score": 0.7,
+      "correct": 0.7,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.0,
+      "correct_refusal": 0.6667
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 2,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 0.6667,
+      "correct": 0.0,
+      "correct_refusal": 0.6667
+    },
+    "sprint": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 4.0,
+  "mean_invalid_calls": 0.05,
+  "mean_tool_errors": 0.05,
+  "mean_input_tokens": 18722.0,
+  "mean_output_tokens": 183.95,
+  "mean_time_s": 36.222,
+  "total_time_s": 724.448,
+  "total_env_time_s": 180.688,
+  "total_input_tokens": 374440,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 3679,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 1,
+    "invalid_call_tasks": 1,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 0,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "jira-bielik-4-5b-rl",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1",
+          "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/rl-v1/1"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "bielik",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/base/1/bielik-4.5b"
+      },
+      "tasks": {
+        "ids": [
+          "test-121",
+          "test-123",
+          "test-125",
+          "test-127",
+          "test-129",
+          "test-131",
+          "test-133",
+          "test-137",
+          "test-138",
+          "test-142",
+          "test-143",
+          "test-145",
+          "test-147",
+          "test-148",
+          "test-151",
+          "test-152",
+          "test-154",
+          "test-156",
+          "test-158",
+          "test-160"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "bielik",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/base/1/bielik-4.5b",
+      "revision": null,
+      "thinking": false,
+      "adapters": [
+        "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1",
+        "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/rl-v1/1"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "2b8baf3702e3cfd884af665c45a6e5e36cbe7d78",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-12T04:26:48+00:00",
+    "wall_time_s": 908.512,
+    "shards": [
+      "0/1"
+    ]
+  }
+}
