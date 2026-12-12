@@ -279,12 +279,13 @@ def plot_training(rows):
     for k, m in enumerate(LOCAL):
         gain_sft = pick(rows, m, "sft")["score_all"] - pick(rows, m)["score_all"]
         gain_rl = pick(rows, m, "rl")["score_all"] - pick(rows, m, "sft")["score_all"]
-        ax.text(s_hours[k] + r_hours[k] + 1, k, f"SFT {gain_sft:+.3f}, RL {gain_rl:+.3f}", va="center",
+        note = ", RL only epoch 1 of 3" if m in stopped_early() else ""
+        ax.text(s_hours[k] + r_hours[k] + 1, k, f"SFT {gain_sft:+.3f}, RL {gain_rl:+.3f}{note}", va="center",
                 fontsize=8, color=TEXT)
     ax.set_yticks(y, LOCAL)
     ax.invert_yaxis()
     ax.set_xlabel("Hours of training on 2 × T4 GPU (Kaggle)", color=TEXT)
-    ax.set_xlim(0, max(a + b for a, b in zip(s_hours, r_hours)) * 1.35)
+    ax.set_xlim(0, max(a + b for a, b in zip(s_hours, r_hours)) * 1.6)
     ax.set_title("Training time and change of the test score", color=TEXT, loc="left")
     ax.legend(frameon=False, loc="upper right")
     style(ax)
@@ -340,6 +341,17 @@ def table(header: list[str], lines: list[list]) -> str:
     return "\n".join(out)
 
 
+def stopped_early() -> dict[str, float]:
+    """The models with an RL run that stopped after epoch 1, and the estimated RL hours of all 3 epochs."""
+    rl = read_csv(RESULTS / "rl/results_rl.csv")
+    return {m: float(r["rl_gpu_hours_all_epochs_estimate"]) for m, r in rl.items()
+            if r["rl_stopped_after_epoch_1"] == "True"}
+
+
+def stop_mark(model: str) -> str:
+    return " \\*\\*" if model in stopped_early() else ""
+
+
 def print_tables(rows):
     counts = task_counts()
     print("## Data\n")
@@ -382,7 +394,7 @@ def print_tables(rows):
         per_hour = 3600 / r["time_per_task_s"]
         lines.append([m + (" after RL" if st == "rl" else ""), f"{r['score_all']:.3f}", r["time_per_task_s"],
                       f"{per_hour:.0f}", f"{r['cost_usd']:.2f}", f"{r['cost_per_correct_task_usd'] * 100:.2f}",
-                      r["train_gpu_hours"] if st == "rl" else "–"])
+                      (f"{r['train_gpu_hours']}{stop_mark(m)}" if st == "rl" else "–")])
     print(table(["Model", "Score", "Time of a task (s)", "Tasks in one hour", "Cost of 200 tasks (USD)",
                  "Cost of a correct task (cent)", "Training (GPU h)"], lines))
 
@@ -394,12 +406,16 @@ def print_tables(rows):
         gain_sft = s["score_all"] - pick(rows, m)["score_all"]
         gain_rl = r["score_all"] - s["score_all"]
         rl_h = round(r["train_gpu_hours"] - s["train_gpu_hours"], 1)
-        lines.append([m, s["train_gpu_hours"], sft_csv[m]["best_epoch"], f"{gain_sft:+.3f}", rl_h, f"{gain_rl:+.3f}",
-                      r["train_gpu_hours"]])
+        lines.append([m, s["train_gpu_hours"], sft_csv[m]["best_epoch"], f"{gain_sft:+.3f}", f"{rl_h}{stop_mark(m)}",
+                      f"{gain_rl:+.3f}", f"{r['train_gpu_hours']}{stop_mark(m)}"])
     print(table(["Model", "SFT (h)", "Best SFT epoch", "SFT change", "RL (h)", "RL change", "All (h)"], lines))
     sft_sum = sum(pick(rows, m, "sft")["train_gpu_hours"] for m in LOCAL)
     all_sum = sum(pick(rows, m, "rl")["train_gpu_hours"] for m in LOCAL)
     gain = {st: np.mean([pick(rows, m, st)["score_all"] for m in LOCAL]) for st in STAGES}
+    for m, estimate in stopped_early().items():
+        sft_h = pick(rows, m, "sft")["train_gpu_hours"]
+        print(f"{m}: RL stopped after epoch 1; estimate of RL for 3 epochs {estimate:.0f} h, "
+              f"SFT and RL {sft_h + estimate:.0f} h")
     print(f"hours: SFT {sft_sum:.1f}, RL {all_sum - sft_sum:.1f}, all {all_sum:.1f}, RL share {(all_sum - sft_sum) / all_sum:.0%}")
     print(f"mean change: SFT {gain['sft'] - gain['base']:+.3f}, RL {gain['rl'] - gain['sft']:+.3f}")
     rl_csv = read_csv(RESULTS / "rl/results_rl.csv")

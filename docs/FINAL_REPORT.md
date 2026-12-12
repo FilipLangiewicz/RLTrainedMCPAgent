@@ -153,11 +153,13 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 | Qwen3.5-2B after RL | 0.660 | 18.8 | 191 | 0.00 | 0.00 | 40.6 |
 | Qwen3.5-4B after RL | 0.770 | 35.1 | 103 | 0.00 | 0.00 | 71.8 |
 | Gemma 4 E2B after RL | 0.605 | 18.5 | 195 | 0.00 | 0.00 | 34.2 |
-| Gemma 4 E4B after RL | 0.675 | 35.8 | 101 | 0.00 | 0.00 | 83.2 |
+| Gemma 4 E4B after RL | 0.675 | 35.8 | 101 | 0.00 | 0.00 | 83.2 \*\* |
 | Haiku 5.5 | 0.785 | 3.8 | 947 | 0.16 | 0.10 | – |
 | Sonnet 5.5 | 0.945 | 4.0 | 900 | 3.02 | 1.60 | – |
 | Opus 5.5 | 0.980 | 6.1 | 590 | 4.93 | 2.52 | – |
 | Gemini 4 Argon | 0.980 | 56.4 | 64 | 5.60 | 2.86 | – |
+
+\*\* The RL run of Gemma 4 E4B stopped after epoch 1 of 3. The estimate for all 3 epochs is 113 hours of RL, or 124 hours of SFT and RL.
 
 - The time of a task is the mean of the 200 test tasks: the generation of the model and the tool calls. "Tasks in one hour" is for one copy of the model, with one task after the other.
 - The cost of an external model is the API price of its tokens. The local models have no API fee. They need a GPU, and the table does not give a price for it.
@@ -175,7 +177,9 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 | Qwen3.5-2B | 13.2 | 1 | +0.445 | 27.4 | +0.080 | 40.6 |
 | Qwen3.5-4B | 21.0 | 1 | +0.265 | 50.8 | +0.065 | 71.8 |
 | Gemma 4 E2B | 7.2 | 1 | +0.255 | 27.0 | +0.045 | 34.2 |
-| Gemma 4 E4B | 11.2 | 1 | +0.365 | 72.0 | -0.015 | 83.2 |
+| Gemma 4 E4B | 11.2 | 1 | +0.365 | 72.0 \*\* | -0.015 | 83.2 \*\* |
+
+\*\* The RL run of Gemma 4 E4B stopped after epoch 1 of 3. The estimate for all 3 epochs is 113 hours of RL, or 124 hours of SFT and RL.
 
 - The hours are the time of the runs that made the adapters, on 2 × T4 GPU. They include the validation, but not the test.
 - SFT took 66.2 hours for all six models, and RL took 214.2 hours. RL took 76% of the time and gave a mean change of +0.036. SFT gave +0.395.
