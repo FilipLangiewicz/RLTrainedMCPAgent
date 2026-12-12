@@ -1,7 +1,7 @@
 Demo videos of the agent on real Jira
 
 Each video is a replay of a real run of a model on the Jira project DATA (job of the test on real Jira).
-The replay sends the same tool calls again, in the same order. The browser shows Jira as the author of the task sees it.
+The replay sends the same tool calls again, in the same order. For each video, the browser is logged in as the person who wrote the request, for example Joanna Kurek. The changes in Jira come from the account of the agent.
 The subtitles show the request, each call, each result or error, the answer of the agent and the grade of the verifier.
 The recorded run of each video is in trajectories/.
 

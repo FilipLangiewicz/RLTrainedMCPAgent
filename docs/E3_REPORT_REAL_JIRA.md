@@ -125,7 +125,7 @@ The real server adds two errors that the simulator does not give:
 
 ## Demo videos
 
-The folder `demo/` has eight replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
+The folder `demo/` has eight replays of real runs on the Jira project. For each video, the browser is logged in as the person who wrote the request, for example Joanna Kurek. The changes in Jira come from the account of the agent. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
 
 | Video | Model | Task | Grade |
 |---|---|---|---|
