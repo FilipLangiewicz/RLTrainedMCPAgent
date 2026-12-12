@@ -66,18 +66,17 @@ The selection has 7 `easy`, 10 `multi_step` and 3 `refusal` tasks. One `easy` ta
 
 The values are the mean time of a task in seconds.
 
-| Model | Base: simulator | Base: Jira | SFT: simulator | SFT: Jira | RL: simulator | RL: Jira | Reset and snapshots on Jira |
-|---|---|---|---|---|---|---|---|
-| Gemma 4 E2B | 9.8 | 11.1 | 12.7 | 20.7 | 15.8 | 30.0 | 6.6 to 7.1 |
-| Bielik 1.5B | 17.2 | 16.1 | 9.5 | 15.9 | 11.7 | 17.3 | 8.8 to 11.0 |
-| Qwen3.5-2B | 21.5 | 45.7 | 12.1 | 16.9 | 13.5 | 29.8 | 7.5 to 8.1 |
-| Qwen3.5-4B | 55.8 | 43.6 | 27.3 | 32.3 | 29.8 | 39.6 | 6.0 to 6.6 |
-| Bielik 4.5B | 48.9 | 96.2 | 28.4 | 34.7 | 27.0 | 36.2 | 8.8 to 9.2 |
-| Gemma 4 E4B | 16.3 | 17.6 | 31.8 | 36.3 | 37.7 | 38.8 | 7.4 to 9.0 |
+| Model | Base: simulator | Base: Jira | SFT: simulator | SFT: Jira | RL: simulator | RL: Jira |
+|---|---|---|---|---|---|---|
+| Gemma 4 E2B | 9.8 | 11.1 | 12.7 | 20.7 | 15.8 | 30.0 |
+| Bielik 1.5B | 17.2 | 16.1 | 9.5 | 15.9 | 11.7 | 17.3 |
+| Qwen3.5-2B | 21.5 | 45.7 | 12.1 | 16.9 | 13.5 | 29.8 |
+| Qwen3.5-4B | 55.8 | 43.6 | 27.3 | 32.3 | 29.8 | 39.6 |
+| Bielik 4.5B | 48.9 | 96.2 | 28.4 | 34.7 | 27.0 | 36.2 |
+| Gemma 4 E4B | 16.3 | 17.6 | 31.8 | 36.3 | 37.7 | 38.8 |
 
-- The time of a task is the time of the agent: the generation of the model and the tool calls. The reset and the snapshots are in a separate column.
+- The time of a task is the time of the agent: the generation of the model and the tool calls.
 - After RL, a task on real Jira takes 1 to 16 s more than on the simulator. Each tool call is a request to Jira through the server process.
-- The reset and the two snapshots take 6 to 11 s for each task. The simulator does not need them.
 - The runs on the simulator and on Jira are different Kaggle jobs with T4 GPUs. A base model with many loops makes the time less stable.
 
 ## Reference models
@@ -98,7 +97,6 @@ The reference models of the baseline ran on the same 20 tasks on real Jira: Haik
 - The best local model (Qwen3.5-4B after RL, 0.85) is between Haiku 5.5 (0.75) and Sonnet 5.5 (0.95).
 - All four reference models fail test-154. Sonnet 5.5 and Opus 5.5 write "? Thank you!" of the request into the comment, and Argon writes "?". Haiku 5.5 makes no call and asks for the project key.
 - A task of a Claude model takes 9 to 12 s on real Jira, and a task of Argon takes 25 s. A task of a local model after RL takes 17 to 40 s on a T4 GPU.
-- The reset and the snapshots take 4 to 8 s for each task. These values are not in the time of a task.
 - The cost on real Jira is 1.9 to 4.5 times the cost on the simulator, with almost the same number of tokens.
 - For the three Claude models, 89% to 93% of the input tokens came from the cache of the service on the simulator. On real Jira, only 21% to 29% did. A probable reason: the real server gives a new order of the default of the argument `fields` at each start. Thus the tool list of a task is different from the tool list of the task before.
 - Argon has the same part of cached tokens on the two systems (44% and 43%). The data does not show why its cost is 1.9 times higher.

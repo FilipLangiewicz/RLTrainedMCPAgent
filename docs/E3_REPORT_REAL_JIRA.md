@@ -93,18 +93,17 @@ The reference models of the baseline did the same 20 tasks on real Jira, with th
 
 ![Time of a task after RL](../data/results/real_jira/figures/2-time-after-rl.png)
 
-| Model | RL: simulator (s) | RL: Jira, agent (s) | RL: Jira, reset and snapshots (s) |
-|---|---|---|---|
-| Gemma 4 E2B | 15.8 | 30.0 | 7.1 |
-| Bielik 1.5B | 11.7 | 17.3 | 8.8 |
-| Qwen3.5-2B | 13.5 | 29.8 | 8.1 |
-| Qwen3.5-4B | 29.8 | 39.6 | 6.6 |
-| Bielik 4.5B | 27.0 | 36.2 | 9.0 |
-| Gemma 4 E4B | 37.7 | 38.8 | 9.0 |
+| Model | RL: simulator (s) | RL: Jira (s) |
+|---|---|---|
+| Gemma 4 E2B | 15.8 | 30.0 |
+| Bielik 1.5B | 11.7 | 17.3 |
+| Qwen3.5-2B | 13.5 | 29.8 |
+| Qwen3.5-4B | 29.8 | 39.6 |
+| Bielik 4.5B | 27.0 | 36.2 |
+| Gemma 4 E4B | 37.7 | 38.8 |
 
-- The values are the mean time of a task after RL. The agent time is the generation of the model and the tool calls.
+- The values are the mean time of a task after RL. This time is the generation of the model and the tool calls.
 - On real Jira, a task takes 1 to 16 s more. Each tool call is a request to Jira through the server process.
-- The reset and the two snapshots take 6 to 11 s more for each task. The 3 variants of one model take 26 to 65 minutes on 20 tasks, without the installation.
 
 ## Main errors on real Jira
 

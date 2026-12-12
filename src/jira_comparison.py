@@ -189,17 +189,15 @@ def plot_time(rows):
     fig, ax = plt.subplots(figsize=(9, 4.2))
     x = np.arange(len(have))
     width = 0.38
-    env = [r["rl_jira_env_time_s"] or 0.0 for r in have]
+    # The reset and the snapshots belong to the test, not to the work for the user, so the figure leaves them out.
     ax.bar(x - width / 2 - 0.01, [r["rl_sim_task_time_s"] for r in have], width, color=BEFORE, label="Simulator")
-    ax.bar(x + width / 2 + 0.01, [r["rl_jira_task_time_s"] for r in have], width, color=JIRA, label="Real Jira: agent")
-    ax.bar(x + width / 2 + 0.01, env, width, bottom=[r["rl_jira_task_time_s"] for r in have], color="#9fd8c7",
-           label="Real Jira: reset and snapshots")
+    ax.bar(x + width / 2 + 0.01, [r["rl_jira_task_time_s"] for r in have], width, color=JIRA, label="Real Jira")
     ax.set_xticks(x, [short(r["model"]) for r in have])
-    top = max([r["rl_sim_task_time_s"] for r in have] + [r["rl_jira_task_time_s"] + e for r, e in zip(have, env)])
+    top = max([r["rl_sim_task_time_s"] for r in have] + [r["rl_jira_task_time_s"] for r in have])
     ax.set_ylim(0, top * 1.35)  # Space for the legend above the bars.
     ax.set_ylabel("Mean time of a task (s)", color=TEXT)
     ax.set_title("Time of a task after RL, same 20 test tasks", color=TEXT, loc="left")
-    ax.legend(frameon=False, loc="upper left", ncol=3)
+    ax.legend(frameon=False, loc="upper left", ncol=2)
     style(ax)
     save(fig, "2-time-after-rl.png")
 
