@@ -5,7 +5,7 @@ model:
   thinking: false
   adapters:
   - /kaggle/input/idm-pro-gemma-4-e4b/transformers/sft-v1/1
-  - output:rl-gemma-4-e4b-v1a-r9/final
+  - output:rl-gemma-4-e4b-v1a-r9/best
   dtype: float16
   max_new_tokens: 1024
   device: auto
