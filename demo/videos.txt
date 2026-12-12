@@ -1,0 +1,34 @@
+Demo videos of the agent on real Jira
+
+Each video is a replay of a real run of a model on the Jira project DATA (job of the test on real Jira).
+The replay sends the same tool calls again, in the same order. The browser shows Jira as the author of the task sees it.
+The subtitles show the request, each call, each result or error, the answer of the agent and the grade of the verifier.
+The recorded run of each video is in trajectories/.
+
+test-148-qwen3-5-4b-rl.mp4 (2:25)
+  Model: Qwen3.5-4B after RL. Author of the task: Joanna Kurek.
+  Request: give all unassigned bugs of the current sprint to Marek.
+  The agent finds the three bugs. The search for "Mark" and "Marko" finds nobody.
+  Then it tries "Marek", finds Marek Sobczak and assigns the three bugs to him.
+  Grade: correct.
+
+test-152-qwen3-5-4b-rl.mp4 (1:03)
+  Model: Qwen3.5-4B after RL. Author of the task: Igor Kwiatkowski.
+  Request: DATA-12 is complete; set the status Done, log 1h and add a comment.
+  The agent reads the transitions, uses the transition Done, adds the worklog and the comment.
+  Grade: correct.
+
+test-131-bielik-4-5b-rl.mp4 (1:45)
+  Model: Bielik 4.5B after RL. Author of the task: Igor Kwiatkowski.
+  Request: mark the typo in the chart as done.
+  The agent finds DATA-14 with the word "literówka". The real server refuses the status field of update_issue.
+  The agent reads the transitions and uses the transition 51 (Done).
+  Grade: correct.
+
+test-142-qwen3-5-2b-rl.mp4 (1:49)
+  Model: Qwen3.5-2B after RL. Author of the task: Igor Kwiatkowski.
+  Request: create a bug with the priority Highest and assign it to Łukasz.
+  Two calls fail on the real server, because the agent puts the assignee into additional_fields.
+  The third call creates the bug without a priority. Then the agent assigns it to Łukasz Ostrowski.
+  The answer tells that the bug has the priority Highest, but it has Medium.
+  Grade: incorrect.
