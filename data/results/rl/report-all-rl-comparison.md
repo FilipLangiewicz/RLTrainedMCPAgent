@@ -2,7 +2,7 @@
 
 This file compares six local models on the frozen test set of 200 tasks: before SFT, after SFT and after RL. All runs use the prompt `v3`, `float16`, greedy generation and the same hard limits. All numbers are in `results_rl.csv`. The script `src/rl_comparison.py` makes the CSV file and the figures from the `results.jsonl` files of the runs and from the records of the RL jobs.
 
-The team stopped the RL run of Gemma 4 E4B after epoch 1, because its validation score did not go up. Its rows have the note \*\*.
+The team stopped the RL run of Gemma 4 E4B after epoch 1. Its rows have the note \*\*, which gives the reasons.
 
 ## How to read the score
 
@@ -29,7 +29,10 @@ The model gets 1 point for a task with the grade `correct` or `correct_refusal`.
 | Gemma 4 E4B \*\* | 0.325 | 0.690 | 0.675 | -0.015 | 72.0 \*\* | 3 | 6 | 5.1e-01 |
 
 - \* The adapter `final/` (step 161). The validation did not select it: by the rule of the selection, the result of Bielik 4.5B is the SFT model (0.670).
-- \*\* Only epoch 1 (121 steps) and 4 steps of epoch 2: 125 steps of RL. The team stopped the run, because the validation score did not go up in epoch 1. The estimated time for all 3 epochs is 113 GPU hours (about 169 steps).
+- \*\* Only epoch 1 (121 steps) and 4 steps of epoch 2: 125 steps of RL. The team stopped the run after epoch 1 for these reasons:
+  - The validation score did not go up (0.900 to 0.908).
+  - The training was very slow on the limited compute resources (2 × T4 GPU, about 30 GPU hours each week for one account). One step took 0.5 GPU hours in epoch 1 and 0.9 GPU hours in epoch 2. The estimated time for all 3 epochs is 113 GPU hours (about 169 steps).
+  - Nine CUDA errors (illegal memory access) stopped the jobs. After each error, a new attempt started from the last checkpoint. One error lost 15 steps.
 - "Solved only after RL" counts the tasks that the model solves after RL, but not after SFT. "Solved only after SFT" counts the reverse.
 - The column `p` is the result of a paired test (McNemar, exact, two-sided) on these two counts.
 - "GPU hours of RL" is the time of all jobs of the selected RL run on 2 T4 GPUs. It does not include the evaluation and the variants that the team did not select.
