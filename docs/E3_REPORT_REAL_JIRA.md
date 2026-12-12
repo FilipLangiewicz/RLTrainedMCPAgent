@@ -87,7 +87,7 @@ The reference models of the baseline did the same 20 tasks on real Jira, with th
 - The reference models also keep their score on real Jira.
 - The best local model (0.85) is between Haiku 5.5 (0.75) and Sonnet 5.5 (0.95). The local models cost no money, but a task takes 17 to 40 s on a T4 GPU.
 - On real Jira, the Claude models use the cache of the service much less than on the simulator. Thus their cost is 2.9 to 4.5 times higher. The details are in `data/results/real_jira/report-all-real-jira-comparison.md`.
-- The reports of the reference models are `data/results/real_jira/report-out-jira-<model>.md`. They have no `Why` cells, as the reports of the baseline.
+- The reports of the reference models are `data/results/real_jira/report-out-jira-<model>.md`.
 
 ## Time
 
