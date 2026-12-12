@@ -49,7 +49,7 @@ MODELS = [
         ("2026-11-06_22_baseline-bielik-1-5b-v3-v2", "baseline-bielik-1-5b-v3-v2"),
         ("2026-12-03_100_sft-bielik-1-5b-v1-test", "sft-bielik-1-5b-v1-test"),
         ("2026-12-09_213_rl-bielik-1-5b-v1", "rl-bielik-1-5b-v1-test"))),
-    ("Qwen3.5-2B", "2026-12-12_331_jira-qwen3-5-2b-r3", "qwen3-5-2b", (
+    ("Qwen3.5-2B", "2026-12-12_325_jira-qwen3-5-2b-r2", "qwen3-5-2b", (
         ("2026-12-05_134_baseline-qwen3-5-2b-v3", "baseline-qwen3-5-2b-v3"),
         ("2026-12-05_138_sft-qwen3-5-2b-v1-fix", "sft-qwen3-5-2b-v1-fix-test"),
         ("2026-12-09_245_rl-qwen3-5-2b-v1a", "rl-qwen3-5-2b-v1a-test"))),

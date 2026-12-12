@@ -1014,5 +1014,5 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Thus a model that wants `Done` can select 41 and get `Cancelled`. Gemma 4 E2B did this in test-131.
 - The admin removed the property. Now the names are Backlog (11), In Progress (21), In review (31), Cancelled (41) and Done (51), as on the simulator.
 - The check of `src/remote.py` now stops if the name of a transition is not the name of its status, or if an id goes to another status than on the simulator.
-- Jobs 311 and 323 ran with the wrong names, and job 325 changed during its run. Jobs 327, 329 and 331 repeat these three models.
+- Jobs 311 and 323 ran with the wrong names. Jobs 327 and 329 repeat the first two models. Job 325 started its tasks after the fix, so its result is valid.
 - The client of `src/remote.py` now tries a request again after a broken connection (job 315), except a POST. The job scripts try a stopped variant two more times with `--resume`.
