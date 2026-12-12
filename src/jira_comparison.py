@@ -3,7 +3,7 @@
 The script reads the grade and the time of each task from `results.jsonl`. It reads the test runs on the
 simulator and the runs on real Jira. The runs on the simulator are the runs of the SFT and RL comparisons. The script compares
 each model before SFT, after SFT and after RL on the 20 tasks of real Jira, with a paired test (McNemar, exact,
-two-sided). It skips a model without results of real Jira. Thus Gemma 4 E4B only needs the script again.
+two-sided). It skips a model without results of real Jira.
 
 Usage: python -m src.jira_comparison [--sim-ref <git ref>]
 """
@@ -62,6 +62,10 @@ MODELS = [
         ("2026-11-06_23_baseline-bielik-4-5b-v3-v2", "baseline-bielik-4-5b-v3-v2"),
         ("2026-12-05_114_sft-bielik-4-5b-v1-test", "sft-bielik-4-5b-v1-test"),
         ("2026-12-09_243_rl-bielik-4-5b-v1", "rl-bielik-4-5b-v1-test"))),
+    ("Gemma 4 E4B", "2026-12-12_337_jira-gemma-4-e4b", "gemma-4-e4b", (
+        ("2026-11-06_21_baseline-gemma-4-e4b-v2", "baseline-gemma-4-e4b-v2"),
+        ("2026-12-05_116_sft-gemma-4-e4b-v1-test", "sft-gemma-4-e4b-v1-test"),
+        ("2026-12-12_275_rl-gemma-4-e4b-v1a", "rl-gemma-4-e4b-v1a-test"))),
 ]
 
 # The reference models of the baseline (job 35 on the simulator, job 333 on real Jira): display name and codename.
