@@ -1016,3 +1016,13 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The check of `src/remote.py` now stops if the name of a transition is not the name of its status, or if an id goes to another status than on the simulator.
 - Jobs 311 and 323 ran with the wrong names. Jobs 327 and 329 repeat the first two models. Job 325 started its tasks after the fix, so its result is valid.
 - The client of `src/remote.py` now tries a request again after a broken connection (job 315), except a POST. The job scripts try a stopped variant two more times with `--resume`.
+
+## 2026-12-12: Results on real Jira
+
+- Five models ran on real Jira: Gemma 4 E2B (job 327), Bielik 1.5B (329), Qwen3.5-2B (325), Qwen3.5-4B (319) and Bielik 4.5B (321). Each job ran the base model, `sft-v1` and `rl-v1` on the same 20 test tasks.
+- After RL, the scores on real Jira are 0.50 to 0.85. The mean score of the five models after SFT and after RL is the same as on the simulator.
+- 17 of 300 grades are different on the two systems. McNemar gives p ≥ 0.5 for all pairs of runs.
+- `status` in `fields` of `jira_update_issue` fails on the real server. The simulator accepts it. Bielik 4.5B after RL used the transition after the error.
+- New file `docs/E3_REPORT_REAL_JIRA.md`: the goal, the method, the differences of the two systems, the results, the time and the errors.
+- New file `data/results/real_jira/report-all-real-jira-comparison.md`: the comparison of all models. The reports of all runs are in the same folder. Only the RL reports have the `Why` cells.
+- Gemma 4 E4B gets its run when its RL adapter is ready.
