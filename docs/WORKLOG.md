@@ -1041,3 +1041,9 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Fixes of the replay: the subtitle stays on the page after Jira changes the page, and a new issue key of the replay goes into the subtitles and the addresses of the pages.
 - Four videos in `demo/` (5.4 MB), with their recorded runs in `demo/trajectories/`: test-148 and test-152 of Qwen3.5-4B after RL, test-142 of Qwen3.5-2B after RL (incorrect) and test-131 of Bielik 4.5B after RL.
 - The E3 report tells that the agent works with its own account, and that a real deployment must work for the person who gives the task.
+
+## 2026-12-12: Reference models on real Jira (job 333)
+
+- Add `jobs/runs/2026-12-12_333_jira-reference/task.py`, a private benchmark task of Kaggle on `gpla77`. Only a benchmark task has the model proxy. The models and the settings are the same as in job 35.
+- The task starts the real tool server and checks the account of the token, as the Jira jobs of the local models do. One model runs at a time.
+- A reference report on a remote environment also gives the time of the resets and snapshots. Thus the time of the local models and of the reference models can be compared.

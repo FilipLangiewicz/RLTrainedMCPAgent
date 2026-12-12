@@ -233,7 +233,9 @@ def write_report(output_dir: Path, reference: bool = False) -> None:
                    f"Tool calls: native. Python: {run.get('python')}."), ""]
         lines += [(f"Time of all tasks: {metrics['total_time_s']:.0f} s. Input tokens: {metrics['total_input_tokens']}, "
                    f"of these cached: {metrics['total_cached_input_tokens']}. Output tokens: {metrics['total_output_tokens']}. "
-                   f"Cost: {metrics['total_cost_usd']:.2f} USD."), ""]
+                   f"Cost: {metrics['total_cost_usd']:.2f} USD."
+                   + (f" Time of the resets and snapshots of the environment: {metrics['total_env_time_s']:.0f} s."
+                      if metrics.get("total_env_time_s") else "")), ""]
     else:
         lines += ["## What SFT and RL must teach", "", COMMENT_PLACEHOLDER, ""]
     why_title, why_rule = ("", "") if reference else (" Why |", "---|")
