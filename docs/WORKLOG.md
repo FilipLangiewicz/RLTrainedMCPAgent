@@ -1206,3 +1206,7 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - Add the report `data/results/rl/report-rl-gemma-4-e4b-v1a-test.md` (idm-pro-052), with the hand-written `Why` cells and the section "What SFT and RL must teach". Of the 65 incorrect tasks, most search the topic in the summary and not in the labels, repeat an empty search, or put the comment into the worklog.
 - `src/rl_comparison.py` now has the jobs of Gemma 4 E4B, the evaluation of job 275 and the estimate for all epochs. The evaluation can take `best/` from an earlier job of the run, if the best step is not after the end of that job. The figures and `report-all-rl-comparison.md` now show all six models, with the note \*\* for Gemma 4 E4B.
 - The adapter `best/` of step 25 is now in the Kaggle Model `combainsidm/idm-pro-gemma-4-e4b`, variation `transformers/rl-v1`, version 1. `docs/MODELS.md` has its row. Job 281 on `jankombajn` read the variation and found the same SHA-256 for all 3 files. The local copy of the adapter was deleted after the upload.
+
+## 2026-12-12: E3 report with Gemma 4 E4B
+
+- `docs/E3_REPORT.md` now has the RL result of Gemma 4 E4B: test 0.675 (SFT: 0.690), step 25, 72 GPU hours, with the note \*\* for the stop after epoch 1. The figures come from `src/rl_comparison.py` on branch `79-rl-settings`.
