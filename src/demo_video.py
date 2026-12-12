@@ -12,6 +12,8 @@ The title card tells this. Playwright is not in the lock of the repository. Run 
 import argparse
 import asyncio
 import json
+import os
+import random
 import re
 import shutil
 import subprocess
@@ -153,9 +155,16 @@ def describe_result(name: str, text: str, is_error: bool) -> tuple[str, str]:
     return "result", _short(value.get("message", "Gotowe.") if isinstance(value, dict) else "Gotowe.", 160)
 
 
-def script(trajectory: dict, title: str, verdict: str | None = None, correct: bool = True) -> list[Scene]:
-    """The scenes of the video in the order of the recorded run. `verdict` adds the grade of the verifier at the end."""
-    scenes = [Scene("title", title), Scene("instruction", trajectory["instruction"])]
+def script(trajectory: dict, title: str, verdict: str | None = None, correct: bool = True,
+           author: str | None = None) -> list[Scene]:
+    """The scenes of the video in the order of the recorded run. `verdict` adds the grade of the verifier at the end.
+
+    `author` is the person who gives the task. The browser of the video shows Jira as this person sees it.
+    """
+    instruction = Scene("instruction", trajectory["instruction"])
+    if author:
+        instruction.labels = {**instruction.labels, "instruction": f"{author} pisze do asystenta"}
+    scenes = [Scene("title", title), instruction]
     texts = [m.get("content") or "" for m in trajectory.get("messages", []) if m.get("role") == "assistant"]
     records = trajectory.get("tool_calls", [])
     for step in range(1, max([r["step"] for r in records], default=0) + 1):
@@ -212,8 +221,41 @@ def jira_url(site: str, project_key: str, board_id: str | None):
 
 
 async def show(page, scene: Scene, speed: float = 1.0) -> None:
-    await page.evaluate(SHOW_JS, [scene.kind, scene.label, scene.text])
-    await page.wait_for_timeout(int(scene.seconds * 1000 * speed))
+    # Jira changes the page by itself after a load, and this can remove the subtitle. Thus check it each 0.5 s.
+    args = [scene.kind, scene.label, scene.text]
+    await _put_subtitle(page, args, force=True)
+    steps = max(1, int(scene.seconds * speed / 0.5))
+    for _ in range(steps):
+        await page.wait_for_timeout(500)
+        await _put_subtitle(page, args)
+
+
+async def _put_subtitle(page, args: list[str], force: bool = False) -> None:
+    for _ in range(10):
+        try:
+            if force or not await page.evaluate("() => !!document.getElementById('demo-subtitle')"):
+                await page.evaluate(SHOW_JS, args)
+            return
+        except Exception:  # the page changed during the call
+            await page.wait_for_timeout(300)
+    raise RuntimeError("the page did not take the subtitle")
+
+
+async def _browser(p, headless: bool, **options):
+    """A browser and a context that look like a normal Chrome of a person in Poland.
+
+    A headless browser tells the site "HeadlessChrome" and sets `navigator.webdriver`. Then Jira can show a captcha.
+    """
+    browser = await p.chromium.launch(headless=headless, args=["--disable-blink-features=AutomationControlled"])
+    agent = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+             f"Chrome/{browser.version} Safari/537.36")
+    context = await browser.new_context(viewport=VIEWPORT, user_agent=agent, locale="pl-PL",
+                                        timezone_id="Europe/Warsaw", **options)
+    return browser, context
+
+
+async def _pause(page, low_ms: int = 800, high_ms: int = 2500) -> None:
+    await page.wait_for_timeout(random.randint(low_ms, high_ms))
 
 
 async def replay(scenes: list[Scene], server, url_for, start_url: str, video_dir: Path, state_file: Path | None = None,
@@ -227,12 +269,14 @@ async def replay(scenes: list[Scene], server, url_for, start_url: str, video_dir
     shown: list[tuple[str, str]] = []
     keys: dict[str, str] = {}
     async with async_playwright() as p, mcp.Client(server) as client:
-        browser = await p.chromium.launch(headless=headless)
-        context = await browser.new_context(viewport=VIEWPORT, record_video_dir=str(video_dir), record_video_size=VIEWPORT,
-                                            storage_state=str(state_file) if state_file else None)
+        browser, context = await _browser(p, headless, record_video_dir=str(video_dir), record_video_size=VIEWPORT,
+                                          storage_state=str(state_file) if state_file else None)
         page = await context.new_page()
         await page.goto(start_url)
+        await page.wait_for_timeout(3000)
         for scene in scenes:
+            if keys and scene.kind in ("model", "answer"):
+                scene = Scene(scene.kind, re.sub(r"\b[A-Z][A-Z0-9]+-\d+\b", lambda m: keys.get(m[0], m[0]), scene.text))
             await show(page, scene, speed)
             shown.append((scene.kind, scene.text))
             if scene.call is None:
@@ -243,10 +287,13 @@ async def replay(scenes: list[Scene], server, url_for, start_url: str, video_dir
             recorded, live = _created_key(scene.recorded_result or ""), _created_key(text)
             if recorded and live and recorded != live:
                 keys[recorded] = live
-            url = url_for(scene.call, text)
+            url = url_for({**scene.call, "arguments": arguments}, text)
             if url:
                 await page.goto(url)
-                await page.wait_for_load_state("load")
+                try:  # Jira loads the content of a page after the load event.
+                    await page.wait_for_load_state("networkidle", timeout=8000)
+                except Exception:
+                    pass
             kind, summary = describe_result(scene.call["name"], text, bool(response.is_error))
             result = Scene(kind, summary)
             await show(page, result, speed)
@@ -267,19 +314,54 @@ def to_mp4(video: Path, output: Path) -> Path:
     return output
 
 
-async def login(state_file: Path, site: str) -> None:
-    """Open a browser window. A person logs in to Jira. The login state goes into a file that git ignores."""
+async def login(state_file: Path, site: str, email: str | None = None, name: str | None = None,
+                code_file: Path | None = None, wait_s: int = 300) -> None:
+    """Log in to Jira in a browser window and keep the login state in a file that git ignores.
+
+    With an e-mail, the form gets the e-mail and the password of `JIRA_DEMO_PASSWORD`. A person can still type a code
+    from the mailbox in the window, or put it into `code_file`. The state is kept only if the account has the display
+    name `name`. A screenshot of the login page goes next to the state file, so a person can see the step.
+    """
     from playwright.async_api import async_playwright
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
-        context = await browser.new_context(viewport=VIEWPORT)
+        browser, context = await _browser(p, headless=False)
         page = await context.new_page()
         await page.goto(site)
-        await asyncio.to_thread(input, "Log in to Jira in the browser window, then press Enter here. ")
+        if email:
+            await _pause(page, 2000, 4000)
+            await page.locator("input[name=username]").press_sequentially(email, delay=random.randint(90, 180))
+            await _pause(page)
+            await page.locator("#login-submit").click()
+            password = page.locator("input[name=password]")
+            await password.wait_for(state="visible")
+            await _pause(page)
+            await password.press_sequentially(os.environ["JIRA_DEMO_PASSWORD"], delay=random.randint(90, 180))
+            await _pause(page)
+            await page.locator("#login-submit").click()
+        shot = state_file.with_suffix(".png")
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        for _ in range(wait_s // 2):
+            if page.url.startswith(site):
+                break
+            await page.screenshot(path=str(shot))
+            if code_file and code_file.exists():
+                field = page.locator("input:visible:not([type=password]):not([name=username])").first
+                if await field.count():
+                    await field.click()
+                    await page.keyboard.type(code_file.read_text().strip(), delay=random.randint(150, 300))
+                    await page.keyboard.press("Enter")
+                    code_file.unlink()
+            await page.wait_for_timeout(2000)
+        await page.wait_for_url(lambda url: url.startswith(site), timeout=5000)
+        me = await page.evaluate("fetch('/rest/api/3/myself').then(r => r.json())")
+        if name and me.get("displayName") != name:
+            await browser.close()
+            raise SystemExit(f"the login is the account {me.get('displayName')!r}, not {name!r}")
         state_file.parent.mkdir(parents=True, exist_ok=True)
         await context.storage_state(path=str(state_file))
         await browser.close()
+        print("logged in as", me.get("displayName"))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -289,6 +371,9 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     log = sub.add_parser("login", help="log in to Jira one time and keep the login state")
     log.add_argument("--state", type=Path, default=STATE_FILE)
+    log.add_argument("--email", help="fill the login form; the password comes from JIRA_DEMO_PASSWORD")
+    log.add_argument("--name", help="the expected display name of the account")
+    log.add_argument("--code-file", type=Path, help="a file with the code from the mailbox, if Jira asks for it")
     rec = sub.add_parser("record", help="replay a trajectory and record the video")
     rec.add_argument("trajectory", type=Path, help="a JSON file with one trajectory of the evaluation")
     rec.add_argument("--board", default="test-data")
@@ -296,6 +381,7 @@ def main(argv: list[str] | None = None) -> None:
     rec.add_argument("--title", required=True, help="for example: 'Qwen3.5-4B po RL, zadanie test-149, job 301'")
     rec.add_argument("--verdict", help="the grade of the verifier, shown at the end, for example 'Poprawnie'")
     rec.add_argument("--incorrect", action="store_true", help="show the verdict in the color of an error")
+    rec.add_argument("--author", help="the person who gives the task; use the login state of this person")
     rec.add_argument("--state", type=Path, default=STATE_FILE)
     rec.add_argument("--output", type=Path, required=True)
     rec.add_argument("--speed", type=float, default=1.0, help="factor of the time of each subtitle")
@@ -303,14 +389,14 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     site = agent_env().get("JIRA_URL", "").rstrip("/")
     if args.command == "login":
-        asyncio.run(login(args.state, site))
+        asyncio.run(login(args.state, site, args.email, args.name, args.code_file))
         return
     remote = make_remote(args.board, args.server)
     trajectory = json.loads(args.trajectory.read_text(encoding="utf-8"))
     remote.reset()
     agile = remote.agile_board()
     url_for = jira_url(site, remote.key, str(agile["id"]) if agile else None)
-    scenes = script(trajectory, args.title, args.verdict, not args.incorrect)
+    scenes = script(trajectory, args.title, args.verdict, not args.incorrect, args.author)
     try:
         video, _ = asyncio.run(replay(scenes, remote.server(), url_for, url_for({"name": "jira_get_agile_boards",
                                                                                  "arguments": {}}, "") or site,

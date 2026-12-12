@@ -109,3 +109,4 @@ The real server adds two errors that the simulator does not give:
 - The transitions of the first project had the names of the workflow template: 41 "Done" went to `Cancelled`. A model that wanted `Done` got `Cancelled`. We fixed the names, added a check, and ran the first two models again. Only the runs with the correct names are in this report.
 - A broken connection to Jira stopped one run. The client now tries a request again, except a request that creates an issue.
 - Jira shows a new name of a user in its user search only some minutes after the change.
+- The agent works with its own account. Thus Jira records the agent as the author of each change, also of a worklog for the work of a person. In a real deployment, the agent must work for the person who gives the task, with the permissions of this person (for example with OAuth). This has no effect on the grade, because the verifier does not compare authors.

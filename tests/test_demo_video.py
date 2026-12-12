@@ -81,7 +81,10 @@ def test_replay_records_a_video_with_the_subtitles(tmp_path):
     board._last_number = 42  # The replay gets other new keys than the recorded run.
     scenes = script(recorded(task, "Tworzę zadanie i dodaję je do sprintu."), "Odtworzenie: test-141")
 
+    opened = []
+
     def url_for(call, result_text):
+        opened.append(json.dumps(call["arguments"]))
         page = f"<h1>{call['name']}</h1><pre>{result_text[:300]}</pre>"
         return "data:text/html;charset=utf-8," + urllib.parse.quote(page)
 
@@ -97,10 +100,17 @@ def test_replay_records_a_video_with_the_subtitles(tmp_path):
     created = next(text for kind, text in shown if text.startswith("Utworzono"))
     assert created == "Utworzono DATA-43."
     assert board.find_issue("DATA-43").sprint == "72", "the call after the create used the key of the replay"
-    assert shown[-1] == ("answer", Scene("answer", task.reference_answer).text)
+    assert any("DATA-43" in url for url in opened) and not any("DATA-41" in url for url in opened)
+    assert shown[-1] == ("answer", Scene("answer", task.reference_answer.replace("DATA-41", "DATA-43")).text)
     assert json.dumps(shown, ensure_ascii=False).count("Agent") == 0
 
 
 def test_script_ends_with_the_verdict():
     scenes = script(recorded(TASKS["test-127"]), "Demo", "Niepoprawnie: brak priorytetu", correct=False)
     assert scenes[-1].kind == "error" and scenes[-1].label == "Ocena"
+
+
+def test_script_names_the_author_of_the_task():
+    scenes = script(recorded(TASKS["test-127"]), "Demo", author="Joanna Kurek")
+    assert scenes[1].label == "Joanna Kurek pisze do asystenta"
+    assert script(recorded(TASKS["test-127"]), "Demo")[1].label == "Polecenie"

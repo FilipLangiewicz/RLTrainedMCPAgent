@@ -1032,3 +1032,12 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The change `e3-remote-environment` is in `openspec/changes/archive/2026-12-12-e3-remote-environment/`. All 14 tasks are complete, and the test on real Jira passed.
 - Before the archive, the spec got three rules from the work on the site: the names of the transitions, the default assignee and no second POST after a broken connection.
 - New main spec `openspec/specs/remote-environment/spec.md`. The main spec `evaluation` has the remote environment.
+
+## 2026-12-12: Demo videos on real Jira
+
+- The browser of a video shows Jira as the author of the task sees it. The changes still come from the agent account. The first subtitle names the author.
+- `src/demo_video.py login` can fill the login form. The password comes from the variable `JIRA_DEMO_PASSWORD`, and a code from the mailbox comes from a file. The login state stays in `.auth/`, which git ignores.
+- The browser uses the identity of a normal Chrome browser and waits between the steps of a login. A headless browser tells the site its type, and this can cause a captcha.
+- Fixes of the replay: the subtitle stays on the page after Jira changes the page, and a new issue key of the replay goes into the subtitles and the addresses of the pages.
+- Four videos in `demo/`: test-148 and test-152 of Qwen3.5-4B after RL, test-142 of Qwen3.5-2B after RL (incorrect) and test-131 of Bielik 4.5B after RL.
+- The E3 report tells that the agent works with its own account, and that a real deployment must work for the person who gives the task.
