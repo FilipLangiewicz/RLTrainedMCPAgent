@@ -61,7 +61,11 @@ A Kaggle job stops after 12 hours. Thus the run saves a checkpoint after each st
 
 \* RL did not raise the validation score of Bielik 4.5B: its best step is step 0, the SFT model. The test uses the last step (161). By the rule of the selection, the result of Bielik 4.5B is the SFT model (0.670).
 
-\*\* Only epoch 1 (121 steps) and 4 steps of epoch 2: 125 steps of RL. The validation score did not go up in epoch 1 (0.900 to 0.908), so the team stopped the run. The estimated time for all 3 epochs is 113 GPU hours.
+\*\* Only epoch 1 (121 steps) and 4 steps of epoch 2: 125 steps of RL. The team stopped the run after epoch 1 for these reasons:
+
+- The validation score did not go up (0.900 to 0.908).
+- The training was very slow on the limited compute resources (2 × T4 GPU, about 30 GPU hours each week for one account). One step took 0.5 GPU hours in epoch 1 and 0.9 GPU hours in epoch 2. The estimated time for all 3 epochs is 113 GPU hours (about 169 steps).
+- Nine CUDA errors (illegal memory access) stopped the jobs. After each error, a new attempt started from the last checkpoint. One error lost 15 steps.
 
 - RL raises the test score of five of the six models, but much less than SFT: +0.005 to +0.080. The score of Gemma 4 E4B goes down by 0.015.
 - A paired test on the same 200 tasks gives p < 0.005 for Qwen3.5-2B and Qwen3.5-4B. For Bielik 4.5B (p = 0.065) and Gemma 4 E2B (p = 0.12), the change is near the limit. For Bielik 1.5B and Gemma 4 E4B (p = 0.51), it is noise.
@@ -105,7 +109,7 @@ A Kaggle job stops after 12 hours. Thus the run saves a checkpoint after each st
 
 The validation score after RL (0.825 to 0.958) is higher than the test score for each model, by 0.14 to 0.31. The cause is the same as in E2: the train and validation tasks come from one generation process, and the test tasks come from another.
 
-For four models, the best validation score comes from epoch 2 or epoch 3. For Qwen3.5-2B, the score goes down in epoch 1 (from 0.917 to 0.883) and then goes up to 0.942 at step 175. Thus RL needs more than one epoch on these tasks. For Gemma 4 E4B, the score stays between 0.900 and 0.908 for all 125 steps. One step took about 0.5 GPU hours in epoch 1 and 0.9 GPU hours in epoch 2, so the team stopped this run after epoch 1.
+For four models, the best validation score comes from epoch 2 or epoch 3. For Qwen3.5-2B, the score goes down in epoch 1 (from 0.917 to 0.883) and then goes up to 0.942 at step 175. Thus RL needs more than one epoch on these tasks. For Gemma 4 E4B, the score stays between 0.900 and 0.908 for all 125 steps. The team stopped this run after epoch 1 (note \*\*).
 
 The validation set of 120 tasks is small for the choice of a step. Bielik 4.5B has a lower validation score after RL (0.842 against 0.858), but a higher test score (0.705 against 0.670).
 
