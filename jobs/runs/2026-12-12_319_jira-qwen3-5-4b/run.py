@@ -78,23 +78,32 @@ def demo_files(output: Path) -> None:
         (folder / f"{traj['task_id']}.json").write_text(json.dumps(traj, ensure_ascii=False), encoding="utf-8")
 
 
+unlock = [sys.executable, "-m", "src.remote", "unlock", "test-data"]
+code = 0
 for codename in CODENAMES:
-    if time.time() > END - 1800:
-        print("deadline: no time for", codename, flush=True)
-        break
     output = Path("/kaggle/working") / codename
-    cmd = [sys.executable, "-m", "src.evaluate", str(config_file(codename)), "--output", str(output)]
-    if (output / "results.jsonl").exists():
-        cmd.append("--resume")
-    try:
-        code = subprocess.run(cmd, check=False, cwd=CLONE, timeout=max(60.0, END - time.time())).returncode
-    except subprocess.TimeoutExpired:
-        # The results of the complete tasks stay in results.jsonl. The next job continues with --resume.
-        code = "deadline"
-        subprocess.run([sys.executable, "-m", "src.remote", "unlock", "test-data"], check=False, cwd=CLONE)
-    print(codename, "exit code", code, flush=True)
+    # A broken connection or a failed reset stops one evaluation. Two more tries continue it with --resume.
+    for attempt in range(3):
+        if time.time() > END - 1800:
+            print("deadline: no time for", codename, flush=True)
+            code = "deadline"
+            break
+        cmd = [sys.executable, "-m", "src.evaluate", str(config_file(codename)), "--output", str(output)]
+        if (output / "results.jsonl").exists():
+            cmd.append("--resume")
+        try:
+            code = subprocess.run(cmd, check=False, cwd=CLONE, timeout=max(60.0, END - time.time())).returncode
+        except subprocess.TimeoutExpired:
+            # The results of the complete tasks stay in results.jsonl. The next job continues with --resume.
+            code = "deadline"
+        print(codename, "try", attempt + 1, "exit code", code, flush=True)
+        if code == 0:
+            break
+        subprocess.run(unlock, check=False, cwd=CLONE)
+        if code == "deadline":
+            break
     if (output / "trajectories.jsonl").exists():
         demo_files(output)
-    if code != 0:
+    if code == "deadline":
         break
 print("RESULT done", flush=True)

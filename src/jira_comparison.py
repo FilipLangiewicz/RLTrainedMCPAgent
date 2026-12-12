@@ -45,7 +45,7 @@ MODELS = [
         ("2026-11-06_20_baseline-gemma-4-e2b-v2", "baseline-gemma-4-e2b-v2"),
         ("2026-12-03_110_sft-eval-a", "sft-gemma-4-e2b-v1-test"),
         ("2026-12-09_241_rl-gemma-4-e2b-v1b", "rl-gemma-4-e2b-v1b-test"))),
-    ("Bielik 1.5B", "2026-12-12_315_jira-bielik-1-5b", "bielik-1-5b", (
+    ("Bielik 1.5B", "2026-12-12_323_jira-bielik-1-5b-r2", "bielik-1-5b", (
         ("2026-11-06_22_baseline-bielik-1-5b-v3-v2", "baseline-bielik-1-5b-v3-v2"),
         ("2026-12-03_100_sft-bielik-1-5b-v1-test", "sft-bielik-1-5b-v1-test"),
         ("2026-12-09_213_rl-bielik-1-5b-v1", "rl-bielik-1-5b-v1-test"))),
