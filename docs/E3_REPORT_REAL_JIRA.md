@@ -137,10 +137,3 @@ The folder `demo/` has eight replays of real runs on the Jira project. For each 
 | `test-151-gemini-4-argon.mp4` | Gemini 4 Argon | The agent reads all bugs and selects the three bugs of dashboards. It changes them with three calls at the same time. | correct |
 | `test-137-claude-haiku-5-5.mp4` | Haiku 5.5 | Seven searches, then the worklog and the comment. The comment gets "? Thanks!" from the request. Bielik 4.5B after RL solves this task. | incorrect |
 | `test-137-bielik-4-5b-rl.mp4` | Bielik 4.5B after RL | The same task. The second search finds the issue. The comment has the exact text. | correct |
-
-## Problems of the setup
-
-- The transitions of the first project had the names of the workflow template: 41 "Done" went to `Cancelled`. A model that wanted `Done` got `Cancelled`. We fixed the names, added a check, and ran the first two models again. Only the runs with the correct names are in this report.
-- A broken connection to Jira stopped one run. The client now tries a request again, except a request that creates an issue.
-- Jira shows a new name of a user in its user search only some minutes after the change.
-- The agent works with its own account. Thus Jira records the agent as the author of each change, also of a worklog for the work of a person. In a real deployment, the agent must work for the person who gives the task, with the permissions of this person (for example with OAuth). This has no effect on the grade, because the verifier does not compare authors.
