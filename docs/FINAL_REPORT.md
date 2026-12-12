@@ -42,9 +42,9 @@ We compare six open local models of three families. Four API models are only a r
 | Gemini 4 Argon | Google | not public | API | 2026-11-07 |
 
 - All six local models have the Apache 2.0 license. The numbers of parameters come from the model cards.
-- The team froze the weights of the local models on the date of the download. All runs use these weights.
+- In 16 bits, the weights of Gemma 4 E4B with its embeddings need 16 GB, the full memory of one T4 GPU. Thus it runs on two GPUs, and its RL was slow.
+- We froze the weights of the local models on the date of the download. All runs use these weights.
 - All models use the same system prompt (`v3`) and the same limits. The local models use greedy generation on Kaggle T4 GPUs, in `float16`. The API models use temperature 0.
-- `docs/MODELS.md` gives the weights, the adapters and the config of each run.
 
 ## System
 
