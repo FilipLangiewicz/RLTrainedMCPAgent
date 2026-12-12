@@ -1,0 +1,20 @@
+{
+  "id": "combainsidm/rltrainedmcpagent-rl-qwen3-5-4b-v1a-r1",
+  "title": "rltrainedmcpagent-rl-qwen3-5-4b-v1a-r1",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "combainsidm/rltrainedmcpagent-rl-qwen3-5-4b-v1a"
+  ],
+  "model_sources": [
+    "combainsidm/idm-pro-qwen3-5-4b/transformers/base/1",
+    "combainsidm/idm-pro-qwen3-5-4b/transformers/sft-v1/1"
+  ]
+}

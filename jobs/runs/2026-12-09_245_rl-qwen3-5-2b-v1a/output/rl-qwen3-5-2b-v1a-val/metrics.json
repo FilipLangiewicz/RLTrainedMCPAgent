@@ -1,0 +1,33 @@
+{
+  "score": 0.9333,
+  "tasks": 120,
+  "score_by_category": {
+    "query": 0.8889,
+    "update": 0.8333,
+    "log": 0.9333,
+    "create": 1.0,
+    "sprint": 0.9333,
+    "bulk": 1.0,
+    "workflow": 0.9167,
+    "refusal": 1.0
+  },
+  "context_limit": 0,
+  "engine_errors": 1,
+  "stop_reasons": {
+    "answer": 112,
+    "error": 1,
+    "loop_same": 5,
+    "max_steps": 2
+  },
+  "gpu0_peak_gb": 4.69,
+  "gpu1_peak_gb": 4.75,
+  "vmhwm_gb": 8.62,
+  "vmrss_gb": 3.82,
+  "kind": "eval_score",
+  "split": "validation",
+  "adapters": [
+    "/kaggle/input/models/combainsidm/idm-pro-qwen3-5-2b/transformers/sft-v1/1",
+    "/kaggle/input/notebooks/bigdatamazur/rltrainedmcpagent-rl-qwen3-5-2b-v1a-r3/rl-qwen3-5-2b-v1a-r3/best"
+  ],
+  "time_s": 1834.7
+}

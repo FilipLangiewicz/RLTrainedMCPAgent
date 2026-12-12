@@ -1,0 +1,22 @@
+model:
+  family: bielik
+  path: /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/base/1
+  adapters:
+  - /kaggle/input/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1
+engine:
+  batched_tokens: 4096
+  gpu_memory: 0.92
+rl:
+  steps: 2
+  epochs: 1
+  tasks_per_step: 2
+  group: 4
+  max_sample_tokens: 7168
+  strict_answers: true
+  eval_tasks: 4
+  eval_every: 2
+  eval_at_start: true
+  eval_max_context_tokens: 32768
+  save_every: 1
+  keep_checkpoints: 2
+  deadline_hours: 0.5

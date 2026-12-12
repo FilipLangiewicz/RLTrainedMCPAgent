@@ -30,9 +30,10 @@ class RolloutModel(Model):
 
     backend = "rl"
 
-    def __init__(self, engine, lane: int, temperature: float):
+    def __init__(self, engine, lane: int, temperature: float, max_context: int | None = None):
         super().__init__(engine.family, engine.path, None, engine.thinking)
         self.engine, self.lane, self.temperature = engine, lane, temperature
+        self.max_context = min(max_context or engine.max_context_tokens, engine.context_ceiling)
         self.turns: list[Turn] = []
         self.context_limit = False
         self.engine_error: str | None = None
@@ -45,10 +46,10 @@ class RolloutModel(Model):
         prompt = self.family.render(tok, messages, tools, self.thinking)
         ids = tok(prompt, add_special_tokens=False)["input_ids"]
         # The output must also fit, so that each turn fits in one sample of the backward pass.
-        room = min(self.engine.max_new_tokens, self.engine.max_context_tokens - len(ids))
+        room = min(self.engine.max_new_tokens, self.max_context - len(ids))
         if room < min(16, self.engine.max_new_tokens):
             self.context_limit = True
-            raise ContextLimit(f"{len(ids)} prompt tokens, limit {self.engine.max_context_tokens}")
+            raise ContextLimit(f"{len(ids)} prompt tokens, limit {self.max_context}")
         try:
             output, logprobs = self.engine.sample(self.lane, ids, room, self.temperature)
         except Exception as e:
@@ -73,11 +74,14 @@ class Engine:
         self.cfg, self.tokenizer = cfg, tokenizer
         self.family, self.path, self.thinking = get_family(model["family"]), model["path"], model["thinking"]
         self.max_new_tokens, self.max_context_tokens = model["max_new_tokens"], rl["max_context_tokens"]
+        # The longest context of any rollout: the validation can have a higher limit than the train rollouts.
+        self.context_ceiling = max(self.max_context_tokens, rl.get("eval_max_context_tokens") or 0)
         self.temperature = rl["temperature"]
         self.cancel = threading.Event()
 
-    def model_for_rollout(self, lane: int, temperature: float | None = None) -> RolloutModel:
-        return RolloutModel(self, lane, self.temperature if temperature is None else temperature)
+    def model_for_rollout(self, lane: int, temperature: float | None = None,
+                          max_context: int | None = None) -> RolloutModel:
+        return RolloutModel(self, lane, self.temperature if temperature is None else temperature, max_context)
 
     def sample(self, lane: int, prompt: list[int], max_new: int, temperature: float) -> tuple[list[int], list[float]]:
         raise NotImplementedError
@@ -136,10 +140,11 @@ class VllmEngine(Engine):
         if not python:
             raise RuntimeError("the engine vllm needs VLLM_PYTHON, the Python of the vLLM environment")
         config = json.loads((Path(self.served_path) / "config.json").read_text())
-        limit = config.get("text_config", config).get("max_position_embeddings") or self.max_context_tokens
+        limit = config.get("text_config", config).get("max_position_embeddings") or self.context_ceiling
         self.max_context_tokens = min(self.max_context_tokens, limit)
+        self.context_ceiling = min(self.context_ceiling, limit)
         cmd = [python, "-m", "vllm.entrypoints.openai.api_server", "--model", self.served_path,
-               "--served-model-name", "m", "--dtype", "float16", "--max-model-len", str(self.max_context_tokens),
+               "--served-model-name", "m", "--dtype", "float16", "--max-model-len", str(self.context_ceiling),
                "--port", str(e["port"]), "--gpu-memory-utilization", str(e["gpu_memory"]), "--enable-prefix-caching",
                "--max-num-seqs", str(e["max_seqs"]),
                "--compilation-config", json.dumps({"cudagraph_capture_sizes": [1, 2, 4, 8, 16, 32, 64]})]
@@ -227,7 +232,7 @@ class VllmEngine(Engine):
 
     def describe(self) -> dict:
         return {"vllm_start_s": self.start_s, "served_path": self.served_path,
-                "max_context_tokens": self.max_context_tokens}
+                "max_context_tokens": self.max_context_tokens, "max_model_len": self.context_ceiling}
 
 
 # transformers

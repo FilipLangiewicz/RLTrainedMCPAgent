@@ -1,0 +1,18 @@
+{
+  "id": "pandrzej/rltrainedmcpagent-rl-bielik-1-5b-v1b",
+  "title": "rltrainedmcpagent-rl-bielik-1-5b-v1b",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": [
+    "combainsidm/idm-pro-bielik-1-5b-v3/transformers/base/1",
+    "combainsidm/idm-pro-bielik-1-5b-v3/transformers/sft-v1/1"
+  ]
+}

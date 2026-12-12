@@ -1,0 +1,6 @@
+model:
+  family: gemma4
+  path: /kaggle/input/idm-pro-gemma-4-e2b/transformers/base/1
+  adapters:
+  - /kaggle/input/idm-pro-gemma-4-e2b/transformers/sft-v1/1
+  - output:rl-gemma-4-e2b-v1b-r3/best

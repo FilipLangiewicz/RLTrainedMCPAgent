@@ -1,0 +1,153 @@
+{
+  "n": 200,
+  "score": 0.705,
+  "correct": 0.6,
+  "correct_refusal": 0.105,
+  "by_difficulty": {
+    "easy": {
+      "n": 72,
+      "score": 0.9167,
+      "correct": 0.9167,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 103,
+      "score": 0.5243,
+      "correct": 0.5243,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 25,
+      "score": 0.84,
+      "correct": 0.0,
+      "correct_refusal": 0.84
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 20,
+      "score": 0.3,
+      "correct": 0.3,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 25,
+      "score": 0.84,
+      "correct": 0.84,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 25,
+      "score": 0.72,
+      "correct": 0.72,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 30,
+      "score": 0.7333,
+      "correct": 0.7333,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 25,
+      "score": 0.84,
+      "correct": 0.0,
+      "correct_refusal": 0.84
+    },
+    "sprint": {
+      "n": 25,
+      "score": 0.68,
+      "correct": 0.68,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 30,
+      "score": 0.8,
+      "correct": 0.8,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 20,
+      "score": 0.6,
+      "correct": 0.6,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 4.465,
+  "mean_invalid_calls": 0.015,
+  "mean_tool_errors": 0.035,
+  "mean_input_tokens": 21411.145,
+  "mean_output_tokens": 214.69,
+  "mean_time_s": 33.066,
+  "total_time_s": 6613.219,
+  "total_input_tokens": 4282229,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 42938,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 12,
+    "invalid_call_tasks": 2,
+    "max_steps_tasks": 5,
+    "loop_same_tasks": 16,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "rl-bielik-4-5b-v1-test",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [
+          "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1",
+          "/kaggle/input/notebooks/mikoajrowicki/rltrainedmcpagent-rl-bielik-4-5b-v1a-r3/rl-bielik-4-5b-v1a-r3/final"
+        ],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "bielik",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/base/1/bielik-4.5b",
+        "revision": "4b1220a9d745bdd874c44347075ef25484ef322b"
+      },
+      "tasks": {
+        "limit": null,
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "bielik",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/base/1/bielik-4.5b",
+      "revision": "4b1220a9d745bdd874c44347075ef25484ef322b",
+      "thinking": false,
+      "adapters": [
+        "/kaggle/input/models/combainsidm/idm-pro-bielik-4-5b-v3/transformers/sft-v1/1",
+        "/kaggle/input/notebooks/mikoajrowicki/rltrainedmcpagent-rl-bielik-4-5b-v1a-r3/rl-bielik-4-5b-v1a-r3/final"
+      ]
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "edbc498b04eba2ab02d71e1f9d601c5317122b29",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-10T09:21:38+00:00",
+    "wall_time_s": 3370.433,
+    "shards": [
+      "0/2",
+      "1/2"
+    ],
+    "devices": [
+      "Tesla T4",
+      "Tesla T4"
+    ]
+  }
+}

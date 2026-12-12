@@ -47,6 +47,7 @@ from src.rl.train import (
     Records,
     Updater,
     backward_part,
+    epoch_order,
     main,
     next_tasks,
     split_samples,
@@ -92,7 +93,7 @@ def test_config_test_split():
 
 def test_config_run_length_keys():
     a = resolve({"model": MODEL})
-    b = resolve({"model": MODEL, "rl": {"steps": 5, "deadline_hours": 1}})
+    b = resolve({"model": MODEL, "rl": {"steps": 5, "deadline_hours": 1, "save_every": 1, "keep_checkpoints": 3}})
     c = resolve({"model": MODEL, "rl": {"learning_rate": 2e-5}})
     assert config_hash(a) == config_hash(b) and differences(a, b) == []
     assert differences(a, c) == ["rl.learning_rate"]
@@ -202,7 +203,7 @@ class ScriptedEngine:
     def __init__(self, outputs):
         self.outputs = outputs
 
-    def model_for_rollout(self, lane, temperature=None):
+    def model_for_rollout(self, lane, temperature=None, max_context=None):
         return ScriptedModel(self.outputs)
 
 
@@ -370,6 +371,18 @@ def test_context_limit_rollout_leaves_the_loss(train_tasks):
 
 # Checkpoints
 
+def test_checkpoint_keeps_adapters_of_validation_steps(tmp_path):
+    layer = torch.nn.Linear(3, 2)
+    opt = torch.optim.AdamW(layer.parameters(), lr=0.1)
+    for step in range(1, 8):
+        checkpoint.save(tmp_path, step, lambda f: f.mkdir(), opt, None, {"epoch": 0, "position": step}, keep=2,
+                        keep_adapter_every=3)
+    folders = sorted((tmp_path / "checkpoints").glob("step-*"), key=checkpoint.step_of)
+    assert [f.name for f in folders] == ["step-3", "step-6", "step-7"]
+    assert [(f / "optimizer.pt").exists() for f in folders] == [False, True, True]
+    assert checkpoint.find(tmp_path).name == "step-7"
+
+
 def test_checkpoint_write_and_read(tmp_path):
     torch.manual_seed(0)
     layer = torch.nn.Linear(3, 2)
@@ -405,19 +418,32 @@ def test_next_tasks_and_resume_order():
     count, seed, k = 10, 3, 4
     one = []
     epoch = position = 0
+    order = None
     for _ in range(5):
-        picks, epoch, position = next_tasks(count, seed, 2, epoch, position, k)
+        picks, epoch, position, order = next_tasks(count, seed, 2, epoch, position, k, order)
         one.append(picks)
     # A second job continues from the state after step 2.
-    _, e, p = next_tasks(count, seed, 2, 0, 0, k)
-    _, e, p = next_tasks(count, seed, 2, e, p, k)
+    _, e, p, o = next_tasks(count, seed, 2, 0, 0, k)
+    _, e, p, o = next_tasks(count, seed, 2, e, p, k, o)
     two = []
     for _ in range(3):
-        picks, e, p = next_tasks(count, seed, 2, e, p, k)
+        picks, e, p, o = next_tasks(count, seed, 2, e, p, k, o)
         two.append(picks)
     assert two == one[2:]
     assert sorted(one[0] + one[1] + one[2][:2]) == list(range(10))
     assert next_tasks(count, seed, 2, 2, 0, k) is None
+
+
+def test_next_tasks_skip_solved_tasks_in_a_new_epoch():
+    count, seed, k = 10, 3, 4
+    skip = frozenset({0, 1, 2, 3, 4, 5})
+    first = epoch_order(count, seed, 0)
+    picks, epoch, position, order = next_tasks(count, seed, 3, 0, 8, k, first, skip)
+    # The rest of epoch 0 keeps its stored order. Epoch 1 has only the 4 tasks that are not solved.
+    assert picks[:2] == first[8:] and epoch == 1 and position == 2
+    assert sorted(order) == [6, 7, 8, 9] and picks[2:] == order[:2]
+    picks, epoch, position, order = next_tasks(count, seed, 3, epoch, position, k, order, skip)
+    assert len(picks) == 4 and epoch == 2 and position == 2
 
 
 class FakeLoop(Loop):
@@ -863,3 +889,226 @@ def test_sft_error_in_a_step(tmp_path, monkeypatch):
     status = json.loads((tmp_path / "out" / "status.json").read_text())
     assert status["status"] == "error" and "broken step" in status["error"] and status["step"] == 1
     assert made[0].saved == [1]
+
+
+# idm-pro-049: the strict answer check, the task filter, the validation at step 0 and the start check
+
+def query_tasks(tasks, kind):
+    return [t for t in tasks if t.category == "query" and t.expected_answer.type == kind]
+
+
+def test_strict_check_accepts_all_reference_answers(train_tasks, validation_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    for task in [t for t in train_tasks + validation_tasks if t.category == "query"]:
+        ok, reason = strict_answer_check(task, task.reference_answer, load_board(board_path(task.board)))
+        assert ok, f"{task.id}: {reason}"
+
+
+@pytest.mark.parametrize("kind, good, bad", [
+    ("number", "Jest {v} zadań z labelem p1.", "Jest {v} albo {w} zadań."),
+    ("time", "Zalogowano {v}h.", "Zalogowano {v}h albo {w}h."),
+    ("value", "Ma priorytet {v}.", "Ma priorytet {v} albo {w}."),
+])
+def test_strict_check_rejects_a_list(train_tasks, kind, good, bad):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import check_answer, strict_answer_check
+
+    task = query_tasks(train_tasks, kind)[0]
+    board = load_board(board_path(task.board))
+    value = task.expected_answer.value
+    v = value // 3600 if kind == "time" else value
+    w = "Lowest" if kind == "value" else v + 1
+    assert strict_answer_check(task, good.format(v=v), board)[0]
+    assert check_answer(task.expected_answer.model_dump(), bad.format(v=v, w=w), board)[0]
+    assert not strict_answer_check(task, bad.format(v=v, w=w), board)[0]
+
+
+def test_strict_check_value_needs_a_complete_word_group(train_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    task = next(t for t in query_tasks(train_tasks, "value") if t.expected_answer.value == "High")
+    board = load_board(board_path(task.board))
+    assert not strict_answer_check(task, "Priorytet Highest.", board)[0]
+
+
+def test_strict_check_person(train_tasks):
+    from src.environment import load_board
+    from src.tasks import board_path
+    from src.verifier import strict_answer_check
+
+    task = query_tasks(train_tasks, "person")[0]
+    board = load_board(board_path(task.board))
+    name = task.expected_answer.value
+    other = next(p.display_name for p in board.persons if p.display_name not in (name, task.author)
+                 and p.display_name.split()[0] != name.split()[0])
+    assert strict_answer_check(task, f"Osoba: {name}. Pyta {task.author}.", board)[0]
+    assert not strict_answer_check(task, f"{name} albo {other}", board)[0]
+    assert not strict_answer_check(task, f"{name} albo {other.split()[0]}", board)[0]
+
+
+def test_strict_reward_only_with_the_option(train_tasks):
+    task = query_tasks(train_tasks, "number")[0]
+    value = task.expected_answer.value
+    prompt = load_prompt("system", "v3")
+    answer = f"Jest {value} albo {value + 1}."
+    loose = run_one(ScriptedModel([answer]), task, 0, prompt, AGENT, "binary")
+    strict = run_one(ScriptedModel([answer]), task, 0, prompt, AGENT, "binary", strict=True)
+    assert loose.reward == 1.0 and loose.strict_reject and loose.grade == "correct"
+    assert strict.reward == 0.0 and strict.strict_reject and strict.grade == "correct"
+    assert group_stats([loose, strict])["strict_rejects"] == 2
+
+
+def test_config_of_idm_pro_049():
+    rl = resolve({"model": MODEL})["rl"]
+    assert rl["ignore_tasks"] == IGNORE_TASKS and rl["strict_answers"] is False
+    assert rl["eval_max_context_tokens"] == rl["max_context_tokens"] == 8192
+    rl = resolve({"model": MODEL, "rl": {"eval_max_context_tokens": 32768, "ignore_tasks": None}})["rl"]
+    assert rl["eval_max_context_tokens"] == 32768 and rl["ignore_tasks"] == []
+
+
+def test_validation_context_limit_is_separate():
+    engine = FakeEngine(max_context=20)
+    engine.context_ceiling = 100
+    messages = [{"role": "system", "content": "s" * 30}, {"role": "user", "content": "u"}]
+    with pytest.raises(ContextLimit):
+        engine.model_for_rollout(0).generate(messages, [])
+    assert engine.model_for_rollout(0, 0.0, 100).generate(messages, []).text == "ok"
+    assert engine.model_for_rollout(0, 0.0, 500).max_context == 100
+
+
+class ValidatingLoop(FakeLoop):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.validated = []
+
+    def validate(self):
+        self.validated.append(self.step)
+        return {"score": 0.5}
+
+
+def test_validation_at_step_0_and_at_the_end(tmp_path):
+    cfg = resolve({"model": MODEL, "rl": {"steps": 5, "save_every": 2, "eval_every": 2, "eval_at_start": True,
+                                          "deadline_hours": 100}})
+    loop = ValidatingLoop(cfg, Records(tmp_path), Clock(), [])
+    assert loop.run() == "complete"
+    assert loop.validated == [0, 2, 4, 5] and loop.best_step == 0
+
+
+def test_lora_cover_and_start_check():
+    from src.rl.train import StartCheckError, lora_cover, start_check
+
+    class Lora(torch.nn.Module):
+        def __init__(self, n):
+            super().__init__()
+            self.base_layer = torch.nn.Linear(n, n, bias=False)
+            self.lora_A = torch.nn.ModuleDict({"default": torch.nn.Linear(n, 1, bias=False)})
+
+    class Net(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.q_proj = Lora(4)
+            self.gate = torch.nn.Linear(4, 4, bias=False)
+            self.vision_proj = torch.nn.Linear(8, 8, bias=False)
+            self.lm_head = torch.nn.Linear(4, 9, bias=False)
+
+        def get_output_embeddings(self):
+            return self.lm_head
+
+    assert lora_cover(Net(), r".*(vision|audio|visual).*") == 0.5
+
+    class Tok:
+        unk_token_id = 0
+
+        def convert_tokens_to_ids(self, token):
+            return {"<|im_end|>": 7}.get(token, 0)
+
+        def convert_ids_to_tokens(self, i):
+            return {7: "<|im_end|>"}.get(i, "?")
+
+    full = Net()
+    full.gate = Lora(4)
+    policy = SimpleNamespace(family=FAMILIES["bielik"], tokenizer=Tok(), model=full, stop=[2, 7])
+    assert start_check(policy, [7])["lora_cover"] == 1.0
+    with pytest.raises(StartCheckError, match="stop ids"):
+        start_check(SimpleNamespace(**{**vars(policy), "stop": [2]}))
+    with pytest.raises(StartCheckError, match="LoRA cover"):
+        start_check(SimpleNamespace(**{**vars(policy), "model": Net()}))
+
+
+def test_sft_score_only_config(tmp_path):
+    with pytest.raises(ConfigError, match="needs model.adapters"):
+        sft_resolve({"model": MODEL}, score_only=True)
+    cfg = sft_resolve({"model": {**MODEL, "adapters": ["/a", "/b"]}}, score_only=True)
+    assert cfg["model"]["adapters"] == ["/a", "/b"] and cfg["sft"]["eval_max_context_tokens"] == 32768
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("model: {family: bielik, path: /m}\n")
+    assert sft_run.main([str(bad), "--output", str(tmp_path / "out"), "--score-only"]) == 0
+    status = json.loads((tmp_path / "out" / "status.json").read_text())
+    assert status["status"] == "error" and "adapters" in status["error"]
+
+
+def test_merged_weights_keep_no_index_of_the_base(tmp_path):
+    from src.rl.policy import Policy
+
+    base = tmp_path / "base"
+    base.mkdir()
+    for name in ("config.json", "tokenizer.json", "model.safetensors.index.json", "model-00001-of-00002.safetensors"):
+        (base / name).write_text("{}")
+
+    def save_pretrained(folder):
+        folder.mkdir(parents=True)
+        (folder / "config.json").write_text('{"merged": true}')
+        (folder / "model.safetensors").write_text("weights")
+
+    policy = SimpleNamespace(path=str(base), base=SimpleNamespace(save_pretrained=save_pretrained))
+    Policy.save_merged(policy, tmp_path / "merged")
+    names = sorted(f.name for f in (tmp_path / "merged").iterdir())
+    assert names == ["config.json", "model.safetensors", "tokenizer.json"]
+    assert json.loads((tmp_path / "merged" / "config.json").read_text()) == {"merged": True}
+
+
+def test_group_stats_skip_a_group_without_reward(train_tasks):
+    task = first(train_tasks, "query")
+    good = [Rollout(task=task, group=0, reward=r) for r in (1.0, 0.0)]
+    # The engine failed in one rollout of group 1, so the loop removed the reward of the full group.
+    failed = [Rollout(task=task, group=1, reward=None, engine_error="APIError: x"), Rollout(task=task, group=1, reward=None)]
+    stats = group_stats(good + failed)
+    assert stats["mean_reward"] == 0.5 and stats["valid_rollouts"] == 2 and stats["mixed_share"] == 0.5
+    assert stats["engine_errors"] == 1 and stats["engine_error_example"] == "APIError: x"
+
+
+def test_record_solved_and_resume_from_old_rollouts(tmp_path, train_tasks):
+    cfg = resolve({"model": MODEL, "rl": {"group": 2}})
+    loop = FakeLoop(cfg, Records(tmp_path), Clock(), [])
+    task = train_tasks[0]
+    rollouts = [Rollout(task=task, group=0, reward=1.0), Rollout(task=task, group=0, reward=1.0),
+                Rollout(task=task, group=1, reward=1.0), Rollout(task=task, group=1, reward=0.0),
+                Rollout(task=task, group=2, reward=1.0), Rollout(task=task, group=2, reward=None)]
+    loop.record_solved([5, 7, 9], rollouts)
+    assert loop.solved == {5} and loop.state()["solved"] == [5]
+    from src.rl.train import solved_from_rollouts
+
+    run = tmp_path / "run"
+    (run / "checkpoints" / "step-2").mkdir(parents=True)
+    rows = [{"step": 1, "task_id": train_tasks[3].id, "reward": 1.0}] * 2 + [
+        {"step": 2, "task_id": train_tasks[4].id, "reward": r} for r in (1.0, 0.0)]
+    (run / "rollouts.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    assert solved_from_rollouts(run / "checkpoints" / "step-2", train_tasks[:10], 2) == {3}
+
+
+def test_skip_solved_in_the_loop(tmp_path):
+    cfg = resolve({"model": MODEL, "rl": {"steps": 100, "epochs": 3, "tasks_per_step": 10, "skip_solved": True,
+                                          "save_every": 100, "eval_every": 0, "deadline_hours": 1000}})
+    loop = FakeLoop(cfg, Records(tmp_path), Clock(), [])
+    # A resumed run in epoch 1 after 4 steps: 80 of the 100 tasks are solved.
+    loop.epoch, loop.position, loop.step, loop.order = 1, 0, 10, None
+    loop.solved = set(range(80))
+    assert loop.run() == "complete"
+    # Epochs 1 and 2 have only the 20 tasks that are not solved: 2 steps each.
+    assert loop.step == 14 and loop.epoch == 3

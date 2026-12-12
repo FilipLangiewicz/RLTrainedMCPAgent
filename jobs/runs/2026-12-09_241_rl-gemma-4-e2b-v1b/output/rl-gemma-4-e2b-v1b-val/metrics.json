@@ -1,0 +1,31 @@
+{
+  "score": 0.825,
+  "tasks": 120,
+  "score_by_category": {
+    "query": 0.8333,
+    "update": 0.7222,
+    "log": 0.9333,
+    "create": 0.8667,
+    "sprint": 0.8,
+    "bulk": 0.5833,
+    "workflow": 0.9167,
+    "refusal": 0.9333
+  },
+  "context_limit": 0,
+  "engine_errors": 0,
+  "stop_reasons": {
+    "answer": 115,
+    "loop_same": 5
+  },
+  "gpu0_peak_gb": 6.65,
+  "gpu1_peak_gb": 6.49,
+  "vmhwm_gb": 26.68,
+  "vmrss_gb": 10.28,
+  "kind": "eval_score",
+  "split": "validation",
+  "adapters": [
+    "/kaggle/input/models/combainsidm/idm-pro-gemma-4-e2b/transformers/sft-v1/1",
+    "/kaggle/input/notebooks/bigdatamazur/rltrainedmcpagent-rl-gemma-4-e2b-v1b-r3/rl-gemma-4-e2b-v1b-r3/best"
+  ],
+  "time_s": 1603.3
+}

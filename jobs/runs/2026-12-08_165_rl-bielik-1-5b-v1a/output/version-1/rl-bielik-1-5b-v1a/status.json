@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "step": 3,
+  "time": "2026-12-08T23:22:36+00:00",
+  "error": "TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'",
+  "traceback": "Traceback (most recent call last):\n  File \"/tmp/repo/src/rl/train.py\", line 732, in main\n    status = loop.run()\n  File \"/tmp/repo/src/rl/train.py\", line 435, in run\n    **group_stats(rollouts)}\n      ~~~~~~~~~~~^^^^^^^^^^\n  File \"/tmp/repo/src/rl/rollouts.py\", line 162, in group_stats\n    by_category[c] = mean(rows)\n                     ~~~~^^^^^^\n  File \"/tmp/repo/src/rl/rollouts.py\", line 156, in mean\n    return round(sum(values) / len(values), 4) if values else 0.0\n                 ~~~^^^^^^^^\nTypeError: unsupported operand type(s) for +: 'int' and 'NoneType'\n",
+  "checkpoint": 3
+}

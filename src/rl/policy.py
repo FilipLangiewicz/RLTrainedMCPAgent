@@ -166,9 +166,11 @@ class Policy:
         folder = Path(folder)
         shutil.rmtree(folder, ignore_errors=True)
         self.base.save_pretrained(folder)
-        # The tokenizer, the chat template and the configs of other parts come from the base folder.
+        # The tokenizer, the chat template and the configs of other parts come from the base folder. The index of the
+        # base weights names other files than the merged weights, and vLLM stops on a missing file.
         for f in Path(self.path).iterdir():
-            if f.is_file() and not (folder / f.name).exists() and f.suffix not in (".safetensors", ".bin", ".pt"):
+            if (f.is_file() and not (folder / f.name).exists() and f.suffix not in (".safetensors", ".bin", ".pt")
+                    and not f.name.endswith(".index.json")):
                 shutil.copy(f, folder / f.name)
 
     # Forward and backward

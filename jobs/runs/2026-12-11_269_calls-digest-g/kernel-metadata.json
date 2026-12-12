@@ -1,0 +1,16 @@
+{
+  "id": "jeronimoo/rltrainedmcpagent-calls-digest-g",
+  "title": "rltrainedmcpagent-calls-digest-g",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "jeronimoo/rltrainedmcpagent-rl-qwen3-5-4b-v1a"
+  ],
+  "model_sources": []
+}

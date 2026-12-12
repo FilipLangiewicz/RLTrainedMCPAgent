@@ -1,0 +1,20 @@
+{
+  "id": "bolesawpaliwoda/rltrainedmcpagent-rl-qwen3-5-2b-v1a-r2b",
+  "title": "rltrainedmcpagent-rl-qwen3-5-2b-v1a-r2b",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "combainsidm/rltrainedmcpagent-relay-rl-qwen3-5-2b-v1a-r1"
+  ],
+  "model_sources": [
+    "combainsidm/idm-pro-qwen3-5-2b/transformers/base/1",
+    "combainsidm/idm-pro-qwen3-5-2b/transformers/sft-v1/1"
+  ]
+}

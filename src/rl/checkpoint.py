@@ -34,8 +34,12 @@ def set_random_states(states: dict) -> None:
         torch.cuda.set_rng_state_all(states["cuda"])
 
 
-def save(output: Path, step: int, write_adapter, optimizer, scheduler, state: dict, keep: int, extra: dict | None = None) -> Path:
-    """Write a checkpoint. `write_adapter(folder)` writes the adapter. Remove the optimizer state of old checkpoints."""
+def save(output: Path, step: int, write_adapter, optimizer, scheduler, state: dict, keep: int, extra: dict | None = None,
+         keep_adapter_every: int = 0) -> Path:
+    """Write a checkpoint. `write_adapter(folder)` writes the adapter. Remove the optimizer state of old checkpoints.
+
+    With keep_adapter_every > 0, an old checkpoint keeps its adapter only if its step is a multiple of this value.
+    The other old checkpoints are removed, so that a save after each step does not fill the disk."""
     root = Path(output) / "checkpoints"
     folder = root / f"step-{step}"
     tmp = root / f".step-{step}.tmp"
@@ -50,7 +54,10 @@ def save(output: Path, step: int, write_adapter, optimizer, scheduler, state: di
     tmp.rename(folder)
     with_optimizer = sorted((f for f in root.glob("step-*") if (f / OPTIMIZER).exists()), key=step_of)
     for old in with_optimizer[:-keep] if keep > 0 else with_optimizer:
-        (old / OPTIMIZER).unlink()
+        if keep_adapter_every and step_of(old) % keep_adapter_every:
+            shutil.rmtree(old)
+        else:
+            (old / OPTIMIZER).unlink()
     return folder
 
 
