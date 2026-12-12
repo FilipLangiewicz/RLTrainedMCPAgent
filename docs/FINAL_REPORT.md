@@ -113,6 +113,8 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 - The models with the lowest baseline gain the most from SFT: Bielik 4.5B goes from 0.120 to 0.670. After SFT, the order of the models is different from the order before SFT.
 - After RL, Qwen3.5-4B (0.770) is 0.015 below Haiku 5.5 (0.785). This difference is 3 of 200 tasks.
 
+**The best local model is Qwen3.5-4B after SFT and RL (0.770).** It has the highest test score of all local models and stages. The figure and the table of task types show it separately.
+
 ### Score by task type
 
 ![Score by task type](../data/results/final/figures/2-types-by-stage.png)
@@ -122,6 +124,7 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 | Before SFT (mean of 6 local) | 0.410 | 0.084 | 0.307 |
 | After SFT (mean of 6 local) | 0.873 | 0.385 | 0.893 |
 | After RL (mean of 6 local) | 0.887 | 0.455 | 0.853 |
+| Qwen3.5-4B after RL (best local) | 0.931 | 0.631 | 0.880 |
 | Haiku 5.5 | 0.750 | 0.786 | 0.880 |
 | Sonnet 5.5 | 0.986 | 0.913 | 0.960 |
 | Opus 5.5 | 1.000 | 0.971 | 0.960 |
@@ -130,6 +133,7 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 - For `easy` and `refusal`, the local models after SFT are near the external models. For `easy`, the mean of the local models is above Haiku 5.5.
 - `multi_step` stays the large gap: 0.455 for the local models against 0.786 to 0.971 for the external models. Most of the gain of RL (0.070) is in this type.
 - RL lowers `refusal` from 0.893 to 0.853. Some models after RL do a task that they must refuse.
+- The best local model, Qwen3.5-4B after RL, is above Haiku 5.5 in `easy` (0.931 against 0.750) and equal in `refusal` (0.880). In `multi_step`, it has 0.631 against 0.786.
 
 ### Score by category
 

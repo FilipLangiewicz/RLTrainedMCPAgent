@@ -139,6 +139,11 @@ def task_counts() -> dict[str, dict]:
     return counts
 
 
+def best_local(rows) -> str:
+    """The local model with the highest test score of all stages."""
+    return max((r["score_all"], r["model"]) for r in rows if r["group"] == "local")[1]
+
+
 def pick(rows, model, stage="base"):
     return next(r for r in rows if r["model"] == model and r["stage"] == stage)
 
@@ -196,18 +201,21 @@ def plot_stages(rows):
 
 
 def plot_types(rows):
-    """The mean of the six local models at each stage, next to the weakest and the strongest Claude model."""
+    """The mean of the local models at each stage, the best local model, and the weakest and the strongest Claude
+    model."""
+    best = best_local(rows)
     bars = [(STAGE_NAMES[st] + " (mean of 6 local)", COLORS[st],
              [np.mean([pick(rows, m, st)[f"score_{t}"] for m in LOCAL]) for t in TYPES]) for st in STAGES]
+    bars.append((f"{best} after RL (best local)", "#00664f", [pick(rows, best, "rl")[f"score_{t}"] for t in TYPES]))
     bars += [(m, color, [pick(rows, m)[f"score_{t}"] for t in TYPES])
              for m, color in (("Haiku 5.5", "#a6a6a6"), ("Opus 5.5", "#595959"))]
-    fig, ax = plt.subplots(figsize=(10, 4.4))
+    fig, ax = plt.subplots(figsize=(12, 4.6))
     x = np.arange(len(TYPES))
-    width = 0.16
+    width = 0.14
     for k, (label, color, values) in enumerate(bars):
-        drawn = ax.bar(x + (k - 2) * width, values, width * 0.95, color=color, label=label)
+        drawn = ax.bar(x + (k - (len(bars) - 1) / 2) * width, values, width * 0.95, color=color, label=label)
         for bar, v in zip(drawn, values):
-            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=7,
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=6,
                     color=TEXT)
     ax.set_xticks(x, TYPES)
     ax.set_ylim(0, 1.3)
@@ -360,6 +368,8 @@ def print_tables(rows):
     print("\n## Score by type (mean of 6 local models)\n")
     lines = [[STAGE_NAMES[st]] + [f"{np.mean([pick(rows, m, st)[f'score_{t}'] for m in LOCAL]):.3f}" for t in TYPES]
              for st in STAGES]
+    best = best_local(rows)
+    lines.append([f"{best} after RL (best local)"] + [f"{pick(rows, best, 'rl')[f'score_{t}']:.3f}" for t in TYPES])
     lines += [[m] + [f"{pick(rows, m)[f'score_{t}']:.3f}" for t in TYPES] for m in EXTERNAL]
     print(table(["Model or stage", "easy", "multi_step", "refusal"], lines))
     cats = {m: pick(rows, m, "rl")["cat_create"] for m in LOCAL}
