@@ -163,22 +163,21 @@ def short(name: str) -> str:
     return name.replace("-", "\n", 1) if "-" in name else name.replace(" ", "\n", 1)
 
 
-def stage_bars(ax, rows, field, label_rl=True, size=7):
+def stage_bars(ax, rows, field, size=6):
     """Three bars for each local model, then one bar for each external model."""
     x = np.arange(len(LOCAL))
     width = 0.27
     for k, stage in enumerate(STAGES):
         values = [pick(rows, m, stage)[field] for m in LOCAL]
         bars = ax.bar(x + (k - 1) * width, values, width * 0.95, color=COLORS[stage], label=STAGE_NAMES[stage])
-        if stage == "rl" and label_rl:
-            for bar, v in zip(bars, values):
-                ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.2f}", ha="center", va="bottom",
-                        fontsize=size, color=TEXT)
+        for bar, v in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom",
+                    fontsize=size, color=TEXT)
     xe = len(LOCAL) + 0.4 + np.arange(len(EXTERNAL)) * 0.6
     values = [pick(rows, m)[field] for m in EXTERNAL]
     bars = ax.bar(xe, values, width * 0.95, color=COLORS["external"], label="External model (no training)")
     for bar, v in zip(bars, values):
-        ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=size,
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=size,
                 color=TEXT)
     ax.axvline(len(LOCAL) - 0.45, color="#bbbbbb", linewidth=0.8)
     ax.set_xticks(list(x) + list(xe), [short(m) for m in LOCAL + EXTERNAL], fontsize=8)
@@ -187,7 +186,7 @@ def stage_bars(ax, rows, field, label_rl=True, size=7):
 
 
 def plot_stages(rows):
-    fig, ax = plt.subplots(figsize=(11, 4.6))
+    fig, ax = plt.subplots(figsize=(13, 4.8))
     stage_bars(ax, rows, "score_all")
     ax.set_ylabel("Score on the 200 test tasks", color=TEXT)
     ax.set_title("Score of each local model before SFT, after SFT and after RL, and of the external models",
