@@ -73,6 +73,7 @@ class FakeSite:
         self.statuses = {name: category for name, (category, _, _) in STATUSES.items()}
         self.types = list(TYPES)
         self.assignee_type = "UNASSIGNED"
+        self.transition_names: dict[str, str] = {}
         # The agent account is not a person of the board.
         self.me = Person(account_id=AGENT_ACCOUNT_ID, display_name=AGENT_NAME, email="agent@example.org", active=True)
         self.admin = False
@@ -263,7 +264,8 @@ class FakeSite:
 
     def transitions(self, q, b, key):
         tids = {name: tid for name, (_, _, tid) in STATUSES.items()}
-        return 200, {"transitions": [{"id": str(tids[n]), "name": n, "to": {"name": n}} for n in self.statuses]}
+        return 200, {"transitions": [{"id": str(tids[n]), "name": self.transition_names.get(n, n), "to": {"name": n}}
+                                     for n in self.statuses]}
 
     def do_transition(self, q, b, key):
         names = {str(tid): name for name, (_, _, tid) in STATUSES.items()}
@@ -618,6 +620,7 @@ def test_check_of_a_loaded_project_gives_no_difference(loaded):
     (lambda s: s.statuses.update({"Cancelled": "Done"}), "status Cancelled has the category Done"),
     (lambda s: s.types.remove("Bug"), "issue type Bug is not in the project"),
     (lambda s: setattr(s, "assignee_type", "PROJECT_LEAD"), "the default assignee of DATA is PROJECT_LEAD"),
+    (lambda s: s.transition_names.update({"Cancelled": "Done"}), "transition 41 has the name 'Done'"),
     (lambda s: s.board.persons.append(Person(account_id="dup", display_name="Marek Sobczak", email="d@example.org",
                                              active=True)), "person Marek Sobczak: 2 users"),
     (lambda s: setattr(s.board.persons[-1], "active", True), "person Edyta Wilk can get issues"),

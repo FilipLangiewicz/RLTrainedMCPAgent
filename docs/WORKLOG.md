@@ -1007,3 +1007,12 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - The default assignee of the new project was the project lead. Thus a new issue got an assignee, but on the simulator it has none. The admin set it to `Unassigned`, and the check of `src/remote.py` now stops on another value.
 - The persona accounts: two accounts got the new names, four accounts are new, and the admin account is the persona Łukasz Ostrowski. The site has 8 accounts. The search for users shows a new name only some time after the change.
 - A result line of a remote run now has `env_time_s`: the time of the reset and of the two snapshots. `time_s` stays the time of the agent run. `metrics.json` has the sum `total_env_time_s`.
+
+## 2026-12-12: Names of the transitions on real Jira
+
+- The transitions of the project `DATA` had the names of the workflow template: 11 "To Do" and 41 "Done", but 41 goes to `Cancelled`. A property `jira.i18n.title` replaced the names that the setup gave.
+- Thus a model that wants `Done` can select 41 and get `Cancelled`. Gemma 4 E2B did this in test-131.
+- The admin removed the property. Now the names are Backlog (11), In Progress (21), In review (31), Cancelled (41) and Done (51), as on the simulator.
+- The check of `src/remote.py` now stops if the name of a transition is not the name of its status, or if an id goes to another status than on the simulator.
+- Jobs 311 and 323 ran with the wrong names, and job 325 changed during its run. Jobs 327, 329 and 331 repeat these three models.
+- The client of `src/remote.py` now tries a request again after a broken connection (job 315), except a POST. The job scripts try a stopped variant two more times with `--resume`.

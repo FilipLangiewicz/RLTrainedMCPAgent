@@ -378,9 +378,17 @@ class Remote:
         if not issues.get("issues"):
             return []
         key = issues["issues"][0]["key"]
-        targets = {t["to"]["name"] for t in self.get(f"/rest/api/2/issue/{key}/transitions")["transitions"]}
+        transitions = self.get(f"/rest/api/2/issue/{key}/transitions")["transitions"]
+        targets = {t["to"]["name"] for t in transitions}
         current = issues["issues"][0]["fields"]["status"]["name"]
-        return [f"no transition to {s} from {current}" for s in STATUSES if s not in targets and s != current]
+        problems = [f"no transition to {s} from {current}" for s in STATUSES if s not in targets and s != current]
+        # The model selects a transition by its name. On the simulator, each name is the name of its status.
+        problems += [f"transition {t['id']} has the name {t['name']!r}, but it goes to {t['to']['name']!r}"
+                     for t in transitions if t["name"] != t["to"]["name"]]
+        problems += [f"transition {t['id']} goes to {t['to']['name']}, not to {name} as on the simulator"
+                     for t in transitions for name, (_, _, tid) in STATUSES.items()
+                     if str(tid) == str(t["id"]) and t["to"]["name"] != name]
+        return problems
 
     def check(self, content: bool = True, tools: bool = False) -> list[str]:
         problems = self.check_setup()
