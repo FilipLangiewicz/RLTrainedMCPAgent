@@ -11,7 +11,7 @@
   "dataset_sources": [],
   "competition_sources": [],
   "kernel_sources": [
-    "combainsidm/rltrainedmcpagent-rl-gemma-4-e4b-v1a-r9"
+    "jeronimoo/rltrainedmcpagent-rl-gemma-4-e4b-v1a-r8"
   ],
   "model_sources": [
     "combainsidm/idm-pro-gemma-4-e4b/transformers/base/1",

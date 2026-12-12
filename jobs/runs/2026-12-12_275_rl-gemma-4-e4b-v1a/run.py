@@ -1,4 +1,4 @@
-"""Results of the RL run of Gemma 4 E4B after epoch 1 (idm-pro-052): the adapters sft-v1 and best/ of job 271.
+"""Results of the RL run of Gemma 4 E4B (idm-pro-052): the adapters sft-v1 and best/ (step 25) of job 267.
 
 1. Validation: src.rl.sft --score-only, the procedure of the SFT validation score (120 tasks, greedy).
 2. Test: src.evaluate on the 200 test tasks, as for the baseline and SFT. The model is too large for one GPU,
