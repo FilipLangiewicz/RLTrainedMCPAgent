@@ -65,6 +65,33 @@ model:
     - /kaggle/input/idm-pro-qwen3-5-4b/transformers/sft-v1/1
 ```
 
+## RL adapters
+
+The LoRA adapters of RL v1 are frozen in the same private Kaggle Models of `combainsidm`. Each model has the variation `transformers/rl-v1`, version 1. An RL adapter changes the weights after SFT, so a job must merge `sft-v1` first and `rl-v1` second.
+
+| Model | Kaggle Model variation | Source in the RL output | Step | Validation | Test |
+|---|---|---|---|---|---|
+| Bielik 1.5B | `combainsidm/idm-pro-bielik-1-5b-v3/transformers/rl-v1/1` | `rl-bielik-1-5b-v1a-r3/best` (job 211) | 150 | 0.858 | 0.545 |
+| Bielik 4.5B | `combainsidm/idm-pro-bielik-4-5b-v3/transformers/rl-v1/1` | `rl-bielik-4-5b-v1a-r3/final` (job 235) | 161 | 0.842 | 0.705 |
+| Gemma 4 E2B | `combainsidm/idm-pro-gemma-4-e2b/transformers/rl-v1/1` | `rl-gemma-4-e2b-v1b-r3/best` (job 219) | 196 | 0.825 | 0.605 |
+| Gemma 4 E4B | `combainsidm/idm-pro-gemma-4-e4b/transformers/rl-v1/1` | `rl-gemma-4-e4b-v1a-r8/best` (job 267) | 25 | 0.908 | 0.675 |
+| Qwen3.5-2B | `combainsidm/idm-pro-qwen3-5-2b/transformers/rl-v1/1` | `rl-qwen3-5-2b-v1a-r3/best` (job 229) | 175 | 0.933 | 0.660 |
+| Qwen3.5-4B | `combainsidm/idm-pro-qwen3-5-4b/transformers/rl-v1/1` | `rl-qwen3-5-4b-v1a-r6/best` (job 263) | 150 | 0.958 | 0.770 |
+
+- Each variation has `adapter_config.json`, `adapter_model.safetensors`, `base_model.json` and `manifest.json`. The manifest has the source kernel, the step, the scores and the SHA-256 of each file.
+- The validation and test columns are the scores of the evaluation jobs 213, 243, 241, 275, 245 and 265.
+- For Bielik 4.5B, the adapter is `final/`, not `best/`. The best validation score was at step 0, so `best/` is the SFT model.
+- The team stopped the RL run of Gemma 4 E4B after epoch 1 (125 steps), because the validation score did not go up. Its adapter is `best/` of step 25 from job 233. The later jobs, up to job 277, keep the same `best/`.
+- A job attaches the base weights and both adapters with `model_sources`:
+
+```yaml
+model:
+  path: /kaggle/input/idm-pro-qwen3-5-4b/transformers/base/1
+  adapters:
+    - /kaggle/input/idm-pro-qwen3-5-4b/transformers/sft-v1/1
+    - /kaggle/input/idm-pro-qwen3-5-4b/transformers/rl-v1/1
+```
+
 ## Config of a run
 
 The config of a run is the file `jobs/runs/<folder>/<codename>.yaml`. `metrics.json` records the full config, the model data (`backend`, `family`, `path`, `revision`, `thinking`) and the version and the SHA-256 of the system prompt.

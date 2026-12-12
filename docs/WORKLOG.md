@@ -1169,3 +1169,40 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - Add `docs/E3_REPORT.md` in the form of `docs/E2_REPORT.md`: the goal, the RL method, the results before SFT, after SFT and after RL, the comparison with the external models, the validation and the main errors after RL.
 - The report uses the figures and the numbers of `data/results/rl/` (branch `79-rl-settings`). The rows of Gemma 4 E4B show "in progress".
 - The test on real Jira will have its own report.
+## 2026-12-11: Frozen RL adapters
+
+- The five LoRA adapters of RL v1 are now in the private Kaggle Models of `combainsidm`, variation `transformers/rl-v1`, version 1. Before, they were only in the outputs of the RL jobs on five accounts.
+- The sources are the adapters of the test runs: `best/` for Bielik 1.5B, Gemma 4 E2B, Qwen3.5-2B and Qwen3.5-4B, `final/` for Bielik 4.5B.
+- Each variation has a `manifest.json` with the source kernel, the step, the scores and the SHA-256 of each file. Job 273 on `jeronimoo` read all five variations and found the same SHA-256 for all 15 files.
+- The upload went one adapter at a time. The local copy of each adapter was deleted after its upload.
+- `docs/MODELS.md` has the table of the RL adapters and the config of a job that uses them.
+
+## 2026-12-12: RL of Gemma 4 E4B stopped after epoch 1
+
+- The RL run of Gemma 4 E4B had 125 steps in 11 parts: jobs 159, 171, 189, 223, 233, 247, 255, 261, 267, 271 and 277. Epoch 1 ended at step 121. Job 277 used `rl.steps: 125`, so it stopped after the validation of step 125.
+- The validation score during RL did not go up in epoch 1:
+
+  | Step | 0 | 25 | 50 | 75 | 100 | 125 |
+  |---|---|---|---|---|---|---|
+  | Validation (120 tasks) | 0.900 | 0.908 | 0.900 | 0.900 | 0.900 | 0.908 |
+
+- The best validation score is 0.908 at step 25. Step 125 has the same score, thus `best/` stays the adapter of step 25. In 5 of 8 categories, the validation score did not change for one task in all 125 steps.
+- Job 275 measured the adapter `best/` with the procedures of SFT. The SFT values come from job 116:
+
+  | Measurement | SFT | RL |
+  |---|---|---|
+  | Validation (120 tasks) | 0.900 | 0.908 |
+  | Test (200 tasks) | 0.690 | 0.675 |
+  | Test, `easy` (72) | 0.972 | 0.958 |
+  | Test, `multi_step` (103) | 0.427 | 0.427 |
+  | Test, `refusal` (25) | 0.960 | 0.880 |
+  | New correct tasks / lost tasks | | 3 / 6 |
+  | Sign test | | p = 0.51 |
+
+- The change of the test score is noise. RL lost 2 `refusal` tasks. The `loop_same` stops went up from 6 to 13 tasks.
+- The 125 steps took 72 GPU hours on 2 T4 GPUs, without the evaluation. Nine CUDA errors (illegal memory access) stopped an attempt. After eight of them, the next attempt continued from the last checkpoint. The error in job 171 lost steps 2 to 16.
+- The team stopped the run after epoch 1. The estimate for all 3 epochs is 113 GPU hours (about 169 steps). The estimate uses the mean time of the 4 steps of epoch 2: 0.90 hours, against 0.48 hours in epoch 1. Epoch 2 has only the tasks that were not solved in epoch 1.
+- Job 279 made the digest of the tool calls of the test run of job 275.
+- Add the report `data/results/rl/report-rl-gemma-4-e4b-v1a-test.md` (idm-pro-052), with the hand-written `Why` cells and the section "What SFT and RL must teach". Of the 65 incorrect tasks, most search the topic in the summary and not in the labels, repeat an empty search, or put the comment into the worklog.
+- `src/rl_comparison.py` now has the jobs of Gemma 4 E4B, the evaluation of job 275 and the estimate for all epochs. The evaluation can take `best/` from an earlier job of the run, if the best step is not after the end of that job. The figures and `report-all-rl-comparison.md` now show all six models, with the note \*\* for Gemma 4 E4B.
+- The adapter `best/` of step 25 is now in the Kaggle Model `combainsidm/idm-pro-gemma-4-e4b`, variation `transformers/rl-v1`, version 1. `docs/MODELS.md` has its row. Job 281 on `jankombajn` read the variation and found the same SHA-256 for all 3 files. The local copy of the adapter was deleted after the upload.
