@@ -69,6 +69,25 @@ The tasks and the start state are the same. The system is different:
 
 Gemma 4 E4B gets its run on real Jira when its RL adapter is ready. The comparison of all models, with the counts of tasks and the score by task type, is in `data/results/real_jira/report-all-real-jira-comparison.md`. The reports of each run are in `data/results/real_jira/`.
 
+## Reference models
+
+The reference models of the baseline did the same 20 tasks on real Jira (job 333), with the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy of Kaggle.
+
+![Local models after RL and reference models on real Jira](../data/results/real_jira/figures/3-local-and-reference.png)
+
+| Model | Simulator | Real Jira | Time of a task on Jira (s) | Cost on Jira (USD) |
+|---|---|---|---|---|
+| Haiku 5.5 | 0.70 | 0.75 | 9.3 | 0.05 |
+| Sonnet 5.5 | 0.95 | 0.95 | 10.3 | 0.88 |
+| Opus 5.5 | 0.95 | 0.95 | 11.6 | 1.81 |
+| Gemini 4 Argon | 1.00 | 0.95 | 25.0 | 0.97 |
+| Qwen3.5-4B after RL (local) | 0.80 | 0.85 | 39.6 | 0 |
+
+- The reference models also keep their score on real Jira.
+- The best local model (0.85) is between Haiku 5.5 (0.75) and Sonnet 5.5 (0.95). The local models cost no money, but a task takes 17 to 40 s on a T4 GPU.
+- On real Jira, the Claude models use the cache of the service much less than on the simulator. Thus their cost is 2.9 to 4.5 times higher. The details are in `data/results/real_jira/report-all-real-jira-comparison.md`.
+- The reports of the reference models are `data/results/real_jira/report-out-jira-<model>.md`. They have no `Why` cells, as the reports of the baseline.
+
 ## Time
 
 ![Time of a task after RL](../data/results/real_jira/figures/2-time-after-rl.png)
@@ -106,7 +125,7 @@ The real server adds two errors that the simulator does not give:
 
 ## Demo videos
 
-The folder `demo/` has four replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
+The folder `demo/` has seven replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
 
 | Video | Model | Task | Grade |
 |---|---|---|---|
@@ -114,6 +133,11 @@ The folder `demo/` has four replays of real runs on the Jira project. The browse
 | `test-152-qwen3-5-4b-rl.mp4` | Qwen3.5-4B after RL | Status `Done`, a worklog and a comment on one issue. | correct |
 | `test-131-bielik-4-5b-rl.mp4` | Bielik 4.5B after RL | The server refuses the status field. The agent reads the transitions and uses the id. | correct |
 | `test-142-qwen3-5-2b-rl.mp4` | Qwen3.5-2B after RL | Two errors of the server. The bug gets no priority Highest, but the answer tells that it has it. | incorrect |
+| `test-142-gemini-4-argon.mp4` | Gemini 4 Argon | The same task. The real server refuses a search without a condition. The agent adds a date condition and creates the bug in one call. | correct |
+| `test-151-gemini-4-argon.mp4` | Gemini 4 Argon | The agent reads all bugs and selects the three bugs of dashboards. It changes them with three calls at the same time. | correct |
+| `test-137-claude-haiku-5-5.mp4` | Haiku 5.5 | Seven searches, then the worklog and the comment. The comment gets "? Thanks!" from the request. Bielik 4.5B after RL solves this task. | incorrect |
+
+The video of Haiku 5.5 comes from a separate run on 3 tasks, with the same settings. Kaggle keeps only the output of the last run of a benchmark task, so the runs of the report have no files for a video. The separate run gave the same grades as the run of the report.
 
 ## Problems of the setup
 

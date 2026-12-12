@@ -34,6 +34,7 @@ from src.sft_comparison import (
 
 REAL = Path("data/results/real_jira")
 OUTPUT = REAL / "results_real_jira.csv"
+OUTPUT_REFERENCE = REAL / "results_real_jira_reference.csv"
 FIGURES = REAL / "figures"
 STAGES = ("base", "sft", "rl")
 STAGE_NAMES = {"base": "Before SFT", "sft": "After SFT", "rl": "After RL"}
@@ -61,6 +62,15 @@ MODELS = [
         ("2026-11-06_23_baseline-bielik-4-5b-v3-v2", "baseline-bielik-4-5b-v3-v2"),
         ("2026-12-05_114_sft-bielik-4-5b-v1-test", "sft-bielik-4-5b-v1-test"),
         ("2026-12-09_243_rl-bielik-4-5b-v1", "rl-bielik-4-5b-v1-test"))),
+]
+
+# The reference models of the baseline (job 35 on the simulator, job 333 on real Jira): display name and codename.
+REFERENCE_SIM, REFERENCE_JIRA = "2026-11-07_35_kaggle-reference", "2026-12-12_333_jira-reference"
+REFERENCES = [
+    ("Haiku 5.5", "claude-haiku-5-5"),
+    ("Sonnet 5.5", "claude-sonnet-5-5"),
+    ("Opus 5.5", "claude-opus-5-5"),
+    ("Gemini 4 Argon", "gemini-4-argon"),
 ]
 
 
@@ -117,6 +127,28 @@ def build_row(name: str, job: str, slug: str, sim_runs, sim_ref: str | None) -> 
     return row if found else None
 
 
+def build_reference_row(name: str, codename: str) -> dict | None:
+    """One reference model on the same tasks: the score, the time, the tokens and the cost on the two systems."""
+    jira = read_results(REFERENCE_JIRA, f"jira-{codename}")
+    sim = read_results(REFERENCE_SIM, f"baseline-{codename}")
+    if not jira or sim is None:
+        return None
+    ids = sorted(jira)
+    row = {"model": name, "tasks": len(ids)}
+    for label, results in (("sim", [sim[i] for i in ids]), ("jira", [jira[i] for i in ids])):
+        add_scores(row, label, results)
+        row[f"{label}_cost_usd"] = round(sum(r.get("cost_usd") or 0.0 for r in results), 4)
+        row[f"{label}_input_tokens"] = sum(r.get("input_tokens") or 0 for r in results)
+        row[f"{label}_output_tokens"] = sum(r.get("output_tokens") or 0 for r in results)
+    env = [jira[i]["env_time_s"] for i in ids if "env_time_s" in jira[i]]
+    row["jira_env_time_s"] = round(sum(env) / len(env), 1) if env else ""
+    only_jira = sum(jira[i]["grade"] in PASS and sim[i]["grade"] not in PASS for i in ids)
+    only_sim = sum(sim[i]["grade"] in PASS and jira[i]["grade"] not in PASS for i in ids)
+    row["solved_only_jira"], row["solved_only_sim"] = only_jira, only_sim
+    row["mcnemar_p"] = f"{mcnemar(only_jira, only_sim):.1e}"
+    return row
+
+
 def save(fig, name):
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / name, dpi=150, bbox_inches="tight")
@@ -169,6 +201,33 @@ def plot_time(rows):
     save(fig, "2-time-after-rl.png")
 
 
+def plot_local_and_reference(rows, references):
+    """The score and the time of each model on real Jira: the local models after RL and the reference models."""
+    names = [short(r["model"]) for r in rows if "rl_tasks" in r] + [short(r["model"]) for r in references]
+    scores = [r["rl_jira_all"] for r in rows if "rl_tasks" in r] + [r["jira_all"] for r in references]
+    times = [r["rl_jira_task_time_s"] for r in rows if "rl_tasks" in r] + [r["jira_task_time_s"] for r in references]
+    local = sum("rl_tasks" in r for r in rows)
+    colors = [JIRA] * local + ["#7f63b8"] * len(references)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(15, 4.4))
+    x = np.arange(len(names))
+    for ax, values, title, label in ((left, scores, "Score on real Jira", "{:.2f}"),
+                                     (right, times, "Mean time of a task on real Jira (s)", "{:.0f}")):
+        bars = ax.bar(x, values, 0.7, color=colors)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width() / 2, value, label.format(value), ha="center", va="bottom", fontsize=8,
+                    color=TEXT)
+        ax.set_xticks(x, names, fontsize=9)
+        ax.set_title(title, color=TEXT, loc="left")
+        style(ax)
+    left.set_ylim(0, 1.1)
+    right.set_ylim(0, max(times) * 1.15)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=JIRA), plt.Rectangle((0, 0), 1, 1, color="#7f63b8")]
+    left.legend(handles, ["Local model after RL", "Reference model"], frameon=False, loc="upper left", ncol=2)
+    fig.suptitle("Local models after RL and reference models on real Jira, same 20 test tasks", color=TEXT, x=0.07,
+                 ha="left")
+    save(fig, "3-local-and-reference.png")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Compare the simulator and real Jira on the same tasks.")
     parser.add_argument("--sim-ref", help="git ref for simulator results that are not in the work tree")
@@ -187,6 +246,15 @@ def main(argv: list[str] | None = None) -> None:
         plot_time(rows)
     for r in rows:
         print(r["model"], {s: (r.get(f"{s}_sim_all"), r.get(f"{s}_jira_all")) for s in STAGES})
+    references = [r for r in (build_reference_row(*m) for m in REFERENCES) if r]
+    if references:
+        with open(OUTPUT_REFERENCE, "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in references for k in r)), restval="")
+            writer.writeheader()
+            writer.writerows(references)
+        plot_local_and_reference(rows, references)
+        for r in references:
+            print(r["model"], (r["sim_all"], r["jira_all"]), r["jira_task_time_s"], r["jira_cost_usd"])
 
 
 if __name__ == "__main__":

@@ -79,6 +79,30 @@ The values are the mean time of a task in seconds.
 - The reset and the two snapshots take 6 to 11 s for each task. The simulator does not need them.
 - The runs on the simulator and on Jira are different Kaggle jobs with T4 GPUs. A base model with many loops makes the time less stable.
 
+## Reference models
+
+The reference models of the baseline ran on the same 20 tasks on real Jira (job 333): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Gemini 4 Argon. The settings are the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy. The numbers are in `results_real_jira_reference.csv`.
+
+![Local models after RL and reference models on real Jira](figures/3-local-and-reference.png)
+
+| Model | Simulator | Real Jira | Time of a task: simulator (s) | Time of a task: Jira (s) | Cost: simulator (USD) | Cost: Jira (USD) |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 | 0.70 | 0.75 | 3.5 | 9.3 | 0.01 | 0.05 |
+| Sonnet 5.5 | 0.95 | 0.95 | 4.0 | 10.3 | 0.30 | 0.88 |
+| Opus 5.5 | 0.95 | 0.95 | 5.5 | 11.6 | 0.41 | 1.81 |
+| Gemini 4 Argon | 1.00 | 0.95 | 40.9 | 25.0 | 0.51 | 0.97 |
+| Qwen3.5-4B after RL (local) | 0.80 | 0.85 | 29.8 | 39.6 | 0 | 0 |
+
+- The reference models also keep their score on real Jira. One task of Haiku 5.5 and one task of Argon change the grade.
+- The best local model (Qwen3.5-4B after RL, 0.85) is between Haiku 5.5 (0.75) and Sonnet 5.5 (0.95).
+- All four reference models fail test-154. Sonnet 5.5 and Opus 5.5 write "? Thank you!" of the request into the comment, and Argon writes "?". Haiku 5.5 makes no call and asks for the project key.
+- A task of a Claude model takes 9 to 12 s on real Jira, and a task of Argon takes 25 s. A task of a local model after RL takes 17 to 40 s on a T4 GPU.
+- The reset and the snapshots take 4 to 8 s for each task. These values are not in the time of a task.
+- The cost on real Jira is 1.9 to 4.5 times the cost on the simulator, with almost the same number of tokens.
+- For the three Claude models, 89% to 93% of the input tokens came from the cache of the service on the simulator. On real Jira, only 21% to 29% did. A probable reason: the real server gives a new order of the default of the argument `fields` at each start. Thus the tool list of a task is different from the tool list of the task before.
+- Argon has the same part of cached tokens on the two systems (44% and 43%). The data does not show why its cost is 1.9 times higher.
+- The cost comes from the free quota of the model proxy of Kaggle: 3.72 USD for all four models and a test on 3 tasks.
+
 ## Conclusion
 
 - The models learned only on the simulator. On real Jira, they keep the full gain of SFT and of RL.

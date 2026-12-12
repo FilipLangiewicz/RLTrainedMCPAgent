@@ -1,0 +1,169 @@
+{
+  "n": 20,
+  "score": 0.95,
+  "correct": 0.8,
+  "correct_refusal": 0.15,
+  "by_difficulty": {
+    "easy": {
+      "n": 7,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 10,
+      "score": 0.9,
+      "correct": 0.9,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 2,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 2,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 2,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 0.0,
+      "correct_refusal": 1.0
+    },
+    "sprint": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 3,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 2,
+      "score": 0.5,
+      "correct": 0.5,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 3.4,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.1,
+  "mean_input_tokens": 19253.25,
+  "mean_output_tokens": 158.5,
+  "mean_time_s": 25.047,
+  "total_time_s": 500.932,
+  "total_env_time_s": 79.257,
+  "total_input_tokens": 385065,
+  "total_cached_input_tokens": 166008,
+  "total_output_tokens": 3170,
+  "total_cost_usd": 0.97283,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 0,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 0,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "jira-gemini-4-argon",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "api_key_env": "MODEL_PROXY_API_KEY",
+        "backend": "openai",
+        "base_url": "https://mp-staging.kaggle.net/models/openapi",
+        "path": "google/gemini-4-argon",
+        "reasoning_effort": "medium",
+        "temperature": null
+      },
+      "tasks": {
+        "ids": [
+          "test-121",
+          "test-123",
+          "test-125",
+          "test-127",
+          "test-129",
+          "test-131",
+          "test-133",
+          "test-137",
+          "test-138",
+          "test-142",
+          "test-143",
+          "test-145",
+          "test-147",
+          "test-148",
+          "test-151",
+          "test-152",
+          "test-154",
+          "test-156",
+          "test-158",
+          "test-160"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "openai",
+      "family": null,
+      "path": "google/gemini-4-argon",
+      "revision": "google/gemini-4-argon",
+      "thinking": false
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "7a550e2e500f7a29a8b55003fbf59c9c39b7d7a2",
+    "python": "3.12.16",
+    "torch": null,
+    "transformers": null,
+    "device": "cpu",
+    "date": "2026-12-12T13:10:46+00:00",
+    "wall_time_s": 582.101,
+    "shards": [
+      "0/1"
+    ]
+  }
+}

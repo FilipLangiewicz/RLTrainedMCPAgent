@@ -1,0 +1,122 @@
+{
+  "n": 3,
+  "score": 0.3333,
+  "correct": 0.3333,
+  "correct_refusal": 0.0,
+  "by_difficulty": {
+    "easy": {
+      "n": 1,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 1,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 1,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    }
+  },
+  "by_category": {
+    "log": {
+      "n": 1,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 1,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 1,
+      "score": 1.0,
+      "correct": 1.0,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 3.0,
+  "mean_invalid_calls": 0.0,
+  "mean_tool_errors": 0.0,
+  "mean_input_tokens": 23537.333,
+  "mean_output_tokens": 693.667,
+  "mean_time_s": 9.238,
+  "total_time_s": 27.714,
+  "total_env_time_s": 22.626,
+  "total_input_tokens": 70612,
+  "total_cached_input_tokens": 7753,
+  "total_output_tokens": 2081,
+  "total_cost_usd": 0.007404,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 0,
+    "invalid_call_tasks": 0,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 0,
+    "loop_errors_tasks": 0
+  },
+  "run": {
+    "codename": "jira-claude-haiku-5-5-smoke",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "api_key_env": "MODEL_PROXY_API_KEY",
+        "backend": "openai",
+        "base_url": "https://mp-staging.kaggle.net/models/openapi",
+        "path": "anthropic/claude-haiku-5-5",
+        "reasoning_effort": "medium",
+        "temperature": null
+      },
+      "tasks": {
+        "ids": [
+          "test-127",
+          "test-137",
+          "test-156"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "openai",
+      "family": null,
+      "path": "anthropic/claude-haiku-5-5",
+      "revision": "anthropic/claude-haiku-5-5",
+      "thinking": false
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "7a550e2e500f7a29a8b55003fbf59c9c39b7d7a2",
+    "python": "3.12.16",
+    "torch": null,
+    "transformers": null,
+    "device": "cpu",
+    "date": "2026-12-12T12:42:59+00:00",
+    "wall_time_s": 53.794,
+    "shards": [
+      "0/1"
+    ]
+  }
+}

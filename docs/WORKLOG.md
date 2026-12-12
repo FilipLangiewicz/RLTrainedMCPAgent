@@ -1047,3 +1047,8 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Add `jobs/runs/2026-12-12_333_jira-reference/task.py`, a private benchmark task of Kaggle on `gpla77`. Only a benchmark task has the model proxy. The models and the settings are the same as in job 35.
 - The task starts the real tool server and checks the account of the token, as the Jira jobs of the local models do. One model runs at a time.
 - A reference report on a remote environment also gives the time of the resets and snapshots. Thus the time of the local models and of the reference models can be compared.
+- Result on real Jira, 20 tasks: Haiku 5.5 0.75, Sonnet 5.5 0.95, Opus 5.5 0.95, Gemini 4 Argon 0.95. A test of Haiku 5.5 on 3 tasks gave the same grades as on the simulator.
+- The cost was 3.72 USD of the free quota of the model proxy (10 USD for each day). The cost of the Claude models on real Jira is 2.9 to 4.5 times the cost on the simulator, because the service uses its cache much less.
+- `src/jira_comparison.py` also writes `results_real_jira_reference.csv` and the figure `3-local-and-reference.png`. The reports of the reference models are `report-out-jira-<model>.md` in `data/results/real_jira/`.
+- Kaggle keeps only the output of the last run of a benchmark task. Thus the task now writes small files `demo/<task>.json`. Job 335 got two tasks of the Argon run. A separate run of Haiku 5.5 on 3 tasks gave the files for its video.
+- Three new videos in `demo/`: test-142 and test-151 of Gemini 4 Argon, test-137 of Haiku 5.5 (incorrect, but Bielik 4.5B after RL solves it).
