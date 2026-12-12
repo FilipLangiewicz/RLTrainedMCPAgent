@@ -102,7 +102,6 @@ The reference models of the baseline ran on the same 20 tasks on real Jira: Haik
 - The cost on real Jira is 1.9 to 4.5 times the cost on the simulator, with almost the same number of tokens.
 - For the three Claude models, 89% to 93% of the input tokens came from the cache of the service on the simulator. On real Jira, only 21% to 29% did. A probable reason: the real server gives a new order of the default of the argument `fields` at each start. Thus the tool list of a task is different from the tool list of the task before.
 - Argon has the same part of cached tokens on the two systems (44% and 43%). The data does not show why its cost is 1.9 times higher.
-- The cost comes from the free quota of the model proxy of Kaggle: 3.72 USD for all four models and a test on 3 tasks.
 
 ## Conclusion
 
