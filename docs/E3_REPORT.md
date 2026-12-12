@@ -61,11 +61,7 @@ A Kaggle job stops after 12 hours. Thus the run saves a checkpoint after each st
 
 \* RL did not raise the validation score of Bielik 4.5B: its best step is step 0, the SFT model. The test uses the last step (161). By the rule of the selection, the result of Bielik 4.5B is the SFT model (0.670).
 
-\*\* Only epoch 1 (121 steps) and 4 steps of epoch 2: 125 steps of RL. The team stopped the run after epoch 1 for these reasons:
-
-- The validation score did not go up (0.900 to 0.908).
-- The training was very slow on the limited compute resources (2 × T4 GPU, about 30 GPU hours each week for one account). One step took 0.5 GPU hours in epoch 1 and 0.9 GPU hours in epoch 2. The estimated time for all 3 epochs is 113 GPU hours (about 169 steps).
-- Nine CUDA errors (illegal memory access) stopped the jobs. After each error, a new attempt started from the last checkpoint. One error lost 15 steps.
+\*\* Stopped after epoch 1 (125 steps): no validation gain, very slow training on limited compute (113 GPU hours estimated for 3 epochs) and CUDA errors.
 
 - RL raises the test score of five of the six models, but much less than SFT: +0.005 to +0.080. The score of Gemma 4 E4B goes down by 0.015.
 - A paired test on the same 200 tasks gives p < 0.005 for Qwen3.5-2B and Qwen3.5-4B. For Bielik 4.5B (p = 0.065) and Gemma 4 E2B (p = 0.12), the change is near the limit. For Bielik 1.5B and Gemma 4 E4B (p = 0.51), it is noise.
