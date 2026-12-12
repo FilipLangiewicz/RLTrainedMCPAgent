@@ -78,17 +78,27 @@ RL_RUNS = {
                              ("2026-12-09_197_rl-gemma-4-e2b-v1b-r2", "rl-gemma-4-e2b-v1b-r2"),
                              ("2026-12-09_219_rl-gemma-4-e2b-v1b-r3", "rl-gemma-4-e2b-v1b-r3")]),
     # Job 171 stopped with a CUDA error and lost its steps. Its record has no time, so the GPU hours are too low.
-    "Gemma 4 E4B": ("v1a", None, "best", [("2026-12-08_159_rl-gemma-4-e4b-v1a", "rl-gemma-4-e4b-v1a"),
+    # The team stopped this run after epoch 1 (STOPPED_AFTER_EPOCH_1). The evaluation takes `best/` (step 25) from
+    # job 267. The later jobs have no higher validation score, so their `best/` is the same adapter.
+    "Gemma 4 E4B": ("v1a", ("2026-12-12_275_rl-gemma-4-e4b-v1a", "rl-gemma-4-e4b-v1a-test", "rl-gemma-4-e4b-v1a-val"),
+                    "best", [("2026-12-08_159_rl-gemma-4-e4b-v1a", "rl-gemma-4-e4b-v1a"),
                                           ("2026-12-09_171_rl-gemma-4-e4b-v1a-r1", "rl-gemma-4-e4b-v1a-r1"),
                                           ("2026-12-09_189_rl-gemma-4-e4b-v1a-r2", "rl-gemma-4-e4b-v1a-r2"),
                                           ("2026-12-09_223_rl-gemma-4-e4b-v1a-r3", "rl-gemma-4-e4b-v1a-r3"),
                                           ("2026-12-09_233_rl-gemma-4-e4b-v1a-r4", "rl-gemma-4-e4b-v1a-r4"),
                                           ("2026-12-10_247_rl-gemma-4-e4b-v1a-r5", "rl-gemma-4-e4b-v1a-r5"),
                                           ("2026-12-10_255_rl-gemma-4-e4b-v1a-r6", "rl-gemma-4-e4b-v1a-r6"),
-                                          ("2026-12-11_261_rl-gemma-4-e4b-v1a-r7", "rl-gemma-4-e4b-v1a-r7")]),
+                                          ("2026-12-11_261_rl-gemma-4-e4b-v1a-r7", "rl-gemma-4-e4b-v1a-r7"),
+                                          ("2026-12-11_267_rl-gemma-4-e4b-v1a-r8", "rl-gemma-4-e4b-v1a-r8"),
+                                          ("2026-12-11_271_rl-gemma-4-e4b-v1a-r9", "rl-gemma-4-e4b-v1a-r9"),
+                                          ("2026-12-12_277_rl-gemma-4-e4b-v1a-r10", "rl-gemma-4-e4b-v1a-r10")]),
 }
+# The runs that the team stopped after epoch 1, because the validation score did not go up.
+STOPPED_AFTER_EPOCH_1 = {"Gemma 4 E4B"}
+TRAIN_TASKS = 962
 STAGES = [("before", "Before SFT", BEFORE), ("sft", "After SFT", AFTER), ("rl", "After RL", RL_COLOR)]
-# The digests of the tool calls of the SFT test run and of the RL test run (jobs 112, 140, 142, 144, 152, 251, 269).
+# The digests of the tool calls of the SFT test run and of the RL test run (jobs 112, 140, 142, 144, 152, 251, 269,
+# 279).
 DIGESTS = {
     "Bielik 1.5B": ("2026-12-03_112_calls-digest-sft/output/calls-digest/calls-sft-bielik-1-5b-v1-test.jsonl",
                     "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-bielik-1-5b-v1-test.jsonl"),
@@ -100,7 +110,8 @@ DIGESTS = {
                    "2026-12-11_269_calls-digest-g/output/calls-digest/calls-rl-qwen3-5-4b-v1a-test.jsonl"),
     "Gemma 4 E2B": ("2026-12-05_140_calls-digest-a/output/calls-digest/calls-sft-gemma-4-e2b-v1-test.jsonl",
                     "2026-12-10_251_calls-digest-f/output/calls-digest/calls-rl-gemma-4-e2b-v1b-test.jsonl"),
-    "Gemma 4 E4B": ("2026-12-05_142_calls-digest-b/output/calls-digest/calls-sft-gemma-4-e4b-v1-test.jsonl", None),
+    "Gemma 4 E4B": ("2026-12-05_142_calls-digest-b/output/calls-digest/calls-sft-gemma-4-e4b-v1-test.jsonl",
+                    "2026-12-12_279_calls-digest-h/output/calls-digest/calls-rl-gemma-4-e4b-v1a-test.jsonl"),
 }
 TASKS = Path("data/tasks/test/queries.json")
 ISSUE_KEY = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
@@ -129,20 +140,45 @@ def error_counts(results: dict[str, dict], digest: str) -> dict:
 
 def read_training(jobs: list[tuple[str, str]]) -> dict:
     """The validation scores during RL, the last step, the status and the GPU hours of the RL jobs."""
-    validation, hours, status, step = {}, 0.0, None, 0
+    validation, hours, status, step, job_steps, steps, times = {}, 0.0, None, 0, {}, {}, []
     for folder, codename in jobs:
         out = RUNS / folder / "output" / codename
         record = json.loads((out / "status.json").read_text(encoding="utf-8"))
         hours += record.get("elapsed_h") or 0.0
         status, step = record["status"], record["step"]
+        job_steps[codename] = step
         for line in (out / "metrics.jsonl").read_text(encoding="utf-8").splitlines():
             m = json.loads(line)
             if m.get("kind") == "validation":
                 validation[m["step"]] = m["score"]
+                times.append(m["time_s"])
+            elif m.get("kind") == "step":
+                steps[m["step"]] = m
     # The run keeps `best/` only for a higher score, so the first step with the highest score is the best step.
     best = max(sorted(validation), key=lambda s: validation[s])
     return {"validation": validation, "gpu_hours": round(hours, 1), "status": status, "steps": step,
-            "best_step": best, "best_score": validation[best]}
+            "best_step": best, "best_score": validation[best], "job_steps": job_steps, "step_records": steps,
+            "validation_h": sum(times) / len(times) / 3600}
+
+
+def estimate_all_epochs(training: dict, epochs: int = 3, tasks_per_step: int = 8) -> tuple[float, int]:
+    """The estimated GPU hours and steps of a run that stopped after epoch 1, if it did all epochs.
+
+    Epoch 2 has the tasks that are not solved at its start. Epoch 3 gets the share of these tasks that epoch 2 did not
+    solve up to now. Each new step takes the mean time of the epoch 2 steps, and each 25 steps add one validation.
+    """
+    records = training["step_records"]
+    first = min(s for s, m in records.items() if m["epoch"] == 0 and s + 1 in records and records[s + 1]["epoch"] == 1)
+    # The order of epoch 2 comes before the last step of epoch 1, so it skips the tasks that were solved before it.
+    open_tasks = TRAIN_TASKS - records[first - 1]["solved_tasks"]
+    later = [m for s, m in records.items() if s > first]
+    done_tasks = sum(m["tasks"] for m in later) + tasks_per_step - (TRAIN_TASKS - (first - 1) * tasks_per_step)
+    solved_share = (records[max(records)]["solved_tasks"] - records[first - 1]["solved_tasks"]) / done_tasks
+    left = open_tasks - done_tasks + round(open_tasks * (1 - solved_share)) * (epochs - 2)
+    left_steps = -(-left // tasks_per_step)
+    step_h = sum(m["generate_s"] + m["update_s"] for m in later) / len(later) / 3600
+    hours = training["gpu_hours"] + left_steps * step_h + (left_steps // 25 + 1) * training["validation_h"]
+    return round(hours), training["steps"] + left_steps
 
 
 def add_scores(row: dict, label: str, runs: dict) -> None:
@@ -178,10 +214,16 @@ def build_row(name, baseline, sft, epoch, sft_val) -> dict:
         raise ValueError(f"{name}: the last RL job has the status {training['status']}")
     val = json.loads((RUNS / evaluation[0] / "output" / evaluation[2] / "metrics.json").read_text(encoding="utf-8"))
     used = [a for a in val["adapters"] if "/rl-" in a]
-    if len(used) != 1 or not used[0].endswith(f"{jobs[-1][1]}/{adapter}"):
+    # An earlier job has the same `best/` as the last job if the best step is not after the end of that job.
+    sources = [c for c, last in training["job_steps"].items()
+               if c == jobs[-1][1] or (adapter == "best" and last >= training["best_step"])]
+    if len(used) != 1 or not any(used[0].endswith(f"{c}/{adapter}") for c in sources):
         raise ValueError(f"{name}: the evaluation does not use {jobs[-1][1]}/{adapter}: {val['adapters']}")
     row["rl_adapter_step"] = training["best_step"] if adapter == "best" else training["steps"]
     row["rl_validation"] = round(val["score"], 4)
+    row["rl_stopped_after_epoch_1"] = name in STOPPED_AFTER_EPOCH_1
+    if name in STOPPED_AFTER_EPOCH_1:
+        row["rl_gpu_hours_all_epochs_estimate"], row["rl_steps_all_epochs_estimate"] = estimate_all_epochs(training)
     add_scores(row, "rl", after_rl)
     gain = sum(after_rl[i]["grade"] in PASS and after_sft[i]["grade"] not in PASS for i in after_rl)
     loss = sum(after_sft[i]["grade"] in PASS and after_rl[i]["grade"] not in PASS for i in after_rl)
@@ -304,6 +346,9 @@ def plot_curves(rows, curves):
             ax.plot([step], [curves[r["model"]][step]], marker="o", markersize=9, markerfacecolor="none",
                     markeredgecolor=TEXT, linestyle="none")
             ax.text(0.02, 0.04, f"adapter of the test: step {step}", transform=ax.transAxes, fontsize=8, color=TEXT)
+            if r["rl_stopped_after_epoch_1"]:
+                ax.text(0.98, 0.04, "stopped after epoch 1", transform=ax.transAxes, fontsize=8, color=TEXT,
+                        ha="right")
         else:
             ax.text(0.02, 0.04, "in progress", transform=ax.transAxes, fontsize=8, color=TEXT)
         ax.set_title(r["model"], color=TEXT, loc="left", fontsize=10)
