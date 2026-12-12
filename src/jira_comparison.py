@@ -131,13 +131,13 @@ def stage_pairs(ax, labels, sim, jira, size=8):
     for bar, value in zip(bars, jira):
         ax.text(bar.get_x() + bar.get_width() / 2, value + 0.015, f"{value:.2f}", ha="center", va="bottom",
                 fontsize=size, color=TEXT)
-    ax.set_xticks(x, labels)
+    ax.set_xticks(x, labels, fontsize=9)
     ax.set_ylim(0, 1.05)
     style(ax)
 
 
 def plot_scores(rows):
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4), sharey=True)
     for ax, stage in zip(axes, STAGES):
         have = [r for r in rows if f"{stage}_tasks" in r]
         stage_pairs(ax, [short(r["model"]) for r in have], [r[f"{stage}_sim_all"] for r in have],
