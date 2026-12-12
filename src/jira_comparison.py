@@ -41,15 +41,15 @@ JIRA = "#1a9e77"  # The third slot of the categorical palette. The simulator kee
 
 # Display name, the job of real Jira, and the simulator test runs (folder, codename) before SFT, after SFT and after RL.
 MODELS = [
-    ("Gemma 4 E2B", "2026-12-12_311_jira-gemma-4-e2b", "gemma-4-e2b", (
+    ("Gemma 4 E2B", "2026-12-12_327_jira-gemma-4-e2b-r2", "gemma-4-e2b", (
         ("2026-11-06_20_baseline-gemma-4-e2b-v2", "baseline-gemma-4-e2b-v2"),
         ("2026-12-03_110_sft-eval-a", "sft-gemma-4-e2b-v1-test"),
         ("2026-12-09_241_rl-gemma-4-e2b-v1b", "rl-gemma-4-e2b-v1b-test"))),
-    ("Bielik 1.5B", "2026-12-12_323_jira-bielik-1-5b-r2", "bielik-1-5b", (
+    ("Bielik 1.5B", "2026-12-12_329_jira-bielik-1-5b-r3", "bielik-1-5b", (
         ("2026-11-06_22_baseline-bielik-1-5b-v3-v2", "baseline-bielik-1-5b-v3-v2"),
         ("2026-12-03_100_sft-bielik-1-5b-v1-test", "sft-bielik-1-5b-v1-test"),
         ("2026-12-09_213_rl-bielik-1-5b-v1", "rl-bielik-1-5b-v1-test"))),
-    ("Qwen3.5-2B", "2026-12-12_325_jira-qwen3-5-2b-r2", "qwen3-5-2b", (
+    ("Qwen3.5-2B", "2026-12-12_331_jira-qwen3-5-2b-r3", "qwen3-5-2b", (
         ("2026-12-05_134_baseline-qwen3-5-2b-v3", "baseline-qwen3-5-2b-v3"),
         ("2026-12-05_138_sft-qwen3-5-2b-v1-fix", "sft-qwen3-5-2b-v1-fix-test"),
         ("2026-12-09_245_rl-qwen3-5-2b-v1a", "rl-qwen3-5-2b-v1a-test"))),
