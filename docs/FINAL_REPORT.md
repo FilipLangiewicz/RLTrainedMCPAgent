@@ -21,6 +21,31 @@ The research question of the project: can a small local model, with fine-tuning 
 - A task takes 13.5 to 35.8 s on a T4 GPU. A Claude model needs 3.8 to 6.1 s.
 - On real Jira, the trained models keep their score: the mean after RL is 0.708 on the simulator and 0.717 on real Jira, on the same 20 tasks.
 
+## Models
+
+We compare six open local models of three families. Four API models are only a reference point. The size of the model is not a variable of the project.
+
+| Model | Family | Parameters | Weights | Date of download |
+|---|---|---|---|---|
+| Bielik 1.5B | Bielik v3 | 1.6B | [speakleash/Bielik-1.5B-v3.0-Instruct](https://huggingface.co/speakleash/Bielik-1.5B-v3.0-Instruct) | 2026-11-05 |
+| Bielik 4.5B | Bielik v3 | 4.6B | [speakleash/Bielik-4.5B-v3.0-Instruct](https://huggingface.co/speakleash/Bielik-4.5B-v3.0-Instruct) | 2026-11-05 |
+| Qwen3.5-2B | Qwen3.5 | 2B | [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) | 2026-11-05 |
+| Qwen3.5-4B | Qwen3.5 | 4B (5B with the vision encoder) | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | 2026-11-05 |
+| Gemma 4 E2B | Gemma 4 | 2.3B effective (5.1B with embeddings) | [google/gemma-4-E2B-it](https://huggingface.co/google/gemma-4-E2B-it) | 2026-11-05 |
+| Gemma 4 E4B | Gemma 4 | 4.5B effective (8B with embeddings) | [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) | 2026-11-05 |
+
+| Model | Provider | Parameters | Access | Date of the test runs |
+|---|---|---|---|---|
+| Haiku 5.5 | Anthropic | not public | API | 2026-11-06 |
+| Sonnet 5.5 | Anthropic | not public | API | 2026-11-06 |
+| Opus 5.5 | Anthropic | not public | API | 2026-11-07 |
+| Gemini 4 Argon | Google | not public | API | 2026-11-07 |
+
+- All six local models have the Apache 2.0 license. The numbers of parameters come from the model cards.
+- The team froze the weights of the local models on the date of the download. All runs use these weights.
+- All models use the same system prompt (`v3`) and the same limits. The local models use greedy generation on Kaggle T4 GPUs, in `float16`. The API models use temperature 0.
+- `docs/MODELS.md` gives the weights, the adapters and the config of each run.
+
 ## System
 
 ```mermaid
@@ -57,15 +82,6 @@ All data is synthetic. There is no personal data. The boards of the three sets b
 The team froze the test set at E1, before SFT and RL. All variants use the same 200 test tasks. SFT and RL use the train set. The validation set selects the best epoch of SFT and the best step of RL. The test set has no part in these choices.
 
 `docs/TASKS.md` describes the data and the 8 categories of tasks.
-
-## Models
-
-| Group | Models |
-|---|---|
-| Local, trained by us | Bielik 1.5B, Bielik 4.5B, Qwen3.5-2B, Qwen3.5-4B, Gemma 4 E2B, Gemma 4 E4B |
-| External, reference only | Haiku 5.5, Sonnet 5.5, Opus 5.5, Gemini 4 Argon |
-
-All models use the same system prompt (`v3`) and the same limits. The local models use greedy generation on Kaggle T4 GPUs, in `float16`. The API models use temperature 0. `docs/MODELS.md` gives the weights, the adapters and the config of each run.
 
 ## Method
 
@@ -265,6 +281,6 @@ The API cost of the external models was low in this test: at most 5.60 USD for 2
 | `status.json` of each SFT run in `jobs/runs/` | hours of SFT (no table above has them) |
 | `data/tasks/*/expected.json`, `data/tasks/test/queries.json` | the counts of the data sets and of the tasks with a key |
 
-The script stops if two tables have different values for the same model and stage. The settings of the method come from the configs of the runs and from the reports of E2 and E3.
+The script stops if two tables have different values for the same model and stage. The settings of the method come from the configs of the runs and from the reports of E2 and E3. The data of the models comes from `docs/MODELS.md` and from the records of the runs.
 
 The milestone reports give more detail: `docs/E1_REPORT_CORRECTED.md`, `docs/E2_REPORT.md`, `docs/E3_REPORT.md` and `docs/E3_REPORT_REAL_JIRA.md`.
