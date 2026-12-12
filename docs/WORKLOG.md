@@ -1039,5 +1039,5 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - `src/demo_video.py login` can fill the login form. The password comes from the variable `JIRA_DEMO_PASSWORD`, and a code from the mailbox comes from a file. The login state stays in `.auth/`, which git ignores.
 - The browser uses the identity of a normal Chrome browser and waits between the steps of a login. A headless browser tells the site its type, and this can cause a captcha.
 - Fixes of the replay: the subtitle stays on the page after Jira changes the page, and a new issue key of the replay goes into the subtitles and the addresses of the pages.
-- Four videos in `data/results/real_jira/videos/` (5.4 MB): test-148 and test-152 of Qwen3.5-4B after RL, test-142 of Qwen3.5-2B after RL (incorrect) and test-131 of Bielik 4.5B after RL.
+- Four videos in `demo/` (5.4 MB), with their recorded runs in `demo/trajectories/`: test-148 and test-152 of Qwen3.5-4B after RL, test-142 of Qwen3.5-2B after RL (incorrect) and test-131 of Bielik 4.5B after RL.
 - The E3 report tells that the agent works with its own account, and that a real deployment must work for the person who gives the task.

@@ -329,7 +329,7 @@ The goal is a video of one task on real Jira with subtitles. `src/demo_video.py`
 
 Playwright is not in the lock. Run the module with `uv run --no-project --with playwright==1.65.3`. This does not change `.venv`.
 
-1. Get the trajectory of one task as a small JSON file from the output of an evaluation job. Do not download `trajectories.jsonl`.
+1. Get the trajectory of one task as a small JSON file from the output of an evaluation job, and put it into `demo/trajectories/`. Do not download `trajectories.jsonl`.
 2. Log in to Jira one time as the author of the task: `... python -m src.demo_video login --email <e-mail> --name "<display name>" --state .auth/<person>.json --code-file .auth/<person>-code.txt`. The password comes from the variable `JIRA_DEMO_PASSWORD`. If Jira sends a code to the mailbox, write the code into the code file. The login state goes into `.auth/`, which git ignores.
 3. Record the video: `... python -m src.demo_video record <trajectory.json> --title "<model>, <task>, <job>" --author "<display name>" --state .auth/<person>.json --verdict "<grade>" --output demo/<name>.mp4`. Add `--incorrect` if the grade is `incorrect`.
 

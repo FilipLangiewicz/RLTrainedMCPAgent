@@ -40,4 +40,3 @@ Thumbs.db
 
 # Login state of the demo browser (a secret) and the demo videos.
 .auth/
-demo/
