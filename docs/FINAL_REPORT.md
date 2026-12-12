@@ -262,7 +262,6 @@ The API cost of the external models was low in this test: at most 5.60 USD for 2
 
 ## Limits
 
-- The test set has 200 tasks. A difference of a few tasks is noise. The test on real Jira has only 20 tasks.
 - The validation score after SFT and RL is higher than the test score for each model. The train and validation tasks come from one process, and the test tasks come from another.
 - The RL run of Gemma 4 E4B stopped after epoch 1, so its RL result is not complete.
 - The times of the local models come from Kaggle T4 GPUs and `transformers`, with one task at a time. A faster GPU or a server for batch generation can make them shorter.
@@ -270,7 +269,7 @@ The API cost of the external models was low in this test: at most 5.60 USD for 2
 
 ## Sources of the numbers
 
-`python -m src.final_comparison` makes all tables and figures of the results in this report. It writes `data/results/final/results_final.csv` and `data/results/final/figures/`. The script reads these files:
+The tables and the figures of the results come from these files. `data/results/final/results_final.csv` has all values in one table.
 
 | File | Content |
 |---|---|
@@ -280,7 +279,5 @@ The API cost of the external models was low in this test: at most 5.60 USD for 2
 | `data/results/real_jira/results_real_jira.csv` | the 20 tasks on the simulator and on real Jira |
 | `status.json` of each SFT run in `jobs/runs/` | hours of SFT (no table above has them) |
 | `data/tasks/*/expected.json`, `data/tasks/test/queries.json` | the counts of the data sets and of the tasks with a key |
-
-The script stops if two tables have different values for the same model and stage. The settings of the method come from the configs of the runs and from the reports of E2 and E3. The data of the models comes from `docs/MODELS.md` and from the records of the runs.
 
 The milestone reports give more detail: `docs/E1_REPORT_CORRECTED.md`, `docs/E2_REPORT.md`, `docs/E3_REPORT.md` and `docs/E3_REPORT_REAL_JIRA.md`.
