@@ -81,7 +81,7 @@ The LoRA adapters of RL v1 are frozen in the same private Kaggle Models of `comb
 - Each variation has `adapter_config.json`, `adapter_model.safetensors`, `base_model.json` and `manifest.json`. The manifest has the source kernel, the step, the scores and the SHA-256 of each file.
 - The validation and test columns are the scores of the evaluation jobs 213, 243, 241, 275, 245 and 265.
 - For Bielik 4.5B, the adapter is `final/`, not `best/`. The best validation score was at step 0, so `best/` is the SFT model.
-- The team stopped the RL run of Gemma 4 E4B after epoch 1 (125 steps), because the validation score did not go up. Its adapter is `best/` of step 25 from job 233. The later jobs, up to job 277, keep the same `best/`.
+- The team stopped the RL run of Gemma 4 E4B after epoch 1 (125 steps). The validation score did not go up, the training was very slow on the limited compute resources, and nine CUDA errors stopped the jobs. Its adapter is `best/` of step 25 from job 233. The later jobs, up to job 277, keep the same `best/`.
 - A job attaches the base weights and both adapters with `model_sources`:
 
 ```yaml
