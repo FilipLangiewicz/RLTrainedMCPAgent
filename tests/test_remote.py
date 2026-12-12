@@ -807,3 +807,29 @@ def test_comparison_row_uses_only_the_tasks_of_real_jira(tmp_path, monkeypatch):
     assert row["rl_solved_only_jira"] == 1 and row["rl_solved_only_sim"] == 0
     assert row["rl_jira_env_time_s"] == 5.0 and "base_tasks" not in row
     assert jc.build_row("Y", "none", "y", sim, None) is None
+
+
+def test_client_tries_again_after_a_broken_connection():
+    answers = [ConnectionResetError(104, "Connection reset by peer"), (200, {}, '{"ok": true}')]
+
+    def transport(*args):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    client = Client(SITE, "u", "secret-token", transport=transport, sleep=lambda s: None)
+    assert client.request("GET", "/x") == {"ok": True}
+
+
+def test_client_does_not_repeat_a_post_after_a_broken_connection():
+    calls = []
+
+    def transport(*args):
+        calls.append(args)
+        raise TimeoutError("The read operation timed out")
+
+    client = Client(SITE, "u", "secret-token", transport=transport, sleep=lambda s: None)
+    with pytest.raises(RemoteError, match="POST /rest/api/2/issue: TimeoutError"):
+        client.request("POST", "/rest/api/2/issue", {"fields": {}})
+    assert len(calls) == 1

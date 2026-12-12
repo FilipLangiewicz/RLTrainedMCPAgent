@@ -6,6 +6,7 @@ task. It reads the project into a `Board`, so that the verifier grades a task wi
 
 import argparse
 import asyncio
+import http.client
 import json
 import os
 import sys
@@ -46,6 +47,7 @@ SPRINT_SCHEMA = "com.pyxis.greenhopper.jira:gh-sprint"
 LOCK_PROPERTY = "run-lock"
 ISSUE_FIELDS = "summary,description,issuetype,status,priority,assignee,reporter,labels,created,updated,comment,worklog"
 TRIES = 5
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)
 TIMEOUT_S = 30
 PAGE = 100
 
@@ -115,7 +117,16 @@ class Client:
         data = json.dumps(body).encode() if body is not None else None
         status = None
         for attempt in range(TRIES):
-            status, answer_headers, text = self.transport(method, url, headers, data, TIMEOUT_S)
+            try:
+                status, answer_headers, text = self.transport(method, url, headers, data, TIMEOUT_S)
+            except NETWORK_ERRORS as e:
+                # A repeated POST can make a second issue, so only the other methods try again.
+                if method == "POST" or attempt == TRIES - 1:
+                    raise RemoteError(f"{method} {path}: {type(e).__name__}: {e}") from None
+                self.sleep(2 ** attempt)
+                continue
+            if method == "DELETE" and status == 404 and attempt > 0:
+                return None  # The first try deleted the item before the connection broke.
             if status == 429 or status >= 500:
                 retry = {k.lower(): v for k, v in answer_headers.items()}.get("retry-after")
                 self.sleep(float(retry) if retry and retry.replace(".", "", 1).isdigit() else 2 ** attempt)
