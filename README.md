@@ -76,7 +76,14 @@ The folder `demo/` has eight videos of real runs on the Jira Cloud site. Each vi
 | `jobs/` | The configs and the small output files of the Kaggle jobs |
 | `tests/` | Tests |
 
-To make the environment, read the section "Environment" in `AGENTS.md`. Then use these commands:
+To make the environment, install [uv](https://docs.astral.sh/uv/getting-started/installation/). Then do these commands in the root folder of the repository:
+
+```bash
+uv venv --python 3.13 .venv
+uv pip sync --python .venv requirements.txt --index-strategy unsafe-best-match
+```
+
+These commands run the tests, the evaluation, SFT and RL:
 
 ```bash
 uv run --no-project python -m pytest                              # tests
@@ -85,4 +92,4 @@ python -m src.rl.sft <config.yaml> --output <folder>                # SFT
 python -m src.rl.train <config.yaml> --output <folder>              # RL
 ```
 
-The evaluation, SFT and RL of a local model need a GPU. We run them on Kaggle (see `KAGGLE.md`).
+The evaluation, SFT and RL of a local model need a GPU. We run them on Kaggle.
