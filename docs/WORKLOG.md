@@ -1311,3 +1311,11 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - Merge `main` into the branch `83-e3-real-jira` after the job, so the six Jira runs use the same code.
 - `results_real_jira.csv` now has all ten models, as `results_baseline.csv`: the column `group` is `local` or `external`. The reference models have no SFT and no RL, so their values are in the `base_` columns. The file `results_real_jira_reference.csv` is removed. All columns now also have the cost and the tokens.
 - The time figure and the time tables of the two reports of real Jira no longer show the reset and the snapshots. These steps belong to the test, not to the work for the user. The CSV file keeps their values.
+
+## 2026-12-13: Final report (idm-pro-071)
+
+- Add `docs/FINAL_REPORT.md`: the report of the full project. It has the problem, the system, the data, the method, the results of all phases, the error analysis, the answers to the questions of the project and the limits.
+- Add `src/final_comparison.py`. It reads the four result tables of the baseline, SFT, RL and real Jira, and it does not read the reports. It stops if two tables have different values for the same model and stage. It writes `data/results/final/results_final.csv` (one row for each model and stage) and six figures in `data/results/final/figures/`. It prints all tables of the report.
+- No result table has the hours of SFT. The script reads them from `status.json` of the SFT runs of the frozen adapters. A run that continued in a second job gets the sum of both jobs. SFT took 3.9 to 21.0 hours, and SFT and RL together took 280.4 hours for the six models.
+- The issue now names `docs/FINAL_REPORT.md` and not `data/results/report-final.md`. The other milestone reports are also in `docs/`.
+- Rewrite `README.md` for the end of the project. It now starts with the question and the results of all phases, then shows the system, the demo videos and the documents. The parts about the code and the commands are short and at the end.
