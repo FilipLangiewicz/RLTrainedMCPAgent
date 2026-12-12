@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 REPO = "https://github.com/FilipLangiewicz/RLTrainedMCPAgent.git"
@@ -42,11 +43,27 @@ sys.path.insert(0, CLONE)
 
 import yaml
 
-from src.remote import Client, check_identity
+from src.remote import Client, RemoteError, check_identity
 
 # Stop before any change if the token is not the token of the agent account.
 check_identity(Client.from_env(os.environ))
 print("identity: agent account without the admin permission", flush=True)
+
+# Two copies of this job (two Kaggle accounts) can wait in the queue. The first copy that starts writes a claim
+# into the project. The second copy sees the claim and stops before it changes the project.
+CLAIM = "/rest/api/2/project/DATA/properties/job-claim"
+client, me = Client.from_env(os.environ), f"{JOB}-{uuid.uuid4().hex[:8]}"
+try:
+    held = client.request("GET", CLAIM)["value"]
+except RemoteError as e:
+    if e.status != 404:
+        raise
+    held = None
+if held and held["holder"] != me and time.time() - held["since"] < 8 * 3600:
+    print("RESULT stopped: another copy of the job uses the project", held, flush=True)
+    sys.exit(0)
+client.request("PUT", CLAIM, {"holder": me, "since": time.time()})
+print("claim", me, flush=True)
 
 
 def variation(slug: str, name: str) -> Path:
@@ -106,4 +123,5 @@ for codename in CODENAMES:
         demo_files(output)
     if code == "deadline":
         break
+client.request("DELETE", CLAIM)
 print("RESULT done", flush=True)
