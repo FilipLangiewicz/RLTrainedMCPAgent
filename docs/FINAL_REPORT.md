@@ -223,7 +223,7 @@ The local models learned only on the simulator. For the last test, all models di
 - The mean of the six local models is the same on the two systems after SFT (0.667 and 0.667) and after RL (0.708 and 0.717).
 - Before SFT, the mean on real Jira is lower: 0.217 against 0.275. The base models react more to small differences, for example other ids and another order of the tools.
 - On real Jira, Qwen3.5-4B after RL (0.85) is above Haiku 5.5 (0.75) and below the other external models (0.95).
-- One task is 0.05 of the score. A difference of 1 to 3 tasks is noise. `docs/E3_REPORT_REAL_JIRA.md` gives the paired tests.
+- One task is 0.05 of the score. A difference of 1 to 3 tasks is noise.
 
 ## Error analysis
 
