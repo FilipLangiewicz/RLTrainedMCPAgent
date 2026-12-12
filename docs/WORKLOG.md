@@ -1052,3 +1052,4 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - `src/jira_comparison.py` also writes `results_real_jira_reference.csv` and the figure `3-local-and-reference.png`. The reports of the reference models are `report-out-jira-<model>.md` in `data/results/real_jira/`.
 - Kaggle keeps only the output of the last run of a benchmark task. Thus the task now writes small files `demo/<task>.json`. Job 335 got two tasks of the Argon run. A separate run of Haiku 5.5 on 3 tasks gave the files for its video.
 - Three new videos in `demo/`: test-142 and test-151 of Gemini 4 Argon, test-137 of Haiku 5.5 (incorrect, but Bielik 4.5B after RL solves it).
+- A video of Bielik 4.5B after RL on test-137, for a comparison with the video of Haiku 5.5 on the same task.

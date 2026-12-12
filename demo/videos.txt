@@ -53,3 +53,10 @@ test-137-claude-haiku-5-5.mp4 (3:03)
   The agent searches seven times, mostly with English words. Then it finds DATA-29, logs the time and adds the comment.
   The comment gets "? Thanks!" from the request. Bielik 4.5B after RL writes the exact text.
   Grade: incorrect.
+
+test-137-bielik-4-5b-rl.mp4 (1:50)
+  Model: Bielik 4.5B after RL (job 321). Author of the task: Priya Raman.
+  Request: the same as in test-137-claude-haiku-5-5.mp4.
+  The search for "walutą" finds nothing. The search for "walucie" finds DATA-29.
+  The agent logs 1h 20m and adds the comment with the exact text, without "? Thanks!".
+  Grade: correct. Compare it with the video of Haiku 5.5 on the same task.

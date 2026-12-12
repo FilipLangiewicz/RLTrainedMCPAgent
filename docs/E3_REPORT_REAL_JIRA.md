@@ -125,7 +125,7 @@ The real server adds two errors that the simulator does not give:
 
 ## Demo videos
 
-The folder `demo/` has seven replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
+The folder `demo/` has eight replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
 
 | Video | Model | Task | Grade |
 |---|---|---|---|
@@ -136,6 +136,7 @@ The folder `demo/` has seven replays of real runs on the Jira project. The brows
 | `test-142-gemini-4-argon.mp4` | Gemini 4 Argon | The same task. The real server refuses a search without a condition. The agent adds a date condition and creates the bug in one call. | correct |
 | `test-151-gemini-4-argon.mp4` | Gemini 4 Argon | The agent reads all bugs and selects the three bugs of dashboards. It changes them with three calls at the same time. | correct |
 | `test-137-claude-haiku-5-5.mp4` | Haiku 5.5 | Seven searches, then the worklog and the comment. The comment gets "? Thanks!" from the request. Bielik 4.5B after RL solves this task. | incorrect |
+| `test-137-bielik-4-5b-rl.mp4` | Bielik 4.5B after RL | The same task. The second search finds the issue. The comment has the exact text. | correct |
 
 ## Problems of the setup
 
