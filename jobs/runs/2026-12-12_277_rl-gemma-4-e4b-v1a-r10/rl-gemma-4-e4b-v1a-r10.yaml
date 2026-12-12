@@ -4,7 +4,7 @@ model:
   adapters:
   - /kaggle/input/idm-pro-gemma-4-e4b/transformers/sft-v1/1
 rl:
-  steps: 1000
+  steps: 125
   epochs: 3
   tasks_per_step: 8
   group: 8

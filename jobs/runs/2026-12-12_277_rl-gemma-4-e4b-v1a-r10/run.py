@@ -1,6 +1,6 @@
 """RL run rl-gemma-4-e4b-v1a-r10: it continues rl-gemma-4-e4b-v1a-r9 (job 271) from its last checkpoint (the public output of combainsidm/rltrainedmcpagent-rl-gemma-4-e4b-v1a-r9).
 
-The config is the same, except the deadline of 10 h."""
+The config is the same, except the deadline of 10 h and rl.steps 125: the run stops after the validation of step 125, after epoch 1."""
 import json
 import os
 import subprocess
