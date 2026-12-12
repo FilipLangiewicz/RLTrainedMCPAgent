@@ -167,13 +167,13 @@ def stage_pairs(ax, labels, sim, jira, size=8):
     for bar, value in zip(bars, jira):
         ax.text(bar.get_x() + bar.get_width() / 2, value + 0.015, f"{value:.2f}", ha="center", va="bottom",
                 fontsize=size, color=TEXT)
-    ax.set_xticks(x, labels, fontsize=9)
+    ax.set_xticks(x, labels, fontsize=8)
     ax.set_ylim(0, 1.05)
     style(ax)
 
 
 def plot_scores(rows):
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(17, 4.4), sharey=True)
     for ax, stage in zip(axes, STAGES):
         have = [r for r in rows if f"{stage}_tasks" in r]
         stage_pairs(ax, [short(r["model"]) for r in have], [r[f"{stage}_sim_all"] for r in have],
@@ -212,7 +212,7 @@ def plot_local_and_reference(rows, references):
     times = [r["rl_jira_task_time_s"] for r in rows if "rl_tasks" in r] + [r["jira_task_time_s"] for r in references]
     local = sum("rl_tasks" in r for r in rows)
     colors = [JIRA] * local + ["#7f63b8"] * len(references)
-    fig, (left, right) = plt.subplots(1, 2, figsize=(15, 4.4))
+    fig, (left, right) = plt.subplots(1, 2, figsize=(18, 4.4))
     x = np.arange(len(names))
     for ax, values, title, label in ((left, scores, "Score on real Jira", "{:.2f}"),
                                      (right, times, "Mean time of a task on real Jira (s)", "{:.0f}")):
@@ -220,7 +220,7 @@ def plot_local_and_reference(rows, references):
         for bar, value in zip(bars, values):
             ax.text(bar.get_x() + bar.get_width() / 2, value, label.format(value), ha="center", va="bottom", fontsize=8,
                     color=TEXT)
-        ax.set_xticks(x, names, fontsize=9)
+        ax.set_xticks(x, names, fontsize=8)
         ax.set_title(title, color=TEXT, loc="left")
         style(ax)
     left.set_ylim(0, 1.1)

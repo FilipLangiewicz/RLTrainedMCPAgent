@@ -58,16 +58,17 @@ The tasks and the start state are the same. The system is different:
 | Qwen3.5-2B | 0.25 | 0.15 | 0.55 | 0.60 | 0.65 | 0.65 |
 | Qwen3.5-4B | 0.55 | 0.45 | 0.80 | 0.75 | 0.80 | 0.85 |
 | Bielik 4.5B | 0.10 | 0.10 | 0.70 | 0.65 | 0.75 | 0.80 |
-| Gemma 4 E4B | in progress | | | | | |
-| Mean of 5 models | 0.26 | 0.20 | 0.65 | 0.65 | 0.70 | 0.71 |
+| Gemma 4 E4B | 0.35 | 0.30 | 0.75 | 0.75 | 0.75 | 0.75 |
+| Mean of 6 models | 0.28 | 0.22 | 0.67 | 0.67 | 0.71 | 0.72 |
 
 - The models keep the full gain of SFT and of RL on real Jira. After SFT and after RL, the mean score is the same as on the simulator.
 - The best model on real Jira is Qwen3.5-4B after RL (0.85).
+- Gemma 4 E4B gets 0.75 after SFT and after RL on the two systems. On real Jira, its RL adapter (step 25, the run stopped after epoch 1) gives the same grade as `sft-v1` in all 20 tasks.
 - Before SFT, the score on Jira is 0.06 lower. The base models react more to small changes of the input, for example other ids and another order of the tools.
-- 17 of 300 grades are different on the two systems: 8 of 100 before SFT and 9 of 200 after SFT or RL. No difference is above the noise: McNemar gives p ≥ 0.5 for all 15 pairs of runs.
+- 20 of 360 grades are different on the two systems: 9 of 120 before SFT and 11 of 240 after SFT or RL. No difference is above the noise: McNemar gives p ≥ 0.5 for all 18 pairs of runs.
 - One task is 0.05 of the score. Thus a difference of 1 to 3 tasks is noise.
 
-Gemma 4 E4B gets its run on real Jira when its RL adapter is ready. The comparison of all models, with the counts of tasks and the score by task type, is in `data/results/real_jira/report-all-real-jira-comparison.md`. The reports of each run are in `data/results/real_jira/`.
+The comparison of all models, with the counts of tasks and the score by task type, is in `data/results/real_jira/report-all-real-jira-comparison.md`. The reports of each run are in `data/results/real_jira/`.
 
 ## Reference models
 
@@ -99,9 +100,10 @@ The reference models of the baseline did the same 20 tasks on real Jira (job 333
 | Qwen3.5-2B | 13.5 | 29.8 | 8.1 |
 | Qwen3.5-4B | 29.8 | 39.6 | 6.6 |
 | Bielik 4.5B | 27.0 | 36.2 | 9.0 |
+| Gemma 4 E4B | 37.7 | 38.8 | 9.0 |
 
 - The values are the mean time of a task after RL. The agent time is the generation of the model and the tool calls.
-- On real Jira, a task takes 6 to 16 s more. Each tool call is a request to Jira through the server process.
+- On real Jira, a task takes 1 to 16 s more. Each tool call is a request to Jira through the server process.
 - The reset and the two snapshots take 6 to 11 s more for each task. The 3 variants of one model take 26 to 65 minutes on 20 tasks, without the installation.
 - The test costs no money: the Free plan of Jira and the free GPU hours of Kaggle.
 

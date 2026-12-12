@@ -1299,3 +1299,13 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 ## 2026-12-12: E3 report with Gemma 4 E4B
 
 - `docs/E3_REPORT.md` now has the RL result of Gemma 4 E4B: test 0.675 (SFT: 0.690), step 25, 72 GPU hours, with the note \*\* for the stop after epoch 1. The figures come from `src/rl_comparison.py` on branch `79-rl-settings`.
+
+## 2026-12-12: Gemma 4 E4B on real Jira (job 337)
+
+- Job 337 tested Gemma 4 E4B on the 20 tasks of `test-data` on real Jira: the base model, `sft-v1` and `rl-v1`, with `device: auto` as on the simulator. Each variant finished in one try, without errors.
+- Result on real Jira: base 0.30, `sft-v1` 0.75, `rl-v1` 0.75. On the simulator, the same 20 tasks give 0.35, 0.75 and 0.75. On real Jira, `rl-v1` gives the same grade as `sft-v1` in all 20 tasks.
+- The job ran on `combainsidm`. A copy on `gpla77` waited 40 minutes in the queue. The team deleted it, and Kaggle cancelled its session. `run.py` writes a claim into the project, so a second copy stops before it changes the project.
+- Add the reports `data/results/real_jira/report-jira-gemma-4-e4b-{base,sft,rl}.md`. The RL report has the hand-written `Why` cells.
+- `src/jira_comparison.py` now has Gemma 4 E4B. The figures are wider, because 6 models need more space for the labels.
+- The comparison and `docs/E3_REPORT_REAL_JIRA.md` now have all six models. The mean of 6 models after RL is 0.71 on the simulator and 0.72 on real Jira. 20 of 360 grades are different on the two systems, and McNemar gives p ≥ 0.5 for all 18 pairs.
+- Merge `main` into the branch `83-e3-real-jira` after the job, so the six Jira runs use the same code.
