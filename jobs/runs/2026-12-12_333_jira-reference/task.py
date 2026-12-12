@@ -3,8 +3,10 @@
 Only a benchmark task has the model proxy of Kaggle. The models, the effort and the limits are the same as in job 35.
 Run one model at a time, because only one run at a time can use the project DATA. The push script puts the three
 variables of the agent account into a private copy of this file. This file in the repository has no token.
-trajectories.jsonl stays on Kaggle. The reference report comes from it in the task.
+trajectories.jsonl stays on Kaggle. The reference report comes from it in the task. For a demo video, each task also
+gets a small file demo/<task>.json, because Kaggle keeps only the output of the last run of the task.
 """
+import json
 import os
 import subprocess
 import sys
@@ -82,6 +84,12 @@ def jira_reference(llm) -> bool:
         if done.returncode == 0:
             break
         subprocess.run(unlock, cwd=CLONE, check=False)
+    if (output / "trajectories.jsonl").exists():
+        (output / "demo").mkdir(exist_ok=True)
+        for line in (output / "trajectories.jsonl").read_text(encoding="utf-8").splitlines():
+            traj = json.loads(line)
+            (output / "demo" / f"{traj['task_id']}.json").write_text(json.dumps(traj, ensure_ascii=False),
+                                                                     encoding="utf-8")
     if (output / "metrics.json").exists():
         subprocess.run([sys.executable, "-m", "src.evaluate", "--reference-report", str(output)], cwd=CLONE, check=False)
     # The task ends normally after a failure, so that the results stay.
