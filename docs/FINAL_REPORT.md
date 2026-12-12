@@ -17,7 +17,7 @@ The research question of the project: can a small local model, with fine-tuning 
 
 - SFT gives the largest gain: the mean score of the six local models goes from 0.229 to 0.624. RL adds 0.036 more, to 0.660.
 - The best local model is Qwen3.5-4B after SFT and RL: 0.770. Haiku 5.5 has 0.785. Sonnet 5.5 (0.945) and Opus 5.5 (0.980) stay far above all local models.
-- SFT and RL of all six models took 280.4 hours on 2 × T4 GPU. RL took 76% of these hours and gave less than one tenth of the gain.
+- SFT and RL of all six models took 280.4 hours on 2 × T4 GPU.
 - A task takes 13.5 to 35.8 s on a T4 GPU. A Claude model needs 3.8 to 6.1 s.
 - On real Jira, the trained models keep their score: the mean after RL is 0.708 on the simulator and 0.717 on real Jira, on the same 20 tasks.
 
