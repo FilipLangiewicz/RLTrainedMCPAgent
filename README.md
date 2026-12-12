@@ -59,10 +59,10 @@ The folder `demo/` has eight videos of real runs on the Jira Cloud site. Each vi
 | Document | Content |
 |---|---|
 | [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) | The full project: problem, method, all results, errors, conclusions |
-| [`docs/E1_REPORT_CORRECTED.md`](docs/E1_REPORT_CORRECTED.md) | E1: the system, the data and the baseline |
-| [`docs/E2_REPORT.md`](docs/E2_REPORT.md) | E2: SFT |
-| [`docs/E3_REPORT.md`](docs/E3_REPORT.md) | E3: RL |
-| [`docs/E3_REPORT_REAL_JIRA.md`](docs/E3_REPORT_REAL_JIRA.md) | E3: the test on real Jira |
+| [`docs/E1_REPORT_CORRECTED.md`](docs/E1_REPORT_CORRECTED.md) | The system, the data and the baseline |
+| [`docs/E2_REPORT.md`](docs/E2_REPORT.md) | SFT |
+| [`docs/E3_REPORT.md`](docs/E3_REPORT.md) | RL |
+| [`docs/E3_REPORT_REAL_JIRA.md`](docs/E3_REPORT_REAL_JIRA.md) | The test on real Jira |
 | [`docs/TASKS.md`](docs/TASKS.md), [`docs/JIRA_TOOLS.md`](docs/JIRA_TOOLS.md) | The tasks and the tools |
 | [`docs/MODELS.md`](docs/MODELS.md) | The models, the frozen weights and the adapters |
 
@@ -73,7 +73,7 @@ The folder `demo/` has eight videos of real runs on the Jira Cloud site. Each vi
 | `src/` | Simulator, MCP tools, agent loop, verifier, models, evaluation, comparison of the results |
 | `src/rl/` | SFT and RL |
 | `data/` | Boards, tasks, and the results of all phases in `data/results/` |
-| `jobs/` | The configs and the small output files of the Kaggle jobs |
+| `jobs/` | The configs and the small output files of the GPU runs |
 | `tests/` | Tests |
 
 To make the environment, install [uv](https://docs.astral.sh/uv/getting-started/installation/). Then do these commands in the root folder of the repository:
@@ -92,4 +92,4 @@ python -m src.rl.sft <config.yaml> --output <folder>                # SFT
 python -m src.rl.train <config.yaml> --output <folder>              # RL
 ```
 
-The evaluation, SFT and RL of a local model need a GPU. We run them on Kaggle.
+The evaluation, SFT and RL of a local model need a GPU.
