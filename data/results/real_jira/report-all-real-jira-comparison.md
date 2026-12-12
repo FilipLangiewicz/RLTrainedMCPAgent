@@ -82,7 +82,7 @@ The values are the mean time of a task in seconds.
 
 ## Reference models
 
-The reference models of the baseline ran on the same 20 tasks on real Jira (job 333): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Gemini 4 Argon. The settings are the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy. The numbers are in `results_real_jira.csv`, in the rows with the group `external`. These models have no SFT and no RL, so their values are in the `base_` columns.
+The reference models of the baseline ran on the same 20 tasks on real Jira: Haiku 5.5, Sonnet 5.5, Opus 5.5 and Gemini 4 Argon. The settings are the settings of the baseline. The numbers are in `results_real_jira.csv`, in the rows with the group `external`. These models have no SFT and no RL, so their values are in the `base_` columns.
 
 ![Local models after RL and reference models on real Jira](figures/3-local-and-reference.png)
 
