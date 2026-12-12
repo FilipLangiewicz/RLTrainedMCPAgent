@@ -153,8 +153,8 @@ def describe_result(name: str, text: str, is_error: bool) -> tuple[str, str]:
     return "result", _short(value.get("message", "Gotowe.") if isinstance(value, dict) else "Gotowe.", 160)
 
 
-def script(trajectory: dict, title: str) -> list[Scene]:
-    """The scenes of the video in the order of the recorded run."""
+def script(trajectory: dict, title: str, verdict: str | None = None, correct: bool = True) -> list[Scene]:
+    """The scenes of the video in the order of the recorded run. `verdict` adds the grade of the verifier at the end."""
     scenes = [Scene("title", title), Scene("instruction", trajectory["instruction"])]
     texts = [m.get("content") or "" for m in trajectory.get("messages", []) if m.get("role") == "assistant"]
     records = trajectory.get("tool_calls", [])
@@ -169,6 +169,9 @@ def script(trajectory: dict, title: str) -> list[Scene]:
         scenes.append(Scene("answer", _short(trajectory.get("final_answer") or "(pusta odpowiedź)", 400)))
     else:
         scenes.append(Scene("answer", f"Agent skończył bez odpowiedzi: {trajectory.get('stop_reason')}."))
+    if verdict:
+        scenes.append(Scene("result" if correct else "error", verdict, labels={**Scene("result", "").labels,
+                                                                              "result": "Ocena", "error": "Ocena"}))
     return scenes
 
 
@@ -291,6 +294,8 @@ def main(argv: list[str] | None = None) -> None:
     rec.add_argument("--board", default="test-data")
     rec.add_argument("--server", nargs="+", default=None)
     rec.add_argument("--title", required=True, help="for example: 'Qwen3.5-4B po RL, zadanie test-149, job 301'")
+    rec.add_argument("--verdict", help="the grade of the verifier, shown at the end, for example 'Poprawnie'")
+    rec.add_argument("--incorrect", action="store_true", help="show the verdict in the color of an error")
     rec.add_argument("--state", type=Path, default=STATE_FILE)
     rec.add_argument("--output", type=Path, required=True)
     rec.add_argument("--speed", type=float, default=1.0, help="factor of the time of each subtitle")
@@ -305,7 +310,7 @@ def main(argv: list[str] | None = None) -> None:
     remote.reset()
     agile = remote.agile_board()
     url_for = jira_url(site, remote.key, str(agile["id"]) if agile else None)
-    scenes = script(trajectory, args.title)
+    scenes = script(trajectory, args.title, args.verdict, not args.incorrect)
     try:
         video, _ = asyncio.run(replay(scenes, remote.server(), url_for, url_for({"name": "jira_get_agile_boards",
                                                                                  "arguments": {}}, "") or site,

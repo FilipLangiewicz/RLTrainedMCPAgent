@@ -99,3 +99,8 @@ def test_replay_records_a_video_with_the_subtitles(tmp_path):
     assert board.find_issue("DATA-43").sprint == "72", "the call after the create used the key of the replay"
     assert shown[-1] == ("answer", Scene("answer", task.reference_answer).text)
     assert json.dumps(shown, ensure_ascii=False).count("Agent") == 0
+
+
+def test_script_ends_with_the_verdict():
+    scenes = script(recorded(TASKS["test-127"]), "Demo", "Niepoprawnie: brak priorytetu", correct=False)
+    assert scenes[-1].kind == "error" and scenes[-1].label == "Ocena"
