@@ -101,6 +101,7 @@ def test_replay_records_a_video_with_the_subtitles(tmp_path):
     assert created == "Utworzono DATA-43."
     assert board.find_issue("DATA-43").sprint == "72", "the call after the create used the key of the replay"
     assert any("DATA-43" in url for url in opened) and not any("DATA-41" in url for url in opened)
+    assert not any("DATA-41" in text for kind, text in shown if kind == "call")
     assert shown[-1] == ("answer", Scene("answer", task.reference_answer.replace("DATA-41", "DATA-43")).text)
     assert json.dumps(shown, ensure_ascii=False).count("Agent") == 0
 

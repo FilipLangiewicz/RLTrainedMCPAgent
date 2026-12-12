@@ -277,6 +277,10 @@ async def replay(scenes: list[Scene], server, url_for, start_url: str, video_dir
         for scene in scenes:
             if keys and scene.kind in ("model", "answer"):
                 scene = Scene(scene.kind, re.sub(r"\b[A-Z][A-Z0-9]+-\d+\b", lambda m: keys.get(m[0], m[0]), scene.text))
+            if keys and scene.call is not None:
+                live = substitute_keys(scene.call["arguments"], keys)
+                scene = Scene("call", describe_call(scene.call["name"], live), call=scene.call,
+                              recorded_result=scene.recorded_result)
             await show(page, scene, speed)
             shown.append((scene.kind, scene.text))
             if scene.call is None:

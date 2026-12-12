@@ -104,6 +104,17 @@ The real server adds two errors that the simulator does not give:
   - Gemma 4 E2B before SFT did not see the error and wrote that the status is `Done` (test-152).
 - `assignee` in `additional_fields` of `jira_create_issue` stops the call with an error. On the simulator, the issue gets no assignee. This error came in the runs of Qwen3.5-2B and Gemma 4 E2B.
 
+## Demo videos
+
+The folder `data/results/real_jira/videos/` has four replays of real runs on the Jira project. The browser shows Jira as the author of the task sees it. The subtitles tell what the agent does, and the last subtitle gives the grade of the verifier.
+
+| Video | Model | Task | Grade |
+|---|---|---|---|
+| `test-148-qwen3-5-4b-rl.mp4` | Qwen3.5-4B after RL | Three bugs for "Marek". The search for "Mark" fails, and the agent tries "Marek". | correct |
+| `test-152-qwen3-5-4b-rl.mp4` | Qwen3.5-4B after RL | Status `Done`, a worklog and a comment on one issue. | correct |
+| `test-131-bielik-4-5b-rl.mp4` | Bielik 4.5B after RL | The server refuses the status field. The agent reads the transitions and uses the id. | correct |
+| `test-142-qwen3-5-2b-rl.mp4` | Qwen3.5-2B after RL | Two errors of the server. The bug gets no priority Highest, but the answer tells that it has it. | incorrect |
+
 ## Problems of the setup
 
 - The transitions of the first project had the names of the workflow template: 41 "Done" went to `Cancelled`. A model that wanted `Done` got `Cancelled`. We fixed the names, added a check, and ran the first two models again. Only the runs with the correct names are in this report.
