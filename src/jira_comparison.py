@@ -160,9 +160,11 @@ def plot_time(rows):
     ax.bar(x + width / 2 + 0.01, env, width, bottom=[r["rl_jira_task_time_s"] for r in have], color="#9fd8c7",
            label="Real Jira: reset and snapshots")
     ax.set_xticks(x, [short(r["model"]) for r in have])
+    top = max([r["rl_sim_task_time_s"] for r in have] + [r["rl_jira_task_time_s"] + e for r, e in zip(have, env)])
+    ax.set_ylim(0, top * 1.35)  # Space for the legend above the bars.
     ax.set_ylabel("Mean time of a task (s)", color=TEXT)
     ax.set_title("Time of a task after RL, same 20 test tasks", color=TEXT, loc="left")
-    ax.legend(frameon=False, loc="upper left")
+    ax.legend(frameon=False, loc="upper left", ncol=3)
     style(ax)
     save(fig, "2-time-after-rl.png")
 
