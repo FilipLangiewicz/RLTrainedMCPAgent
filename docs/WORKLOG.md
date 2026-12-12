@@ -1309,3 +1309,4 @@ Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
 - `src/jira_comparison.py` now has Gemma 4 E4B. The figures are wider, because 6 models need more space for the labels.
 - The comparison and `docs/E3_REPORT_REAL_JIRA.md` now have all six models. The mean of 6 models after RL is 0.71 on the simulator and 0.72 on real Jira. 20 of 360 grades are different on the two systems, and McNemar gives p ≥ 0.5 for all 18 pairs.
 - Merge `main` into the branch `83-e3-real-jira` after the job, so the six Jira runs use the same code.
+- `results_real_jira.csv` now has all ten models, as `results_baseline.csv`: the column `group` is `local` or `external`. The reference models have no SFT and no RL, so their values are in the `base_` columns. The file `results_real_jira_reference.csv` is removed. All columns now also have the cost and the tokens.

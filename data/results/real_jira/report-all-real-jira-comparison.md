@@ -1,6 +1,6 @@
 # Comparison of the simulator and real Jira
 
-This file compares six local models on 20 test tasks of the board `test-data`: on the simulator and on a real Jira Cloud site. Each model runs before SFT, after SFT and after RL. All numbers are in `results_real_jira.csv`. The script `src/jira_comparison.py` makes the CSV file and the figures from the `results.jsonl` files of the runs.
+This file compares six local models on 20 test tasks of the board `test-data`: on the simulator and on a real Jira Cloud site. Each model runs before SFT, after SFT and after RL. All numbers are in `results_real_jira.csv`. As in the baseline, the column `group` tells a local model (`local`) from a reference model (`external`). The script `src/jira_comparison.py` makes the CSV file and the figures from the `results.jsonl` files of the runs.
 
 ## How to read the score
 
@@ -82,7 +82,7 @@ The values are the mean time of a task in seconds.
 
 ## Reference models
 
-The reference models of the baseline ran on the same 20 tasks on real Jira (job 333): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Gemini 4 Argon. The settings are the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy. The numbers are in `results_real_jira_reference.csv`.
+The reference models of the baseline ran on the same 20 tasks on real Jira (job 333): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Gemini 4 Argon. The settings are the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy. The numbers are in `results_real_jira.csv`, in the rows with the group `external`. These models have no SFT and no RL, so their values are in the `base_` columns.
 
 ![Local models after RL and reference models on real Jira](figures/3-local-and-reference.png)
 

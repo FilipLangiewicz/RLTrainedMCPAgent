@@ -34,7 +34,6 @@ from src.sft_comparison import (
 
 REAL = Path("data/results/real_jira")
 OUTPUT = REAL / "results_real_jira.csv"
-OUTPUT_REFERENCE = REAL / "results_real_jira_reference.csv"
 FIGURES = REAL / "figures"
 STAGES = ("base", "sft", "rl")
 STAGE_NAMES = {"base": "Before SFT", "sft": "After SFT", "rl": "After RL"}
@@ -105,10 +104,13 @@ def add_scores(row: dict, label: str, results: list[dict]) -> None:
         row[f"{label}_cat_{c}"] = score([r for r in results if r["category"] == c])
     row[f"{label}_task_time_s"] = round(sum(r["time_s"] for r in results) / len(results), 1)
     row[f"{label}_loop_stops"] = sum(r["stop_reason"] in ("loop_same", "loop_errors") for r in results)
+    row[f"{label}_cost_usd"] = round(sum(r.get("cost_usd") or 0.0 for r in results), 4)
+    row[f"{label}_input_tokens"] = sum(r.get("input_tokens") or 0 for r in results)
+    row[f"{label}_output_tokens"] = sum(r.get("output_tokens") or 0 for r in results)
 
 
 def build_row(name: str, job: str, slug: str, sim_runs, sim_ref: str | None) -> dict | None:
-    row = {"model": name, "jira_job": job}
+    row = {"model": name, "group": "local", "jira_job": job}
     found = False
     for stage, (folder, codename) in zip(STAGES, sim_runs):
         jira = read_results(job, f"jira-{slug}-{stage}")
@@ -132,24 +134,21 @@ def build_row(name: str, job: str, slug: str, sim_runs, sim_ref: str | None) -> 
 
 
 def build_reference_row(name: str, codename: str) -> dict | None:
-    """One reference model on the same tasks: the score, the time, the tokens and the cost on the two systems."""
+    """A reference model on the same tasks. It has no SFT and no RL, so its values go into the base columns."""
     jira = read_results(REFERENCE_JIRA, f"jira-{codename}")
     sim = read_results(REFERENCE_SIM, f"baseline-{codename}")
     if not jira or sim is None:
         return None
     ids = sorted(jira)
-    row = {"model": name, "tasks": len(ids)}
-    for label, results in (("sim", [sim[i] for i in ids]), ("jira", [jira[i] for i in ids])):
-        add_scores(row, label, results)
-        row[f"{label}_cost_usd"] = round(sum(r.get("cost_usd") or 0.0 for r in results), 4)
-        row[f"{label}_input_tokens"] = sum(r.get("input_tokens") or 0 for r in results)
-        row[f"{label}_output_tokens"] = sum(r.get("output_tokens") or 0 for r in results)
+    row = {"model": name, "group": "external", "jira_job": REFERENCE_JIRA, "base_tasks": len(ids)}
+    add_scores(row, "base_sim", [sim[i] for i in ids])
+    add_scores(row, "base_jira", [jira[i] for i in ids])
     env = [jira[i]["env_time_s"] for i in ids if "env_time_s" in jira[i]]
-    row["jira_env_time_s"] = round(sum(env) / len(env), 1) if env else ""
+    row["base_jira_env_time_s"] = round(sum(env) / len(env), 1) if env else ""
     only_jira = sum(jira[i]["grade"] in PASS and sim[i]["grade"] not in PASS for i in ids)
     only_sim = sum(sim[i]["grade"] in PASS and jira[i]["grade"] not in PASS for i in ids)
-    row["solved_only_jira"], row["solved_only_sim"] = only_jira, only_sim
-    row["mcnemar_p"] = f"{mcnemar(only_jira, only_sim):.1e}"
+    row["base_solved_only_jira"], row["base_solved_only_sim"] = only_jira, only_sim
+    row["base_mcnemar_p"] = f"{mcnemar(only_jira, only_sim):.1e}"
     return row
 
 
@@ -208,8 +207,8 @@ def plot_time(rows):
 def plot_local_and_reference(rows, references):
     """The score and the time of each model on real Jira: the local models after RL and the reference models."""
     names = [short(r["model"]) for r in rows if "rl_tasks" in r] + [short(r["model"]) for r in references]
-    scores = [r["rl_jira_all"] for r in rows if "rl_tasks" in r] + [r["jira_all"] for r in references]
-    times = [r["rl_jira_task_time_s"] for r in rows if "rl_tasks" in r] + [r["jira_task_time_s"] for r in references]
+    scores = [r["rl_jira_all"] for r in rows if "rl_tasks" in r] + [r["base_jira_all"] for r in references]
+    times = [r["rl_jira_task_time_s"] for r in rows if "rl_tasks" in r] + [r["base_jira_task_time_s"] for r in references]
     local = sum("rl_tasks" in r for r in rows)
     colors = [JIRA] * local + ["#7f63b8"] * len(references)
     fig, (left, right) = plt.subplots(1, 2, figsize=(18, 4.4))
@@ -239,27 +238,23 @@ def main(argv: list[str] | None = None) -> None:
     rows = [r for r in (build_row(*m, args.sim_ref) for m in MODELS) if r]
     if not rows:
         raise SystemExit("no results of real Jira yet")
-    fields = list(dict.fromkeys(k for r in rows for k in r))
+    references = [r for r in (build_reference_row(*m) for m in REFERENCES) if r]
+    # One file for all models, as in the baseline: the column group tells local or external.
+    fields = list(dict.fromkeys(k for r in rows + references for k in r))
     REAL.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields, restval="")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(rows + references)
     plot_scores(rows)
     if any("rl_tasks" in r for r in rows):
         plot_time(rows)
     for r in rows:
         print(r["model"], {s: (r.get(f"{s}_sim_all"), r.get(f"{s}_jira_all")) for s in STAGES})
-    references = [r for r in (build_reference_row(*m) for m in REFERENCES) if r]
     if references:
-        with open(OUTPUT_REFERENCE, "w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in references for k in r)), restval="")
-            writer.writeheader()
-            writer.writerows(references)
         plot_local_and_reference(rows, references)
         for r in references:
-            print(r["model"], (r["sim_all"], r["jira_all"]), r["jira_task_time_s"], r["jira_cost_usd"])
-
+            print(r["model"], (r["base_sim_all"], r["base_jira_all"]), r["base_jira_task_time_s"], r["base_jira_cost_usd"])
 
 if __name__ == "__main__":
     main()
