@@ -1,0 +1,170 @@
+{
+  "n": 20,
+  "score": 0.05,
+  "correct": 0.05,
+  "correct_refusal": 0.0,
+  "by_difficulty": {
+    "easy": {
+      "n": 7,
+      "score": 0.1429,
+      "correct": 0.1429,
+      "correct_refusal": 0.0
+    },
+    "multi_step": {
+      "n": 10,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    }
+  },
+  "by_category": {
+    "bulk": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "create": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "log": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "query": {
+      "n": 3,
+      "score": 0.3333,
+      "correct": 0.3333,
+      "correct_refusal": 0.0
+    },
+    "refusal": {
+      "n": 3,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "sprint": {
+      "n": 3,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "update": {
+      "n": 3,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    },
+    "workflow": {
+      "n": 2,
+      "score": 0.0,
+      "correct": 0.0,
+      "correct_refusal": 0.0
+    }
+  },
+  "mean_steps": 1.95,
+  "mean_invalid_calls": 0.55,
+  "mean_tool_errors": 1.1,
+  "mean_input_tokens": 8221.3,
+  "mean_output_tokens": 299.3,
+  "mean_time_s": 16.095,
+  "total_time_s": 321.893,
+  "total_env_time_s": 219.529,
+  "total_input_tokens": 164426,
+  "total_cached_input_tokens": 0,
+  "total_output_tokens": 5986,
+  "total_cost_usd": 0.0,
+  "errors": 0,
+  "health": {
+    "empty_answers": 0,
+    "garbled_tasks": 0,
+    "no_tool_call_tasks": 1,
+    "invalid_call_tasks": 5,
+    "max_steps_tasks": 0,
+    "loop_same_tasks": 2,
+    "loop_errors_tasks": 1
+  },
+  "run": {
+    "codename": "jira-bielik-1-5b-base",
+    "config": {
+      "agent": {
+        "error_limit": 5,
+        "loop_limit": 3,
+        "max_steps": 25,
+        "prompt": "v3"
+      },
+      "environment": {
+        "board": "test-data",
+        "kind": "remote",
+        "server": [
+          "/tmp/mcpa/bin/mcp-atlassian"
+        ]
+      },
+      "model": {
+        "thinking": false,
+        "adapters": [],
+        "backend": "transformers",
+        "dtype": "float16",
+        "family": "bielik",
+        "max_new_tokens": 1024,
+        "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-1-5b-v3/transformers/base/1/bielik-1.5b"
+      },
+      "tasks": {
+        "ids": [
+          "test-121",
+          "test-123",
+          "test-125",
+          "test-127",
+          "test-129",
+          "test-131",
+          "test-133",
+          "test-137",
+          "test-138",
+          "test-142",
+          "test-143",
+          "test-145",
+          "test-147",
+          "test-148",
+          "test-151",
+          "test-152",
+          "test-154",
+          "test-156",
+          "test-158",
+          "test-160"
+        ],
+        "split": "test"
+      }
+    },
+    "model": {
+      "backend": "transformers",
+      "family": "bielik",
+      "path": "/kaggle/input/models/combainsidm/idm-pro-bielik-1-5b-v3/transformers/base/1/bielik-1.5b",
+      "revision": null,
+      "thinking": false,
+      "adapters": []
+    },
+    "prompt_version": "v3",
+    "prompt_sha256": "ab031c43c307ad829f18abfd871c903d4f9f2fe0b68725162a8c8ddc1fd75a06",
+    "git_commit": "ea40910896170ac1b161ad75914fd48a1745a0b4",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.22.1",
+    "device": "Tesla T4",
+    "date": "2026-12-12T02:02:33+00:00",
+    "wall_time_s": 546.081,
+    "shards": [
+      "0/1"
+    ]
+  }
+}
