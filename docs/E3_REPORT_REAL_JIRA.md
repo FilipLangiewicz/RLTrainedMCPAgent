@@ -72,7 +72,7 @@ The comparison of all models, with the counts of tasks and the score by task typ
 
 ## Reference models
 
-The reference models of the baseline did the same 20 tasks on real Jira (job 333), with the settings of job 35. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy of Kaggle.
+The reference models of the baseline did the same 20 tasks on real Jira, with the settings of the baseline. They run in a private benchmark task of Kaggle, because only this kind of job has the model proxy of Kaggle.
 
 ![Local models after RL and reference models on real Jira](../data/results/real_jira/figures/3-local-and-reference.png)
 
