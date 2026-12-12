@@ -53,5 +53,3 @@ test-137-claude-haiku-5-5.mp4 (3:03)
   The agent searches seven times, mostly with English words. Then it finds DATA-29, logs the time and adds the comment.
   The comment gets "? Thanks!" from the request. Bielik 4.5B after RL writes the exact text.
   Grade: incorrect.
-  This video comes from a separate run of Haiku 5.5 on 3 tasks, with the same settings as job 333.
-  Kaggle keeps only the output of the last run of a benchmark task. The separate run gave the same grades.

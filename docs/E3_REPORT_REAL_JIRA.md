@@ -137,8 +137,6 @@ The folder `demo/` has seven replays of real runs on the Jira project. The brows
 | `test-151-gemini-4-argon.mp4` | Gemini 4 Argon | The agent reads all bugs and selects the three bugs of dashboards. It changes them with three calls at the same time. | correct |
 | `test-137-claude-haiku-5-5.mp4` | Haiku 5.5 | Seven searches, then the worklog and the comment. The comment gets "? Thanks!" from the request. Bielik 4.5B after RL solves this task. | incorrect |
 
-The video of Haiku 5.5 comes from a separate run on 3 tasks, with the same settings. Kaggle keeps only the output of the last run of a benchmark task, so the runs of the report have no files for a video. The separate run gave the same grades as the run of the report.
-
 ## Problems of the setup
 
 - The transitions of the first project had the names of the workflow template: 41 "Done" went to `Cancelled`. A model that wanted `Done` got `Cancelled`. We fixed the names, added a check, and ran the first two models again. Only the runs with the correct names are in this report.
