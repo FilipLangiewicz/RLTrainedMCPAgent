@@ -158,12 +158,12 @@ def save(fig, name):
     plt.close(fig)
 
 
-def stage_pairs(ax, labels, sim, jira, size=8):
+def stage_pairs(ax, labels, sim, jira, size=7):
     x = np.arange(len(labels))
     width = 0.38
-    ax.bar(x - width / 2 - 0.01, sim, width, color=BEFORE, label="Simulator")
-    bars = ax.bar(x + width / 2 + 0.01, jira, width, color=JIRA, label="Real Jira")
-    for bar, value in zip(bars, jira):
+    sim_bars = ax.bar(x - width / 2 - 0.01, sim, width, color=BEFORE, label="Simulator")
+    jira_bars = ax.bar(x + width / 2 + 0.01, jira, width, color=JIRA, label="Real Jira")
+    for bar, value in [*zip(sim_bars, sim), *zip(jira_bars, jira)]:
         ax.text(bar.get_x() + bar.get_width() / 2, value + 0.015, f"{value:.2f}", ha="center", va="bottom",
                 fontsize=size, color=TEXT)
     ax.set_xticks(x, labels, fontsize=8)
@@ -172,7 +172,7 @@ def stage_pairs(ax, labels, sim, jira, size=8):
 
 
 def plot_scores(rows):
-    fig, axes = plt.subplots(1, 3, figsize=(17, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(21, 4.6), sharey=True)
     for ax, stage in zip(axes, STAGES):
         have = [r for r in rows if f"{stage}_tasks" in r]
         stage_pairs(ax, [short(r["model"]) for r in have], [r[f"{stage}_sim_all"] for r in have],
