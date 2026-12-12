@@ -19,7 +19,7 @@ flowchart LR
     F --> V["Verifier<br/>(same rules)"]
 ```
 
-- **Site:** one Jira Cloud site with the Free plan. The plan permits at most 10 users. The test costs no money.
+- **Site:** one Jira Cloud site with the Free plan. The plan permits at most 10 users.
 - **Project:** `DATA`, a team-managed Scrum project with the content of the test board `test-data`. The issue keys, the statuses, the transition ids (11 to 51), the priorities, the sprints and the persons are the same as on the simulator.
 - **Accounts:** the code uses only the token of an agent account, a normal user without the admin permission. Each operation checks this before its first change. The 7 persons of the board are separate accounts. The former employee of the board has no access to Jira.
 - **Tasks:** 20 of the 40 test tasks of `test-data`, every second task of each category. The selection has 7 `easy`, 10 `multi_step` and 3 `refusal` tasks, the same mix as the full test set. It does not have test-149, because only an admin can give back the issues of the former employee.
@@ -105,7 +105,6 @@ The reference models of the baseline did the same 20 tasks on real Jira (job 333
 - The values are the mean time of a task after RL. The agent time is the generation of the model and the tool calls.
 - On real Jira, a task takes 1 to 16 s more. Each tool call is a request to Jira through the server process.
 - The reset and the two snapshots take 6 to 11 s more for each task. The 3 variants of one model take 26 to 65 minutes on 20 tasks, without the installation.
-- The test costs no money: the Free plan of Jira and the free GPU hours of Kaggle.
 
 ## Main errors on real Jira
 
