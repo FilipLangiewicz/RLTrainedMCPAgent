@@ -1,0 +1,19 @@
+model:
+  family: bielik
+  path: /kaggle/input/idm-pro-bielik-1-5b-v3/transformers/base/1
+  adapters:
+  - /kaggle/input/idm-pro-bielik-1-5b-v3/transformers/sft-v1/1
+rl:
+  steps: 1000
+  epochs: 1
+  tasks_per_step: 8
+  group: 8
+  max_sample_tokens: 8192
+  strict_answers: true
+  eval_tasks: null
+  eval_every: 25
+  eval_at_start: true
+  eval_max_context_tokens: 32768
+  save_every: 25
+  keep_checkpoints: 2
+  deadline_hours: 1.0

@@ -963,3 +963,241 @@ All six models completed 200 tasks with the hard limits. No task has more than 2
 - Each variation has a `manifest.json` with the source kernel, the epoch, the scores and the SHA-256 of each file. A download from another account gave the same SHA-256 for Qwen3.5-2B.
 - The three other accounts can read the new variations, because the models were already shared with them.
 - `docs/MODELS.md` has the table of the adapters and the config of a job that uses them.
+
+## 2026-12-08: RL settings of idm-pro-049 and the first RL jobs
+
+Branch `79-rl-settings`. The plan is the comment of 2026-12-08 under issue #49.
+
+- `src/verifier.py`: `strict_answer_check` checks a `query` answer strictly. Only the RL reward uses it:
+  - `number`: exactly one distinct number. A number in an issue key or in a word (`p1`) does not count.
+  - `time`: exactly one distinct time.
+  - `person`: no other person of the board. The author of the task does not count.
+  - `value`: the expected value is a complete word group, and no other status or priority occurs.
+  - `keys`: no change.
+- The strict check accepts all reference answers of the train and the validation tasks. A test checks this.
+- `src/rl/config.py`: new keys `rl.strict_answers`, `rl.ignore_tasks` (default: the 38 long train tasks of SFT), `rl.eval_max_context_tokens` and `rl.eval_at_start`. `rl.eval_tasks: null` gives all validation tasks.
+- The validation records `score` (the answer check of the evaluation, it selects `best/`), `score_strict`, `strict_rejects` and the score of each category. It runs at step 0, every 25 steps and after the last step.
+- The vLLM server gets the higher limit of the train rollouts and the validation as `--max-model-len`. Each rollout has its own limit.
+- A start check writes the stop ids and the LoRA cover into `run.json`. It stops the run in two cases:
+  - the end of a turn is not a stop id;
+  - the cover is below the value of the family (Bielik 0.99, Gemma 4 0.97, Qwen3.5 0.70).
+- The RL deadline counts from the start of the process, as in SFT. A resumed run copies `best/` of the earlier job.
+- Jobs 155 to 165: one job for each model, two models on each account (`combainsidm`: Qwen3.5, `gpla77`: Gemma 4, `jankombajn`: Bielik). Each job runs a smoke test of 2 steps first, then one hour of RL (Qwen3.5-4B: 1.5 hours).
+- Job 167 (`pandrzej`): Gemma 4 E2B with the engine vLLM. The transformers engine samples one rollout at a time in each copy, so a step of Gemma 4 takes a long time.
+
+## 2026-12-09: First RL jobs, fixes and the Gemma 4 E2B engine
+
+- Fix: the merged weights for vLLM got the weight index of the base folder. The index names files that the folder does not have, so vLLM stopped (Qwen3.5, Bielik 4.5B). Commit `6008dab`.
+- Fix: a group without a reward (a failure of the engine) stopped the run with a TypeError in the group statistics (job 165, step 3). Commit `484dee6`.
+- New: `rl.skip_solved` and the task order of the epoch in the checkpoint (commit `a6ad0de`). `rl.epochs` and `rl.skip_solved` can change between the jobs of a run. The continuations use `rl.epochs: 3` and `rl.skip_solved: true`. Epoch 1 stays the same.
+- The validation at step 0 gives the SFT validation score for all models. This shows a correct start:
+
+  | Model | Step 0 | SFT | Minutes for a step | Groups with mixed rewards |
+  |---|---|---|---|---|
+  | Bielik 1.5B | 0.808 | 0.817 | 3 to 5 | 13% (2 steps) |
+  | Bielik 4.5B | 0.858 | 0.858 | 6 to 7 | 20% |
+  | Gemma 4 E2B (transformers) | 0.783 | 0.783 | 18 | 50% |
+  | Gemma 4 E2B (vLLM) | 0.833 | 0.783 | 7 to 9 | 42% |
+  | Gemma 4 E4B | 0.900 | 0.900 | 22 | 38% (1 step) |
+  | Qwen3.5-2B | 0.917 | 0.917 | 15 | 53% |
+
+- The start check passed for all models. LoRA cover: Bielik 1.0, Gemma 4 0.978 and 0.979, Qwen3.5 0.724 (2B) and 0.717 (4B).
+- Gemma 4 E2B with the transformers engine has a problem. The log-probabilities of the sampler (`generate`) and of the trainer differ by 0.04 to 0.09 on average and by up to 22.
+- With vLLM as the sampler and the same trainer, the difference is 0.0004 to 0.0018. Thus `generate` of transformers gives wrong log-probabilities for Gemma 4 E2B, and the trainer is correct. Gemma 4 E4B gives 0.0003 with `generate`.
+- Decision: Gemma 4 E2B continues with the engine vLLM (variant `rl-gemma-4-e2b-v1b`). A step is also 2 times faster.
+- Open question: the greedy validation of Gemma 4 E2B with vLLM gives 0.833, but the SFT validation with transformers gives 0.783. The evaluation uses `generate`. Job 177 checks the cause.
+
+## 2026-12-09: Checkpoint after each step
+
+- Job 171 (Gemma 4 E4B, part 2) stopped at step 17 with a CUDA error (illegal memory access) in the backward pass. The save after the error also failed. The last checkpoint was step 1, so 15 steps (about 8 h of GPU time) were lost.
+- Fix (commit `f9875c7`):
+  - An RL job saves a checkpoint after each step (`rl.save_every: 1`). A save takes some seconds, and a step takes 3 to 25 minutes.
+  - An old checkpoint keeps its adapter only at a validation step. The other old checkpoints are removed, so the output stays small.
+  - The save comes before the validation.
+  - `rl.save_every` and `rl.keep_checkpoints` are run-length keys, so a resumed run can change them.
+  - After an error, `run.py` starts the run again from its own last checkpoint, up to 4 attempts. The deadline counts from the start of the job (`RL_JOB_START`), so a new attempt does not move it.
+- Job 189 continues Gemma 4 E4B from step 1 with these changes.
+- Weekly GPU quota at 09:15 UTC: `combainsidm` 23.8 h, `gpla77` 19.2 h, `jankombajn` 20.5 h, `pandrzej` 20.3 h of 30 h. The refresh is on 2026-12-12 at 00:00 UTC. The deadline of each new job must end before the quota, because a stop by the quota can lose the output.
+
+## 2026-12-09: Selection of `learning_rate` and the results of part 2
+
+- Two variants with `learning_rate` 3e-5 (all other settings the same) ran next to the main runs with 1e-5:
+
+  | Model | Variant | Step 25 | Step 50 | Step 75 | Step 100 | Step 125 | Step 150 |
+  |---|---|---|---|---|---|---|---|
+  | Qwen3.5-2B | 1e-5 (job 175) | 0.900 | 0.900 | 0.892 | | | |
+  | Qwen3.5-2B | 3e-5 (job 185) | 0.850 | 0.850 | 0.867 | | | |
+  | Bielik 1.5B | 1e-5 (job 181) | 0.825 | 0.825 | 0.842 | 0.842 | 0.833 | 0.850 |
+  | Bielik 1.5B | 3e-5 (job 183) | 0.825 | 0.825 | 0.850 | 0.842 | 0.817 | 0.833 |
+
+- Decision: all runs keep `learning_rate` 1e-5. The higher value makes Qwen3.5-2B worse by 3 to 8 tasks of 120. For Bielik 1.5B it gives the same best score with more change.
+- Results of part 2 (validation, 120 tasks; step 0 is the start model):
+
+  | Model | Last step | Step 0 | Best (step) |
+  |---|---|---|---|
+  | Bielik 1.5B | 161 | 0.808 | 0.850 (150) |
+  | Bielik 4.5B | 100 | 0.858 | 0.858 (0) |
+  | Gemma 4 E2B (vLLM) | 100 | 0.833 | 0.867 (100) |
+  | Qwen3.5-2B | 83 | 0.917 | 0.917 (0) |
+
+- In epoch 2, `rl.skip_solved` raises the share of groups with mixed rewards of Bielik 1.5B from about 0.3 to 0.5 to 0.75.
+
+## 2026-12-09: Results of RL for Bielik 1.5B
+
+- The RL run of Bielik 1.5B is complete: 188 steps in 3 epochs (121, 39 and 28 steps), jobs 181, 195 and 211. The last validation score is 0.833. The best score is 0.850 at step 150.
+- Job 213 measured the adapter `best/` (step 150) with the same procedures as SFT:
+
+  | Measurement | SFT (`sft-v1`) | After RL | Change |
+  |---|---|---|---|
+  | Validation (120 tasks, SFT procedure) | 0.817 | 0.858 | +5 tasks |
+  | Test (200 tasks, `src.evaluate`) | 0.540 | 0.545 | +1 task |
+
+- On the test, RL gave 9 new correct tasks and lost 8 other tasks. Thus the change on the test is in the range of noise.
+- By category on the test: `update` +4, `log` +1, `bulk` +1, `sprint` -3, `workflow` -2. The share of `loop_same` stops went from 25 to 28 tasks.
+- The validation selected the step of `best/`, so the gain on the validation is partly a selection effect. The test result is the correct measure.
+- Job 207 (Bielik 4.5B, part 3) waited in the Kaggle queue for more than 2.5 h. Job 215 does the same part on `mikoajrowicki`. The config of job 207 has a new name, so job 207 stops after the setup if it starts.
+
+## 2026-12-10: End of three RL runs
+
+- Three RL runs are complete after 3 epochs:
+
+  | Model | Steps | Step 0 | Best (step) | Last step | Solved tasks |
+  |---|---|---|---|---|---|
+  | Gemma 4 E2B (vLLM) | 196 | 0.833 | 0.900 (196) | 0.900 | 787 of 962 |
+  | Qwen3.5-2B | 190 | 0.917 | 0.942 (175) | 0.908 | 824 of 962 |
+  | Bielik 4.5B | 161 | 0.858 | 0.858 (0) | 0.842 | 865 of 962 |
+
+- RL did not raise the validation score of Bielik 4.5B. Its `best/` is the start model. Thus job 243 measures `final/` (step 161), and the SFT test (job 114) is the result of `best/`.
+- Jobs 241, 243 and 245 measure the three models with the procedures of SFT (validation and test).
+- Open runs: Qwen3.5-4B is at step 105 (best 0.958 at step 25), Gemma 4 E4B is at step 27 (0.908 at step 25, step 0 had 0.900).
+- The account `nataliachoszczyk` now runs RL jobs (jobs 237 and 239).
+- No job ran from 01:00 to 09:00 on 2026-12-10, because the control session stopped.
+
+## 2026-12-10: Results of RL for Gemma 4 E2B
+
+- Job 241 measured the adapter `best/` of Gemma 4 E2B (step 196) with the same procedures as SFT:
+
+  | Measurement | SFT (`sft-v1`) | After RL | Change |
+  |---|---|---|---|
+  | Validation (120 tasks, SFT procedure) | 0.783 | 0.825 | +5 tasks |
+  | Test (200 tasks, `src.evaluate`) | 0.560 | 0.605 | +9 tasks |
+  | Test, `easy` (72 tasks) | 0.819 | 0.861 | +3 tasks |
+  | Test, `multi_step` (103 tasks) | 0.282 | 0.379 | +10 tasks |
+  | Test, `refusal` (25 tasks) | 0.960 | 0.800 | -4 tasks |
+
+- On the test, RL gave 18 new correct tasks and lost 9 other tasks. The sign test gives p = 0.12. Thus the gain is probable, but not certain.
+- The gain is in `update` (+5), `query` (+4), `create` (+3) and `workflow` (+3). The loss is mostly in `refusal` (-4).
+- A possible cause of the loss: with `rl.skip_solved`, epochs 2 and 3 use only the tasks that the model did not solve. The model solves most refusal tasks in epoch 1, so the later epochs train almost only on tasks that need tool calls.
+- The mean number of steps went from 3.5 to 4.1. The time of the test went from 2970 s to 3701 s.
+- Job 237 (Gemma 4 E4B, part 6) stayed in the Kaggle queue of `nataliachoszczyk` for more than one hour. Job 247 runs the same part on `nchoszczyk`. The config of job 237 has a new name, so job 237 stops after the setup if it starts.
+
+## 2026-12-10: Results of RL for Qwen3.5-2B and Bielik 4.5B
+
+- Job 245 measured the adapter `best/` of Qwen3.5-2B (step 175). Job 243 measured the adapter `final/` of Bielik 4.5B (step 161), because its `best/` is the start model. Both jobs used the procedures of SFT:
+
+  | Measurement | Qwen3.5-2B SFT | Qwen3.5-2B RL | Bielik 4.5B SFT | Bielik 4.5B RL |
+  |---|---|---|---|---|
+  | Validation (120 tasks) | 0.917 | 0.933 | 0.858 | 0.842 |
+  | Test (200 tasks) | 0.580 | 0.660 | 0.670 | 0.705 |
+  | Test, `easy` (72) | 0.861 | 0.889 | 0.889 | 0.917 |
+  | Test, `multi_step` (103) | 0.330 | 0.456 | 0.476 | 0.524 |
+  | Test, `refusal` (25) | 0.800 | 0.840 | 0.840 | 0.840 |
+  | New correct tasks / lost tasks | | 18 / 2 | | 9 / 2 |
+  | Sign test | | p < 0.001 | | p = 0.065 |
+
+- Qwen3.5-2B has the largest gain of RL up to now: +16 tasks on the test. Most of the gain is in `multi_step` (+13 tasks).
+- Bielik 4.5B: the validation score went down by 2 tasks, but the test score went up by 7 tasks. Thus the validation set of 120 tasks is too small to select the step of a model with this precision.
+- RL also decreased the `loop_same` stops: Qwen3.5-2B from 29 to 21 tasks, Bielik 4.5B from 23 to 16 tasks.
+- The mean number of steps in a task went up by about 0.6 for the two models. The time of the test went up by 20% to 30%.
+- Summary of the test after RL up to now (SFT in brackets):
+  - Bielik 1.5B: 0.545 (0.540)
+  - Gemma 4 E2B: 0.605 (0.560)
+  - Qwen3.5-2B: 0.660 (0.580)
+  - Bielik 4.5B: 0.705 (0.670)
+- Job 239 (Qwen3.5-4B, part 5) stayed in the Kaggle queue of `nataliachoszczyk` for more than 3 h. Job 249 runs the same part on `nchoszczyk`.
+
+## 2026-12-10: Reports of the RL test runs
+
+- Job 251 (CPU) wrote a digest of the tool calls of the four RL test runs (jobs 213, 241, 243 and 245). `trajectories.jsonl` stayed on Kaggle.
+- Add four reports to `data/results/rl/`, with the hand-written `Why` cells and the section "What SFT and RL must teach":
+  - `report-rl-bielik-1-5b-v1-test.md` (idm-pro-053)
+  - `report-rl-gemma-4-e2b-v1b-test.md` (idm-pro-051)
+  - `report-rl-bielik-4-5b-v1-test.md` (idm-pro-054)
+  - `report-rl-qwen3-5-2b-v1a-test.md` (idm-pro-055)
+- The errors that stay after RL are similar in all four models:
+  - a JQL without the label of the request, so a list, a count or a bulk change takes wrong issues;
+  - the same empty search of an inflected Polish word until the loop rule;
+  - a label update that removes the old labels;
+  - a comment text in the worklog, or a comment with extra words.
+- Gemma 4 E2B: of the 5 incorrect refusal tasks, 2 ambiguous requests moved the first search result to Done. The other 3 tasks failed for different causes, for example a text before the word ODMOWA.
+
+## 2026-12-11: Results of RL for Qwen3.5-4B
+
+- The RL run of Qwen3.5-4B is complete after 3 epochs (167 steps). The run had 7 parts: jobs 155, 187, 201, 231, 249, 257 and 263. Each part continued from the last checkpoint of the part before it.
+- The best validation score is 0.967 at step 150. The score at step 167 is the same, thus `best/` stays the adapter of step 150.
+- Job 265 measured the adapter `best/` with the procedures of SFT. The SFT values come from job 146:
+
+  | Measurement | SFT | RL |
+  |---|---|---|
+  | Validation (120 tasks) | 0.917 | 0.958 |
+  | Test (200 tasks) | 0.705 | 0.770 |
+  | Test, `easy` (72) | 0.931 | 0.931 |
+  | Test, `multi_step` (103) | 0.495 | 0.631 |
+  | Test, `refusal` (25) | 0.920 | 0.880 |
+  | New correct tasks / lost tasks | | 16 / 3 |
+  | Sign test | | p = 0.004 |
+
+- Most of the gain is in `multi_step` (+14 tasks). The categories with the largest gain are `bulk` (0.30 to 0.45) and `workflow` (0.40 to 0.55).
+- RL lost 2 `refusal` tasks and gained 1 `refusal` task.
+- The `loop_same` stops went down from 13 to 11 tasks, and the `max_steps` stops from 3 to 1 task.
+- The mean number of steps in a task went up from 4.23 to 4.53. The time of the test went up by 13%.
+- For Qwen3.5-4B, Qwen3.5-2B and Gemma 4 E2B, the best validation score came from epoch 2 or epoch 3. Thus Gemma 4 E4B also trains for 3 epochs (decision in idm-pro-052).
+- Gemma 4 E4B is at step 87 of 121 in epoch 1. CUDA errors in the backward pass stop one or two attempts in each part. The next attempt continues from the last checkpoint.
+- Add the report `data/results/rl/report-rl-qwen3-5-4b-v1a-test.md` (idm-pro-056), with the hand-written `Why` cells and the section "What SFT and RL must teach". The digest of job 269 gave the tool calls. Of the 46 incorrect tasks, most use a JQL without the label of the request, repeat an empty search, or add extra words to a comment.
+
+## 2026-12-11: Comparison before and after RL (draft)
+
+- Add `src/rl_comparison.py` (idm-pro-057). It makes `data/results/rl/results_rl.csv` and five figures in `data/results/rl/figures/`. The baseline runs and the SFT runs come from `src/sft_comparison.py`, so both comparisons use the same runs.
+- The script checks that the three runs of each model have the same 200 test tasks, that the last RL job is complete, and that the evaluation uses the adapter of the last RL job.
+- Add `data/results/rl/report-all-rl-comparison.md` in the form of `report-all-sft-comparison.md`. The rows of Gemma 4 E4B show "in progress". When the RL run of Gemma 4 E4B is complete, add its jobs to `RL_RUNS`, run the script again and update the text.
+- The figures use the colors of the SFT figures for "Before SFT" and "After SFT", and a third color for "After RL".
+- A check against `results_sft.csv`, the `metrics.json` files and the tables of the RL reports found no difference.
+- The RL comparison now has the same sections as the SFT comparison, with the section "Errors after RL". The script counts these errors for the SFT runs and the RL runs with one rule. Four of five columns give the same SFT values as `report-all-sft-comparison.md`. The column "Issue found, wrong change" differs by 1 to 3 tasks, because the SFT report used another rule.
+
+## 2026-12-11: Frozen RL adapters
+
+- The five LoRA adapters of RL v1 are now in the private Kaggle Models of `combainsidm`, variation `transformers/rl-v1`, version 1. Before, they were only in the outputs of the RL jobs on five accounts.
+- The sources are the adapters of the test runs: `best/` for Bielik 1.5B, Gemma 4 E2B, Qwen3.5-2B and Qwen3.5-4B, `final/` for Bielik 4.5B.
+- Each variation has a `manifest.json` with the source kernel, the step, the scores and the SHA-256 of each file. Job 273 on `jeronimoo` read all five variations and found the same SHA-256 for all 15 files.
+- The upload went one adapter at a time. The local copy of each adapter was deleted after its upload.
+- `docs/MODELS.md` has the table of the RL adapters and the config of a job that uses them.
+
+## 2026-12-12: RL of Gemma 4 E4B stopped after epoch 1
+
+- The RL run of Gemma 4 E4B had 125 steps in 11 parts: jobs 159, 171, 189, 223, 233, 247, 255, 261, 267, 271 and 277. Epoch 1 ended at step 121. Job 277 used `rl.steps: 125`, so it stopped after the validation of step 125.
+- The validation score during RL did not go up in epoch 1:
+
+  | Step | 0 | 25 | 50 | 75 | 100 | 125 |
+  |---|---|---|---|---|---|---|
+  | Validation (120 tasks) | 0.900 | 0.908 | 0.900 | 0.900 | 0.900 | 0.908 |
+
+- The best validation score is 0.908 at step 25. Step 125 has the same score, thus `best/` stays the adapter of step 25. In 5 of 8 categories, the validation score did not change for one task in all 125 steps.
+- Job 275 measured the adapter `best/` with the procedures of SFT. The SFT values come from job 116:
+
+  | Measurement | SFT | RL |
+  |---|---|---|
+  | Validation (120 tasks) | 0.900 | 0.908 |
+  | Test (200 tasks) | 0.690 | 0.675 |
+  | Test, `easy` (72) | 0.972 | 0.958 |
+  | Test, `multi_step` (103) | 0.427 | 0.427 |
+  | Test, `refusal` (25) | 0.960 | 0.880 |
+  | New correct tasks / lost tasks | | 3 / 6 |
+  | Sign test | | p = 0.51 |
+
+- The change of the test score is noise. RL lost 2 `refusal` tasks. The `loop_same` stops went up from 6 to 13 tasks.
+- The 125 steps took 72 GPU hours on 2 T4 GPUs, without the evaluation. Nine CUDA errors (illegal memory access) stopped an attempt. After eight of them, the next attempt continued from the last checkpoint. The error in job 171 lost steps 2 to 16.
+- The team stopped the run after epoch 1 for three reasons: the validation score did not go up, the training was very slow on the limited compute resources, and the CUDA errors stopped the jobs. The estimate for all 3 epochs is 113 GPU hours (about 169 steps). The estimate uses the mean time of the 4 steps of epoch 2: 0.90 hours, against 0.48 hours in epoch 1. Epoch 2 has only the tasks that were not solved in epoch 1.
+- Job 279 made the digest of the tool calls of the test run of job 275.
+- Add the report `data/results/rl/report-rl-gemma-4-e4b-v1a-test.md` (idm-pro-052), with the hand-written `Why` cells and the section "What SFT and RL must teach". Of the 65 incorrect tasks, most search the topic in the summary and not in the labels, repeat an empty search, or put the comment into the worklog.
+- `src/rl_comparison.py` now has the jobs of Gemma 4 E4B, the evaluation of job 275 and the estimate for all epochs. The evaluation can take `best/` from an earlier job of the run, if the best step is not after the end of that job. The figures and `report-all-rl-comparison.md` now show all six models, with the note \*\* for Gemma 4 E4B.
+- The adapter `best/` of step 25 is now in the Kaggle Model `combainsidm/idm-pro-gemma-4-e4b`, variation `transformers/rl-v1`, version 1. `docs/MODELS.md` has its row. Job 281 on `jankombajn` read the variation and found the same SHA-256 for all 3 files. The local copy of the adapter was deleted after the upload.

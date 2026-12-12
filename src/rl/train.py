@@ -10,6 +10,7 @@ import argparse
 import gc
 import json
 import math
+import os
 import platform
 import random
 import shutil
@@ -35,6 +36,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class MemoryCheckError(RuntimeError):
     """The backward pass of a sample of rl.max_sample_tokens tokens does not fit in the GPU memory."""
+
+
+class StartCheckError(RuntimeError):
+    """The stop tokens miss the end of a turn, or the LoRA adapter covers fewer linear weights than expected."""
+
+
+# The share of the linear weights of the language model with LoRA (WORKLOG 2026-12-07). Qwen3.5 has no LoRA on the
+# projections of its linear attention layers, and Gemma 4 has none on its small per-layer input gates.
+MIN_LORA_COVER = {"bielik": 0.99, "gemma4": 0.97, "qwen3.5": 0.70}
 
 
 # Records
@@ -119,19 +129,23 @@ def epoch_order(count: int, seed: int, epoch: int) -> list[int]:
     return order
 
 
-def next_tasks(count: int, seed: int, epochs: int, epoch: int, position: int, k: int) -> tuple[list[int], int, int] | None:
-    """The task indices of the next step and the new (epoch, position). None when all epochs are done."""
-    if epoch >= epochs:
-        return None
+def next_tasks(count: int, seed: int, epochs: int, epoch: int, position: int, k: int, order: list[int] | None = None,
+               skip=frozenset()) -> tuple[list[int], int, int, list[int]] | None:
+    """The task indices of the next step, the new (epoch, position) and the task order of the new epoch.
+
+    `order` is the order of `epoch`. A new epoch gets its order without the tasks in `skip`. The checkpoint keeps the
+    order of the current epoch, so that a resumed run takes the same tasks. None when all epochs are done.
+    """
     picks = []
     while len(picks) < k and epoch < epochs:
-        order = epoch_order(count, seed, epoch)
+        if order is None:
+            order = [i for i in epoch_order(count, seed, epoch) if i not in skip]
         take = order[position: position + k - len(picks)]
         picks += take
         position += len(take)
-        if position >= count:
-            epoch, position = epoch + 1, 0
-    return (picks, epoch, position) if picks else None
+        if position >= len(order):
+            epoch, position, order = epoch + 1, 0, None
+    return (picks, epoch, position, order) if picks else None
 
 
 # Update
@@ -310,6 +324,48 @@ def memory_check(policy, length: int, key: str = "rl.max_sample_tokens") -> dict
     return {"device": str(policy.device), "tokens": length, "peak_gb": peak, "time_s": round(time.perf_counter() - start, 1)}
 
 
+def lora_cover(model, exclude: str) -> float:
+    """The share of the linear weights of the language model that have a LoRA layer. The output layer does not count."""
+    import re
+
+    import torch
+
+    head = model.get_output_embeddings()
+    covered = total = 0
+    for name, module in model.named_modules():
+        if re.fullmatch(exclude, name) or module is head:
+            continue
+        if hasattr(module, "base_layer") and hasattr(module, "lora_A"):
+            covered += module.base_layer.weight.numel()
+            total += module.base_layer.weight.numel()
+        elif isinstance(module, torch.nn.Linear) and ".lora_" not in name and not name.endswith(".base_layer"):
+            total += module.weight.numel()
+    return covered / total if total else 0.0
+
+
+def start_check(policy, engine_stop: list[int] | None = None) -> dict:
+    """The stop ids and the LoRA cover of the model (idm-pro-049, point 7). Raise StartCheckError on a bad value."""
+    from src.rl.policy import LORA_EXCLUDE
+
+    family, tok = policy.family, policy.tokenizer
+    end = family.end_markers[0]
+    end_id = tok.convert_tokens_to_ids(end)
+    cover = lora_cover(policy.model, LORA_EXCLUDE)
+    result = {"end_of_turn": end, "end_of_turn_id": end_id, "stop_ids": policy.stop, "engine_stop_ids": engine_stop,
+              "stop_tokens": [tok.convert_ids_to_tokens(i) for i in policy.stop], "lora_cover": round(cover, 4),
+              "min_lora_cover": MIN_LORA_COVER.get(family.name)}
+    problems = []
+    if not isinstance(end_id, int) or end_id == tok.unk_token_id:
+        problems.append(f"the tokenizer has no token {end}")
+    if end_id not in policy.stop or (engine_stop is not None and end_id not in engine_stop):
+        problems.append(f"the end of a turn {end} ({end_id}) is not in the stop ids")
+    if cover < MIN_LORA_COVER.get(family.name, 0.0):
+        problems.append(f"the LoRA cover {cover:.4f} is lower than {MIN_LORA_COVER[family.name]}")
+    if problems:
+        raise StartCheckError("; ".join(problems) + f" ({json.dumps(result, default=str)})")
+    return result
+
+
 # The loop
 
 class Loop:
@@ -319,6 +375,9 @@ class Loop:
         self.cfg, self.rl, self.records, self.clock = cfg, cfg["rl"], records, clock
         self.started = clock()
         self.step, self.epoch, self.position = 0, 0, 0
+        # The task order of the current epoch, and the indices of the tasks that a full group solved.
+        self.order: list[int] | None = None
+        self.solved: set[int] = set()
         self.best_score, self.best_step = None, None
         self.saved_step = 0
         self.task_count = 0
@@ -350,19 +409,33 @@ class Loop:
         future.result()
 
     def state(self) -> dict:
-        return {"step": self.step, "epoch": self.epoch, "position": self.position,
-                "best_score": self.best_score, "best_step": self.best_step}
+        return {"step": self.step, "epoch": self.epoch, "position": self.position, "order": self.order,
+                "solved": sorted(self.solved), "best_score": self.best_score, "best_step": self.best_step}
+
+    def record_solved(self, picks: list[int], rollouts: list) -> None:
+        """A task whose full group gets the reward 1 is solved. With rl.skip_solved, the next epochs skip it."""
+        groups: dict[int, list] = {}
+        for r in rollouts:
+            groups.setdefault(r.group, []).append(r.reward)
+        for g, rewards in groups.items():
+            if len(rewards) == self.rl["group"] and all(x == 1 for x in rewards):
+                self.solved.add(picks[g])
 
     def run(self) -> str:
         rl = self.rl
+        if rl["eval_at_start"] and self.step == 0:
+            # Step 0 gives the score of the start model. A large difference to its SFT score shows a setup error.
+            self.run_validation()
 
-        def plan(epoch, position):
+        def plan(epoch, position, order):
             if self.step >= rl["steps"]:
                 return None
-            return next_tasks(self.task_count, rl["seed"], rl["epochs"], epoch, position, rl["tasks_per_step"])
+            skip = frozenset(self.solved) if rl["skip_solved"] else frozenset()
+            return next_tasks(self.task_count, rl["seed"], rl["epochs"], epoch, position, rl["tasks_per_step"],
+                              order, skip)
 
         overlap = self.cfg["engine"]["overlap"]
-        current = plan(self.epoch, self.position)
+        current = plan(self.epoch, self.position, self.order)
         pool = ThreadPoolExecutor(max_workers=1) if overlap else None
         pending = pool.submit(self.generate, current[0]) if overlap and current else None
         status = "complete"
@@ -370,17 +443,18 @@ class Loop:
             while current is not None:
                 rollouts, t_gen = pending.result() if overlap else self.generate(current[0])
                 pending = None
-                picks, epoch, position = current
+                picks, epoch, position, order = current
                 self.step += 1
-                nxt = plan(epoch, position)
+                self.record_solved(picks, rollouts)
+                nxt = plan(epoch, position, order)
                 if overlap and nxt and not self.past_deadline():
                     # vLLM samples step k + 1 while the trainer does the update of step k (design Decision 6).
                     pending = pool.submit(self.generate, nxt[0])
                 start = time.perf_counter()
                 row = {"kind": "step", "step": self.step, "epoch": self.epoch, "tasks": len(picks),
-                       **group_stats(rollouts)}
+                       **group_stats(rollouts), "solved_tasks": len(self.solved)}
                 row.update(self.update(rollouts))
-                self.epoch, self.position = epoch, position
+                self.epoch, self.position, self.order = epoch, position, order
                 self.publish()
                 row.update(generate_s=round(t_gen, 1), update_s=round(time.perf_counter() - start, 1),
                            elapsed_h=round((self.clock() - self.started) / 3600, 3), **memory(self.devices))
@@ -390,10 +464,14 @@ class Loop:
                 print("step", json.dumps({k: row.get(k) for k in ("step", "mean_reward", "mixed_share", "loss",
                                                                   "grad_norm", "samples", "update")}), flush=True)
                 self.records.set_status(status="running", step=self.step)
-                if rl["eval_every"] and self.step % rl["eval_every"] == 0:
-                    self.run_validation()
+                # The save comes before the validation, so that an error in the validation loses no update.
                 if self.step % rl["save_every"] == 0:
                     self.save_checkpoint()
+                if rl["eval_every"] and self.step % rl["eval_every"] == 0:
+                    self.run_validation()
+                    if self.saved_step == self.step:
+                        # The checkpoint gets the new best score of this validation.
+                        self.save_checkpoint()
                 if nxt is not None and self.past_deadline():
                     status = "deadline"
                     break
@@ -403,6 +481,8 @@ class Loop:
                 self.cancel_generation(pending)
             if pool is not None:
                 pool.shutdown(wait=True)
+        if status == "complete" and rl["eval_every"] and self.step % rl["eval_every"] != 0:
+            self.run_validation()
         if self.saved_step != self.step:
             self.save_checkpoint()
         self.save_final()
@@ -424,6 +504,34 @@ class Loop:
 
     def save_best(self) -> None:
         pass
+
+
+def solved_from_rollouts(checkpoint_folder: Path, tasks: list, group: int) -> set[int]:
+    """The solved tasks from rollouts.jsonl of the run of a checkpoint (for a checkpoint without this record)."""
+    file = Path(checkpoint_folder).parent.parent / "rollouts.jsonl"
+    index = {t.id: i for i, t in enumerate(tasks)}
+    rewards: dict[tuple, list] = {}
+    if file.exists():
+        for line in file.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            rewards.setdefault((row["step"], row["task_id"]), []).append(row["reward"])
+    return {index[t] for (_, t), r in rewards.items() if t in index and len(r) == group and all(x == 1 for x in r)}
+
+
+def validation_result(rollouts: list) -> dict:
+    """The score with the answer check of the evaluation selects best/. The strict score only shows a guess with a list."""
+    n = max(len(rollouts), 1)
+    good = [r.grade in GOOD for r in rollouts]
+    by_category = {}
+    for r, g in zip(rollouts, good):
+        by_category.setdefault(r.task.category, []).append(g)
+    stats = group_stats(rollouts)
+    return {"score": round(sum(good) / n, 4),
+            "score_strict": round(sum(g and not r.strict_reject for r, g in zip(rollouts, good)) / n, 4),
+            "strict_rejects": stats["strict_rejects"], "tasks": len(rollouts),
+            "score_by_category": {c: round(sum(v) / len(v), 4) for c, v in by_category.items()},
+            "context_limit": stats["context_limit"], "engine_errors": stats["engine_errors"],
+            "stop_reasons": stats["stop_reasons"]}
 
 
 class ModelLoop(Loop):
@@ -448,7 +556,8 @@ class ModelLoop(Loop):
     def generate(self, picks):
         start = time.perf_counter()
         jobs = [(self.tasks[i], g) for g, i in enumerate(picks) for _ in range(self.rl["group"])]
-        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], self.rl["reward"])
+        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], self.rl["reward"],
+                                strict=self.rl["strict_answers"])
         failed = sum(r.engine_error is not None and not r.engine_error.startswith("Cancelled") for r in rollouts)
         if failed > len(rollouts) / 2:
             raise RuntimeError(f"the engine failed in {failed} of {len(rollouts)} rollouts: "
@@ -475,11 +584,11 @@ class ModelLoop(Loop):
 
     def validate(self):
         jobs = [(t, i) for i, t in enumerate(self.val_tasks)]
-        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], "binary", temperature=0.0)
-        stats = group_stats(rollouts)
-        score = sum(r.grade in GOOD for r in rollouts) / max(len(rollouts), 1)
-        return {"score": round(score, 4), "tasks": len(rollouts), "mean_reward": stats["mean_reward"],
-                "context_limit": stats["context_limit"], "stop_reasons": stats["stop_reasons"]}
+        rollouts = run_rollouts(self.engine, jobs, self.prompt, self.cfg["agent"], "binary", temperature=0.0,
+                                max_context=self.rl["eval_max_context_tokens"])
+        for p in self.policies:
+            p.free_memory()
+        return validation_result(rollouts)
 
     def save_best(self):
         shutil.rmtree(self.records.output / "best", ignore_errors=True)
@@ -489,7 +598,8 @@ class ModelLoop(Loop):
     def save_checkpoint(self):
         checkpoint.save(self.records.output, self.step, self.main.save_adapter, self.optimizer, self.scheduler,
                         {**self.state(), "config": self.cfg}, self.rl["keep_checkpoints"],
-                        {"loss_scale": self.updater.loss_scale, "good_steps": self.updater.good_steps})
+                        {"loss_scale": self.updater.loss_scale, "good_steps": self.updater.good_steps},
+                        keep_adapter_every=self.rl["eval_every"])
         self.saved_step = self.step
 
     def save_final(self):
@@ -515,12 +625,23 @@ class ModelLoop(Loop):
         self.main.load_adapter_folder(found / "adapter")
         self.updater.sync()
         self.step, self.epoch, self.position = state["step"], state["epoch"], state["position"]
+        self.order = state.get("order")
+        self.solved = set(state["solved"]) if "solved" in state else solved_from_rollouts(found, self.tasks,
+                                                                                         self.rl["group"])
+        if self.order is None and self.position:
+            # A checkpoint of the code before the order: its epoch has all tasks in the order of epoch_order().
+            self.order = epoch_order(self.task_count, self.rl["seed"], self.epoch)
         self.best_score, self.best_step = state.get("best_score"), state.get("best_step")
         self.saved_step = self.step
         self.updater.loss_scale = loaded["extra"].get("loss_scale", self.updater.loss_scale)
         self.updater.good_steps = loaded["extra"].get("good_steps", 0)
+        # The best adapter of the earlier jobs goes on, so that the last job of a run has the best adapter of all.
+        best = found.parent.parent / "best"
+        if best.is_dir() and not (self.records.output / "best").exists():
+            shutil.copytree(best, self.records.output / "best")
         self.publish()
-        return {"checkpoint": str(found), "step": self.step, "epoch": self.epoch, "position": self.position}
+        return {"checkpoint": str(found), "step": self.step, "epoch": self.epoch, "position": self.position,
+                "best_step": self.best_step, "best_score": self.best_score}
 
 
 # Setup
@@ -608,6 +729,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     records = Records(Path(args.output))
     records.set_status(status="running", step=0)
+    # A job that starts the run again after an error gives its own start time, so the deadline does not move.
+    started = float(os.environ.get("RL_JOB_START") or time.time())
     engine, loop = None, None
     try:
         cfg = load(args.config)
@@ -621,8 +744,20 @@ def main(argv: list[str] | None = None) -> int:
             tasks, val_tasks = load_tasks(rl["split"]), load_tasks(rl["eval_split"])
             if not tasks:
                 raise ConfigError(f"the split {rl['split']} has no tasks")
-            val_tasks = select_tasks(val_tasks, rl["eval_tasks"], rl["seed"])
+            unknown = set(rl["ignore_tasks"]) - {t.id for t in tasks + val_tasks}
+            if unknown:
+                raise ConfigError(f"rl.ignore_tasks has ids that are not in the splits: {', '.join(sorted(unknown))}")
+            # Only the train tasks are skipped. The validation keeps all tasks, as the SFT validation does.
+            tasks = [t for t in tasks if t.id not in set(rl["ignore_tasks"])]
+            val_tasks = select_tasks(val_tasks, rl["eval_tasks"] or len(val_tasks), rl["seed"])
+            run["tasks"] = {"train": len(tasks), "validation": len(val_tasks),
+                            "steps_per_epoch": math.ceil(len(tasks) / rl["tasks_per_step"])}
         engine, policies = build(cfg, Path(args.output), records, run)
+        if policies:
+            engine_stop = engine.family.stop_ids(engine.tokenizer) if hasattr(engine, "url") else None
+            run["start_check"] = start_check(policies[-1], engine_stop)
+            records.write_json("run.json", run)
+            print("start check", json.dumps(run["start_check"], default=str), flush=True)
         if rl["mode"] == "measure":
             run_measure(cfg, records, engine, prompt)
             records.set_status(status="complete", step=0)
@@ -632,6 +767,8 @@ def main(argv: list[str] | None = None) -> int:
             records.write_json("run.json", run)
             print("memory check", run["memory_check"], flush=True)
         loop = ModelLoop(cfg, records, engine, policies, tasks, val_tasks, prompt)
+        # The Kaggle limit counts from the start of the job, so the deadline also counts from it.
+        loop.started = started
         if args.resume:
             run["resumed_from"] = loop.resume(Path(args.resume))
             records.write_json("run.json", run)

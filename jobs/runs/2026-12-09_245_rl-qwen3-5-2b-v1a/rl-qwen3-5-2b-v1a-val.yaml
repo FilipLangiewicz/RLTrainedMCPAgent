@@ -1,0 +1,6 @@
+model:
+  family: qwen3.5
+  path: /kaggle/input/idm-pro-qwen3-5-2b/transformers/base/1
+  adapters:
+  - /kaggle/input/idm-pro-qwen3-5-2b/transformers/sft-v1/1
+  - output:rl-qwen3-5-2b-v1a-r3/best
