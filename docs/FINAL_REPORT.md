@@ -164,17 +164,18 @@ All six models use the same settings in each phase. `docs/E2_REPORT.md` and `doc
 
 ![Time of SFT and RL and the change of the test score](../data/results/final/figures/4-training-hours.png)
 
-| Model | SFT (h) | SFT change | RL (h) | RL change | All (h) |
-|---|---|---|---|---|---|
-| Bielik 1.5B | 3.9 | +0.490 | 14.2 | +0.005 | 18.1 |
-| Bielik 4.5B | 9.7 | +0.550 | 22.8 | +0.035 | 32.5 |
-| Qwen3.5-2B | 13.2 | +0.445 | 27.4 | +0.080 | 40.6 |
-| Qwen3.5-4B | 21.0 | +0.265 | 50.8 | +0.065 | 71.8 |
-| Gemma 4 E2B | 7.2 | +0.255 | 27.0 | +0.045 | 34.2 |
-| Gemma 4 E4B | 11.2 | +0.365 | 72.0 | -0.015 | 83.2 |
+| Model | SFT (h) | Best SFT epoch | SFT change | RL (h) | RL change | All (h) |
+|---|---|---|---|---|---|---|
+| Bielik 1.5B | 3.9 | 3 | +0.490 | 14.2 | +0.005 | 18.1 |
+| Bielik 4.5B | 9.7 | 3 | +0.550 | 22.8 | +0.035 | 32.5 |
+| Qwen3.5-2B | 13.2 | 1 | +0.445 | 27.4 | +0.080 | 40.6 |
+| Qwen3.5-4B | 21.0 | 1 | +0.265 | 50.8 | +0.065 | 71.8 |
+| Gemma 4 E2B | 7.2 | 1 | +0.255 | 27.0 | +0.045 | 34.2 |
+| Gemma 4 E4B | 11.2 | 1 | +0.365 | 72.0 | -0.015 | 83.2 |
 
 - The hours are the time of the runs that made the adapters, on 2 × T4 GPU. They include the validation, but not the test.
 - SFT took 66.2 hours for all six models, and RL took 214.2 hours. RL took 76% of the time and gave a mean change of +0.036. SFT gave +0.395.
+- For four models, the best SFT epoch is epoch 1 of 3. More epochs of SFT did not raise their validation score. After this limit of SFT, RL raised the test score of three of these four models.
 
 ### Real Jira
 
@@ -226,10 +227,10 @@ Before SFT, the local models made up project keys and transition ids, asked the 
 
 The reports of each run in `data/results/` give the reason of each failed task.
 
-## Answers to the questions
+## Conclusions
 
 1. **Good enough?** Partly. The best local model (0.770) is near Haiku 5.5 (0.785), and above it on real Jira. It solves almost all `easy` and `refusal` tasks. For tasks with more than one step, it is far below Sonnet 5.5 and Opus 5.5.
-2. **Cost of SFT and RL?** One model takes 18.1 to 83.2 hours on 2 × T4 GPU. SFT alone takes 3.9 to 21.0 hours and gives most of the gain. RL costs about three times more than SFT and gives a small gain. A team with a small budget can do SFT and skip RL.
+2. **Cost of SFT and RL?** One model takes 18.1 to 83.2 hours on 2 × T4 GPU. SFT alone takes 3.9 to 21.0 hours and gives most of the gain. RL costs about three times more than SFT, but it gives a gain that SFT cannot give. For four models, more epochs of SFT did not help after epoch 1. RL then raised three of them, by 0.045 to 0.080, mostly in `multi_step` tasks. RL learns from the result of the task, not from examples. Thus it can teach the model what SFT does not show.
 3. **Too slow?** A task takes 13.5 to 35.8 s on a T4 GPU, 2 to 9 times longer than with a Claude model. For one person who sends a request, this time is acceptable. For many users, the team needs more GPUs.
 4. **Works on real Jira?** Yes. After SFT and RL, the score on real Jira is the same as on the simulator, on the same tasks.
 

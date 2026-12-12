@@ -378,19 +378,26 @@ def print_tables(rows):
                  "Cost of a correct task (cent)", "Training (GPU h)"], lines))
 
     print("\n## Training hours\n")
+    sft_csv = read_csv(RESULTS / "sft/results_sft.csv")
     lines = []
     for m in LOCAL:
         s, r = pick(rows, m, "sft"), pick(rows, m, "rl")
         gain_sft = s["score_all"] - pick(rows, m)["score_all"]
         gain_rl = r["score_all"] - s["score_all"]
         rl_h = round(r["train_gpu_hours"] - s["train_gpu_hours"], 1)
-        lines.append([m, s["train_gpu_hours"], f"{gain_sft:+.3f}", rl_h, f"{gain_rl:+.3f}", r["train_gpu_hours"]])
-    print(table(["Model", "SFT (h)", "SFT change", "RL (h)", "RL change", "All (h)"], lines))
+        lines.append([m, s["train_gpu_hours"], sft_csv[m]["best_epoch"], f"{gain_sft:+.3f}", rl_h, f"{gain_rl:+.3f}",
+                      r["train_gpu_hours"]])
+    print(table(["Model", "SFT (h)", "Best SFT epoch", "SFT change", "RL (h)", "RL change", "All (h)"], lines))
     sft_sum = sum(pick(rows, m, "sft")["train_gpu_hours"] for m in LOCAL)
     all_sum = sum(pick(rows, m, "rl")["train_gpu_hours"] for m in LOCAL)
     gain = {st: np.mean([pick(rows, m, st)["score_all"] for m in LOCAL]) for st in STAGES}
     print(f"hours: SFT {sft_sum:.1f}, RL {all_sum - sft_sum:.1f}, all {all_sum:.1f}, RL share {(all_sum - sft_sum) / all_sum:.0%}")
     print(f"mean change: SFT {gain['sft'] - gain['base']:+.3f}, RL {gain['rl'] - gain['sft']:+.3f}")
+    rl_csv = read_csv(RESULTS / "rl/results_rl.csv")
+    for m in LOCAL:
+        r = rl_csv[m]
+        print(f"{m}: best SFT epoch {sft_csv[m]['best_epoch']}, tasks new after RL: {r['solved_only_rl']}, "
+              f"of these multi_step: {r['solved_only_rl_multi_step']}")
 
     print("\n## Errors after RL (from results_rl.csv)\n")
     queries = json.loads((TASKS / "test/queries.json").read_text(encoding="utf-8"))
